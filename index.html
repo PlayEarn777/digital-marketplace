@@ -367,7 +367,7 @@ en:{
  deliver:"Deliver file",replyfile:"Reply with file",orderinfo:"Order information",
  nofile:"No file yet",gotfile:"Download",reflink:"Referral link",
  refnote:"Open this link yourself to test it: your markup appears on every product.",
- navrefer:"Refer"
+ navrefer:"Refer",country:"Country",quantity:"Quantity",databuilder:"Data builder"
 },
 zh:{
  home:"首页",shop:"商城",orders:"订单",wallet:"钱包",me:"我的",admin:"管理",
@@ -431,7 +431,7 @@ zh:{
  deliver:"发送文件",replyfile:"带文件回复",orderinfo:"订单信息",
  nofile:"暂无文件",gotfile:"下载",reflink:"推荐链接",
  refnote:"自己打开这个链接测试：每个商品都会显示您的加价。",
- navrefer:"推荐"
+ navrefer:"推荐",country:"国家",quantity:"数量",databuilder:"数据生成"
 }
 };
 var LANG = localStorage.getItem("wm_lang") || "en";
@@ -1143,6 +1143,72 @@ var CFG = {
   channel: "@wholesalemarketnews"
 };
 
+/* =========================================================
+   PRODUCTS ADDED FROM THIS FILE  (the safe way to add stock)
+   ---------------------------------------------------------
+   Rows here are merged into every device on the next open.
+   A product whose id already exists is NEVER touched, so
+   prices and stock you edit in the admin panel survive.
+
+   row = [ id, cat, sub, name_en, name_zh, desc_en, desc_zh,
+           price, stock, delivery_en, logoDomain, icon ]
+   logoDomain -> the brand picture, e.g. "netflix.com"
+   icon       -> optional emoji fallback, e.g. "\uD83C\uDFAC"
+   ========================================================= */
+var EXTRA = [
+["data-wa-random","data","data-scrape",
+ "WhatsApp data — random numbers (per 1000)","WhatsApp 数据 — 随机号码（每 1000 条）",
+ "1000 random WhatsApp numbers from any of 150+ countries. Every price in this section is per unit, so 1000 records cost the unit price x 1000. Choose your country and quantity in the data builder and the total updates live. USDT only.",
+ "来自 150 多个国家中任意一国的 1000 条随机 WhatsApp 号码。本节所有价格均按每条计算，1000 条即单价 x 1000。在数据生成器中选择国家与数量，总价实时显示。仅支持 USDT。",
+ 20,999999,"Instant - within 30 minutes","whatsapp.com",""],
+
+["data-wa-active15","data","data-scrape",
+ "WhatsApp data — active in last 15 days (per 1000)","WhatsApp 数据 — 近 15 天活跃（每 1000 条）",
+ "Numbers that were active on WhatsApp within the last 15 days, filtered per country. Unit price 0.03 USDT, so 1000 records cost $30. Best balance of price and deliverability.",
+ "近 15 天内活跃过的 WhatsApp 号码，按国家筛选。单价 0.03 USDT，1000 条即 30 美元。价格与到达率的最佳平衡。",
+ 30,999999,"Instant - within 30 minutes","whatsapp.com",""],
+
+["data-wa-activeday","data","data-scrape",
+ "WhatsApp data — active same day (per 1000)","WhatsApp 数据 — 当天活跃（每 1000 条）",
+ "Numbers that were online on WhatsApp the same day, per country. Unit price 0.04 USDT, so 1000 records cost $40. The freshest list available.",
+ "当天在线过的 WhatsApp 号码，按国家筛选。单价 0.04 USDT，1000 条即 40 美元。最新鲜的号码数据。",
+ 40,999999,"Instant - within 30 minutes","whatsapp.com",""],
+
+["data-wa-gender","data","data-scrape",
+ "WhatsApp gender filter add-on (per 1000)","WhatsApp 性别筛选附加（每 1000 条）",
+ "Optional filter on top of any WhatsApp list: only male or only female accounts. Unit price 0.056 USDT, so 1000 records cost $56. Turn it on in the data builder with one tap.",
+ "可叠加在任意 WhatsApp 数据上的筛选：仅男性或仅女性账号。单价 0.056 USDT，1000 条即 56 美元。在数据生成器中一键开启。",
+ 56,999999,"Instant - within 30 minutes","whatsapp.com",""],
+
+["data-numgen","data","data-scrape",
+ "Random phone number generation (per 1000)","随机手机号生成（每 1000 条）",
+ "Generate random phone numbers for any of 150+ countries. Pick the country, type the quantity you need - 1000, 5000, 10000 or any number up to one million. Delivered as a clean list file.",
+ "为 150 多个国家中任意一国生成随机手机号。选择国家，输入所需数量 \\u2014 1000、5000、10000 或最多一百万条。以整理好的列表文件交付。",
+ 20,999999,"Instant - within 30 minutes","google.com",""]
+];
+
+function mergeExtras(){
+  if (!EXTRA.length) return;
+  var ps = API.prods(), have = {}, i, added = false;
+  for (i=0;i<ps.length;i++){ have[ps[i].id] = 1; }
+  for (i=0;i<EXTRA.length;i++){
+    var r = EXTRA[i];
+    if (have[r[0]]) continue;
+    ps.push({
+      id: r[0], cat: r[1], sub: (r[2] || ""),
+      name: {en: r[3], zh: (r[4] || "")},
+      desc: {en: (r[5] || ""), zh: (r[6] || "")},
+      price: Number(r[7]) || 0, stock: Number(r[8]) || 0,
+      delivery: (r[9] || "Instant"),
+      img: (r[10] ? LOGO(r[10]) : logoFor({cat: r[1]})),
+      icon: (r[11] || ""), sold: 0, hot: false, "new": true
+    });
+    have[r[0]] = 1;
+    added = true;
+  }
+  if (added) DB.set("prods", ps);
+}
+
 function seed(){
   if (DB.get("v")) return;
   DB.set("cats", [
@@ -1375,7 +1441,8 @@ function showBack(){
 function render(){
   var map = {
     home: vHome, cats: vCats, cat: vCat, product: vProduct, orders: vOrders,
-    wallet: vWallet, me: vMe, referral: vReferral, inbox: vInbox, admin: vAdmin
+    wallet: vWallet, me: vMe, referral: vReferral, inbox: vInbox, admin: vAdmin,
+    datagen: vDataGen
   };
   var fn = map[ROUTE.n] || vHome;
   $("#view").innerHTML = '<div class="anim">' + fn() + '</div>';
@@ -1447,6 +1514,123 @@ function prodCard(p, idx){
     '<div class="in"><b>' + esc(L(p.name)) + '</b>' +
     '<div class="price">' + money(priceFor(p)) + '</div>' +
     '<div class="sub">' + t("stock") + ': ' + p.stock + ' \u00B7 ' + p.sold + ' ' + t("sold") + '</div></div></div>';
+}
+
+/* ---------------- data builder ---------------- */
+/* every price here is PER UNIT; 1000 units = unit price x 1000 */
+var WORLD = ("India|+91|in,Pakistan|+92|pk,Bangladesh|+880|bd,Sri Lanka|+94|lk,Nepal|+977|np,Myanmar|+95|mm,Thailand|+66|th,Vietnam|+84|vn,Malaysia|+60|my,Indonesia|+62|id,Philippines|+63|ph,Singapore|+65|sg,Cambodia|+855|kh,Laos|+856|la,China|+86|cn,Hong Kong|+852|hk,Macao|+853|mo,Japan|+81|jp,South Korea|+82|kr,Taiwan|+886|tw,Mongolia|+976|mn,Kazakhstan|+7|kz,Uzbekistan|+998|uz,Kyrgyzstan|+996|kg,Tajikistan|+992|tj,Turkmenistan|+993|tm,Afghanistan|+93|af,Iran|+98|ir,Iraq|+964|iq,Syria|+963|sy,Lebanon|+961|lb,Jordan|+962|jo,Saudi Arabia|+966|sa,UAE|+971|ae,Qatar|+974|qa,Kuwait|+965|kw,Bahrain|+973|bh,Oman|+968|om,Yemen|+967|ye,Israel|+972|il,Palestine|+970|ps,Turkey|+90|tr,Georgia|+995|ge,Armenia|+374|am,Azerbaijan|+994|az,Russia|+7|ru,Ukraine|+380|ua,Belarus|+375|by,Poland|+48|pl,Czechia|+420|cz,Slovakia|+421|sk,Hungary|+36|hu,Romania|+40|ro,Bulgaria|+359|bg,Moldova|+373|md,Lithuania|+370|lt,Latvia|+371|lv,Estonia|+372|ee,Finland|+358|fi,Sweden|+46|se,Norway|+47|no,Denmark|+45|dk,Germany|+49|de,Netherlands|+31|nl,Belgium|+32|be,France|+33|fr,Spain|+34|es,Portugal|+351|pt,Italy|+39|it,Greece|+30|gr,Croatia|+385|hr,Serbia|+381|rs,Bosnia|+387|ba,Slovenia|+386|si,Albania|+355|al,North Macedonia|+389|mk,Montenegro|+382|me,Kosovo|+383|xk,Austria|+43|at,Switzerland|+41|ch,Ireland|+353|ie,United Kingdom|+44|gb,Iceland|+354|is,Luxembourg|+352|lu,Malta|+356|mt,Cyprus|+357|cy,Egypt|+20|eg,Libya|+218|ly,Tunisia|+216|tn,Algeria|+213|dz,Morocco|+212|ma,Sudan|+249|sd,South Sudan|+211|ss,Ethiopia|+251|et,Eritrea|+291|er,Djibouti|+253|dj,Somalia|+252|so,Kenya|+254|ke,Uganda|+256|ug,Tanzania|+255|tz,Rwanda|+250|rw,Burundi|+257|bi,Congo|+242|cg,DR Congo|+243|cd,Cameroon|+237|cm,Chad|+235|td,Central African Republic|+236|cf,Gabon|+241|ga,Nigeria|+234|ng,Ghana|+233|gh,Ivory Coast|+225|ci,Senegal|+221|sn,Mali|+223|ml,Burkina Faso|+226|bf,Niger|+227|ne,Guinea|+224|gn,Sierra Leone|+232|sl,Liberia|+231|lr,Gambia|+220|gm,Mauritania|+222|mr,Benin|+229|bj,Togo|+228|tg,Angola|+244|ao,Zambia|+260|zm,Zimbabwe|+263|zw,Mozambique|+258|mz,Madagascar|+261|mg,Mauritius|+230|mu,South Africa|+27|za,Namibia|+264|na,Botswana|+267|bw,USA|+1|us,Canada|+1|ca,Mexico|+52|mx,Guatemala|+502|gt,Belize|+501|bz,Honduras|+504|hn,El Salvador|+503|sv,Nicaragua|+505|ni,Costa Rica|+506|cr,Panama|+507|pa,Cuba|+53|cu,Jamaica|+1876|jm,Haiti|+509|ht,Dominican Republic|+1809|do,Puerto Rico|+1787|pr,Bahamas|+1242|bs,Colombia|+57|co,Venezuela|+58|ve,Ecuador|+593|ec,Peru|+51|pe,Bolivia|+591|bo,Brazil|+55|br,Paraguay|+595|py,Uruguay|+598|uy,Argentina|+54|ar,Chile|+56|cl,Australia|+61|au,New Zealand|+64|nz,Papua New Guinea|+675|pg,Fiji|+679|fj").split(",");
+
+/* unit price defaults, in USDT. Admin can change them in Settings. */
+var DR_DEF = {wa_r: 0.02, wa_a15: 0.03, wa_a0: 0.04, wa_g: 0.056, num: 0.02};
+function dataRates(){
+  var s = API.set(), r = s.dr || {}, o = {}, k;
+  for (k in DR_DEF){
+    var v = r[k];
+    o[k] = (v === undefined || v === null || v === "") ? DR_DEF[k] : Number(v);
+    if (isNaN(o[k]) || o[k] < 0) o[k] = DR_DEF[k];
+  }
+  return o;
+}
+var DG = {svc:"wa", cty:"India", tier:"wa_r", gen:false, qty:1000};
+function dgUnit(){
+  var r = dataRates();
+  if (DG.svc === "num") return r.num;
+  var v = Number(r[DG.tier]) || 0;
+  if (DG.gen) v = v + r.wa_g;
+  return v;
+}
+function dgQty(){
+  var n = Math.round(Number(DG.qty) || 0);
+  if (!n || n < 1000) n = 1000;
+  if (n > 1000000) n = 1000000;
+  return n;
+}
+function dgTotal(){ return Math.round(dgUnit() * dgQty() * 100) / 100; }
+function setDgQty(v){ DG.qty = v; render(); }
+function updDg(){
+  var u = document.getElementById("dgU"), q = document.getElementById("dgQv"), tt = document.getElementById("dgT");
+  if (u) u.textContent = "$" + (Math.round(dgUnit() * 10000) / 10000).toFixed(4);
+  if (q) q.textContent = dgQty();
+  if (tt) tt.textContent = money(dgTotal());
+}
+function vDataGen(){
+  var r = dataRates();
+  var h = '<div class="sec pad" style="margin-top:16px"><h2>\uD83D\uDD22 Data builder</h2>' +
+    '<span class="more" onclick="go(\'cat\',\'data\')">\u2039 ' + t("back") + '</span></div><div class="pad">';
+  h += '<div class="card" style="padding:13px;margin-bottom:12px"><b style="font-size:13px">Social media data \u00B7 \u793E\u4EA4\u6570\u636E</b>' +
+    '<div class="muted" style="margin-top:6px">Pick a service, a country and a quantity. Every price is <b>per unit</b>, so 1000 numbers cost the unit price \u00D7 1000. Prices in USDT.</div></div>';
+  h += '<div class="chips" style="padding:0;margin-bottom:12px">' +
+    '<button class="chip ' + (DG.svc === "wa" ? "on" : "") + '" onclick="DG.svc=\'wa\';render()">WhatsApp data</button>' +
+    '<button class="chip ' + (DG.svc === "num" ? "on" : "") + '" onclick="DG.svc=\'num\';render()">Random numbers</button>' +
+    '</div>';
+  h += '<div class="field"><label>' + t("country") + '</label><select onchange="DG.cty=this.value;render()">';
+  for (var i=0;i<WORLD.length;i++){
+    var w = WORLD[i].split("|");
+    h += '<option value="' + esc(w[0]) + '"' + (DG.cty === w[0] ? " selected" : "") + '>' +
+      esc(w[0]) + ' ' + esc(w[1]) + '</option>';
+  }
+  h += '</select></div>';
+  if (DG.svc === "wa"){
+    h += '<div class="field"><label>Filter</label><div class="chips" style="padding:0">';
+    h += '<button class="chip ' + (DG.tier === "wa_r" ? "on" : "") + '" onclick="DG.tier=\'wa_r\';render()">Random \u00B7 $' + r.wa_r + '</button>';
+    h += '<button class="chip ' + (DG.tier === "wa_a15" ? "on" : "") + '" onclick="DG.tier=\'wa_a15\';render()">Active 15 days \u00B7 $' + r.wa_a15 + '</button>';
+    h += '<button class="chip ' + (DG.tier === "wa_a0" ? "on" : "") + '" onclick="DG.tier=\'wa_a0\';render()">Active same day \u00B7 $' + r.wa_a0 + '</button>';
+    h += '</div></div>';
+    h += '<div class="card" style="padding:11px;margin-bottom:12px"><div class="row" style="justify-content:space-between">' +
+      '<span class="muted">Gender filter &middot; +$' + r.wa_g + ' per unit</span>' +
+      '<button class="btn xs ' + (DG.gen ? "" : "ghost") + '" onclick="DG.gen=!DG.gen;render()">' +
+      (DG.gen ? "ON" : "OFF") + '</button></div></div>';
+  }
+  h += '<div class="field"><label>Quantity</label><div class="chips" style="padding:0">';
+  var qs = [1000, 5000, 10000];
+  for (var z=0;z<qs.length;z++){
+    h += '<button class="chip ' + (dgQty() === qs[z] ? "on" : "") + '" onclick="setDgQty(' + qs[z] + ')">' + qs[z] + '</button>';
+  }
+  h += '</div></div>';
+  h += '<div class="field"><label>Or type any quantity (1000 to 1000000)</label>' +
+    '<input id="dgQ" type="number" min="1000" max="1000000" step="100" value="' + dgQty() +
+    '" oninput="DG.qty=this.value;updDg()"></div>';
+  h += '<div class="card" style="padding:14px;margin:12px 0">' +
+    '<div class="row" style="justify-content:space-between"><span class="muted">Unit price</span>' +
+    '<b id="dgU">$' + (Math.round(dgUnit() * 10000) / 10000).toFixed(4) + '</b></div>' +
+    '<div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">Quantity</span>' +
+    '<b id="dgQv">' + dgQty() + '</b></div>' +
+    '<div class="row" style="justify-content:space-between;margin-top:8px"><b>Total</b>' +
+    '<b id="dgT" style="font-size:18px;color:var(--a2)">' + money(dgTotal()) + '</b></div></div>';
+  h += '<button class="btn" onclick="orderData()">\uD83D\uDED2 Order this data</button>';
+  h += '<div class="muted" style="margin-top:9px">After the order is placed, the order number opens a chat with support. Send the country and filter there and the dataset arrives as a file.</div>';
+  return h + '</div>';
+}
+function orderData(){
+  if (!ME){ AUTHMODE = "login"; go("me"); toast(t("signin")); return; }
+  var qty = dgQty(), total = dgTotal(), unit = dgUnit();
+  if (total <= 0){ toast(t("fillall")); return; }
+  if ((ME.balance || 0) < total){ toast(t("nobal")); go("wallet"); return; }
+  ME.balance = Math.round((ME.balance - total) * 100) / 100;
+  API.putUser(ME);
+  var label = (DG.svc === "num" ? "Random numbers" : "WhatsApp data") + " \u00B7 " + DG.cty;
+  if (DG.svc === "wa"){
+    if (DG.tier === "wa_a15") label = label + " \u00B7 active 15 days";
+    else if (DG.tier === "wa_a0") label = label + " \u00B7 active same day";
+    else label = label + " \u00B7 random";
+    if (DG.gen) label = label + " \u00B7 gender filter";
+  }
+  var o = {id:oid(), uid:ME.id, uname:ME.username, pid:"data-builder",
+    pname:{en:label, zh:label}, qty:qty, price:unit, total:total,
+    official:total, profit:0, refBy:"", refTo:"",
+    status:"processing", created:now(), datanote:label};
+  var os = API.orders(); os.unshift(o); DB.set("orders", os);
+  refresh(); buzz("ok");
+  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\u2705 ' + t("orderplaced") + '</h2>' +
+    '<div class="field"><label>' + t("orderid") + '</label>' +
+    '<div class="copy"><span>' + o.id + '</span>' +
+    '<button class="btn xs" onclick="copyTxt(\'' + o.id + '\')">' + t("copy") + '</button></div></div>' +
+    '<div class="card" style="padding:12px;margin:12px 0"><b style="font-size:13px">' + esc(label) + '</b>' +
+    '<div class="muted">' + qty + ' \u00D7 $' + (Math.round(unit * 10000) / 10000).toFixed(4) + ' = ' + money(total) + '</div>' +
+    '<div class="muted" style="margin-top:6px">' + t("status_processing") + '</div></div>' +
+    '<p class="muted">' + t("slow") + '</p>' +
+    '<button class="btn" onclick="closeSheet();go(\'inbox\',\'' + o.id + '\')">\uD83D\uDCAC ' + t("contactsupport") + '</button>');
+  go("inbox", o.id);
 }
 
 /* ---------------- home ---------------- */
@@ -1566,6 +1750,12 @@ function vCat(){
     '<span class="more" onclick="go(\'cats\')">\u2039 ' + t("back") + '</span></div>';
   if (c.desc && L(c.desc)){
     h += '<div class="pad"><div class="muted" style="margin-top:-4px">' + esc(L(c.desc)) + '</div></div>';
+  }
+  if (c.id === "data"){
+    h += '<div class="pad" style="margin-top:10px"><div class="card" style="padding:13px;border-color:rgba(255,209,102,.4)">' +
+      '<b style="font-size:13px">\uD83D\uDD22 Data builder</b>' +
+      '<div class="muted" style="margin:6px 0 11px">Choose a country, a filter and a quantity. Prices are per unit, so 1000 records cost the unit price \u00D7 1000.</div>' +
+      '<button class="btn" onclick="go(\'datagen\')">Open data builder</button></div></div>';
   }
   if (conts.length){
     h += '<div class="chips" style="margin-top:10px"><button class="chip ' + (CUR_CONT ? "" : "on") +
@@ -2717,6 +2907,7 @@ function rmMethod(id){
 /* settings */
 function aSet(){
   var s = API.set();
+  var dr = dataRates();
   function num(k, v){ return '<input id="s_' + k + '" type="number" step="0.01" value="' + (v||0) + '">'; }
   function txt(k, v){ return '<input id="s_' + k + '" value="' + esc(v||"") + '">'; }
   function area(k, v){ return '<textarea id="s_' + k + '" rows="3">' + esc(v||"") + '</textarea>'; }
@@ -2733,6 +2924,13 @@ function aSet(){
     '<div class="field"><label>' + t("announce") + '</label>' + area("announce", s.announce) + '</div>' +
     '<div class="field"><label>' + t("about") + '</label>' + area("about", s.about) + '</div>' +
     '<div class="field"><label>Channel</label>' + txt("channel", s.channel) + '</div>' +
+    '<div class="sec"><h2>\uD83D\uDD22 Data prices (per unit, USDT)</h2></div>' +
+    '<div class="muted" style="margin-bottom:10px">1000 records = unit price \u00D7 1000. Example: 0.02 per unit is $20 per 1000.</div>' +
+    '<div class="field"><label>WhatsApp random</label>' + num("dr_wa_r", dr.wa_r) + '</div>' +
+    '<div class="field"><label>WhatsApp active 15 days</label>' + num("dr_wa_a15", dr.wa_a15) + '</div>' +
+    '<div class="field"><label>WhatsApp active same day</label>' + num("dr_wa_a0", dr.wa_a0) + '</div>' +
+    '<div class="field"><label>Gender filter (added per unit)</label>' + num("dr_wa_g", dr.wa_g) + '</div>' +
+    '<div class="field"><label>Random number generation</label>' + num("dr_num", dr.num) + '</div>' +
     '<button class="btn" onclick="svSet()">' + t("save") + '</button>';
 }
 function svSet(){
@@ -2747,6 +2945,10 @@ function svSet(){
   s.announce = $("#s_announce").value.trim();
   s.about = $("#s_about").value.trim();
   s.channel = $("#s_channel").value.trim();
+  // data-section prices, per unit in USDT
+  function drv(k){ return $("#s_dr_" + k) ? Number($("#s_dr_" + k).value || 0) : 0; }
+  s.dr = { wa_r: drv("wa_r"), wa_a15: drv("wa_a15"), wa_a0: drv("wa_a0"),
+           wa_g: drv("wa_g"), num: drv("num") };
   API.saveSet(s); toast(t("save")); render();
 }
 
@@ -2981,6 +3183,7 @@ function migrate(){
 (function boot(){
   try{ seed(); }catch(e){}
   try{ migrate(); }catch(e){}
+  try{ mergeExtras(); }catch(e){}
   refresh();
   var p = new URLSearchParams(location.search);
   if (p.get("ref")) localStorage.setItem("wm_ref", p.get("ref"));
