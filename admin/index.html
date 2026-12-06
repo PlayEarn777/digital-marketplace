@@ -424,7 +424,7 @@ $('importCatalogCsv').onclick=async()=>{const valid=importRows.filter(x=>!x.erro
    }catch(e){$('addProductStatus').textContent='Could not add product: '+(e.message||String(e));$('addProductBtn').disabled=false}
   });
  }
- $('moduleContent').addEventListener('click',async event=>{
+ $('moduleContent').onclick=async event=>{
   const edit=event.target.closest('[data-edit-catalog]');
   if(edit){
    const row=rows.find(x=>x.id===edit.dataset.editCatalog);if(!row)return;
@@ -461,7 +461,7 @@ $('importCatalogCsv').onclick=async()=>{const valid=importRows.filter(x=>!x.erro
    if(deleteError){$('moduleStatus').textContent='Could not remove product: '+deleteError.message;del.disabled=false;return}
    $('moduleStatus').textContent='Product removed from the live catalogue. Historical order records are preserved.';await openCatalogue('products');
   }
- });
+ };
 }
 let lastUnreadCount=null,lastNewestNotification=null,notificationAudio=null,cachedUnreadAdminNotices=[];
 const notificationSoundUrl='https://sfxmint.com/dl/ready-chime-07.mp3';
