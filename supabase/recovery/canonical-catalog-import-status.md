@@ -11,7 +11,7 @@
 - Pre-import catalog tables were empty.
 - Import uses `ON CONFLICT DO NOTHING`; it does not overwrite existing rows.
 - Product/category row counts verified after import.
-- RLS read test: authenticated role returned 417 products. (Separate anon test should be recorded only after a dedicated one-query check.)
+- RLS read tests: anon and authenticated roles each returned all 18 categories and 417 products.
 - No changes to website `index.html`, GitHub `main`, or live GitHub Pages site.
 - Device-local edits from users' browsers are not included.
 - Frontend still needs integration; catalogue is in Supabase but not yet displayed by the live site.
