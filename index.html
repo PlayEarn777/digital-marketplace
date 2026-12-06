@@ -2121,118 +2121,50 @@ function resetPass(code, uid){
 }
 
 /* ---------------- referral ---------------- */
-function refLink(u){ return location.origin + location.pathname + "?ref=" + u.ref; }
-function myBuyers(){
-  var all = API.users(), out = [];
-  if (!ME) return out;
-  for (var i=0;i<all.length;i++){
-    if (all[i].refBy === ME.ref && all[i].id !== ME.id) out.push(all[i]);
-  }
-  return out;
-}
-function myProfit(){
-  var os = API.orders(), sum = 0, sales = 0;
-  if (!ME) return {sum:0, sales:0};
-  for (var i=0;i<os.length;i++){
-    if (os[i].refTo === ME.id){ sum += (Number(os[i].profit) || 0); sales++; }
-  }
-  return {sum: Math.round(sum * 100) / 100, sales: sales};
-}
-function maxMarkup(){
-  var st = API.set();
-  if (st.resellerOn === false && ME && ME.role !== "main" && ME.role !== "equal") return 0;
-  var m = Number(st.resMax || 0);
-  if (m <= 0) m = 100;
-  return m;
+function refLink(u){ var code=(WM_REFERRAL_DATA&&WM_REFERRAL_DATA.referral_code)||(u&&u.ref)||""; return location.origin + location.pathname + "?ref=" + encodeURIComponent(code); }
+var WM_REFERRAL_DATA = null, WM_REFERRAL_LOADING = false, WM_REFERRAL_ERROR = "";
+async function loadReferralPanel(force){
+  if(!ME || WM_REFERRAL_LOADING || (!force && WM_REFERRAL_DATA)) return;
+  WM_REFERRAL_LOADING = true; WM_REFERRAL_ERROR = "";
+  try {
+    WM_REFERRAL_DATA = await window.WMAuth.getReferralDashboard();
+    if(ME){ ME.ref = WM_REFERRAL_DATA.referral_code; ME.markup = Number(WM_REFERRAL_DATA.markup)||0; }
+  } catch(e) { WM_REFERRAL_ERROR = e.message || "Could not load referral information."; }
+  finally { WM_REFERRAL_LOADING = false; if(ROUTE.n === "referral") render(); }
 }
 function vReferral(){
-  if (!ME) return authBlock();
-  return '<div class="pad"><div class="card" style="padding:16px"><b>Secure referral features are being connected.</b><p class="muted">Referral rewards and reseller markup will come from trusted server records.</p></div></div>';
-  var st = API.set();
-  var link = refLink(ME);
-  var buyers = myBuyers();
-  var pr = myProfit();
-  var cap = maxMarkup();
-  var cur = Number(ME.markup) || 0;
-  var sample = API.prods()[0];
-
-  var h = '<div class="sec pad" style="margin-top:16px"><h2>\uD83C\uDF81 ' + t("refer") + '</h2></div><div class="pad">';
-  h += '<div class="card anim" style="padding:18px;text-align:center;background:linear-gradient(150deg,rgba(255,77,210,.22),rgba(123,92,255,.20))">' +
-    '<span class="badge">' + t("referral") + '</span>' +
-    '<h3 style="margin:10px 0 4px;font-size:19px">' + t("bonus") + ' ' + money(st.refBonus || 0) + '</h3>' +
-    '<p class="muted" style="margin:0 0 13px">' + t("refhint") + '</p>' +
-    '<div class="copy"><span style="font-size:10px">' + esc(link) + '</span>' +
-    '<button class="btn xs" onclick="copyTxt(\'' + link + '\')">' + t("copy") + '</button></div>' +
-    '<button class="btn ghost sm" style="margin-top:9px;width:100%" onclick="shareRef()">' +
-    '\uD83D\uDCE4 ' + t("yourlink") + '</button></div>';
-
-  h += '<div class="grid3" style="margin-top:11px">' +
-    '<div class="stat"><b>' + buyers.length + '</b><span>' + t("invited") + '</span></div>' +
-    '<div class="stat"><b>' + money(pr.sum) + '</b><span>' + t("profit") + '</span></div>' +
-    '<div class="stat"><b>' + cur + '%</b><span>' + t("markup") + '</span></div></div>';
-
-  h += '<div class="sec"><h2>\uD83C\uDFF7 ' + t("resellpanel") + '</h2></div>';
-  h += '<div class="card" style="padding:14px"><p class="muted" style="margin:0 0 11px">' + t("refnote") + '</p>';
-  if (cap <= 0){
-    h += '<div class="muted">' + t("nosection") + '</div>';
-  } else {
-    h += '<div class="chips" style="padding:0;margin:0 0 11px">';
-    var presets = [0, 10, 20, 30, 50];
-    for (var q=0;q<presets.length;q++){
-      if (presets[q] > cap) continue;
-      h += '<button class="chip ' + (cur === presets[q] ? "on" : "") + '" onclick="setMarkup(' + presets[q] + ')">' +
-        presets[q] + '%</button>';
-    }
-    h += '</div>';
-    h += '<div class="field"><label>' + t("markup") + ' (max ' + cap + '%)</label>' +
-      '<div class="row"><input id="mk" type="number" min="0" max="' + cap + '" step="1" value="' + cur + '">' +
-      '<button class="btn sm" onclick="saveMarkup()">' + t("save") + '</button></div></div>';
-    if (sample){
-      h += '<div class="card" style="padding:12px;margin-top:4px">' +
-        '<div class="row" style="justify-content:space-between"><span class="muted">' + t("official") + '</span>' +
-        '<b>' + money(officialPrice(sample)) + '</b></div>' +
-        '<div class="row" style="justify-content:space-between;margin-top:6px"><span class="muted">' + t("yourprice") + '</span>' +
-        '<b style="color:var(--a2)">' + money(Math.round(officialPrice(sample) * (1 + cur / 100) * 100) / 100) + '</b></div>' +
-        '<div class="muted" style="margin-top:7px">' + esc(L(sample.name)) + '</div></div>';
-    }
+  if(!ME) return authBlock();
+  if(!WM_REFERRAL_DATA && !WM_REFERRAL_LOADING){ loadReferralPanel(false); return '<div class="pad"><div class="card" style="padding:16px">Loading your referral dashboard…</div></div>'; }
+  if(WM_REFERRAL_LOADING && !WM_REFERRAL_DATA) return '<div class="pad"><div class="card" style="padding:16px">Loading your referral dashboard…</div></div>';
+  if(WM_REFERRAL_ERROR && !WM_REFERRAL_DATA) return '<div class="pad"><div class="card" style="padding:16px"><b>Referral dashboard unavailable</b><p class="muted">'+esc(WM_REFERRAL_ERROR)+'</p><button class="btn" onclick="loadReferralPanel(true)">Retry</button></div></div>';
+  var d=WM_REFERRAL_DATA, link=refLink(ME), totals=d.totals||{}, buyers=d.buyers||[], tx=d.transactions||[], sales=d.sales||[];
+  var h='<div class="sec pad" style="margin-top:16px"><h2>🎁 '+t("refer")+'</h2></div><div class="pad">';
+  h+='<div class="card anim" style="padding:18px;text-align:center;background:linear-gradient(150deg,rgba(255,77,210,.22),rgba(123,92,255,.20))"><span class="badge">Your personal referral link</span><h3 style="margin:10px 0 5px;font-size:19px">Invite customers and earn rewards</h3><p class="muted">Your friend must register using this link. The first approved deposit triggers the fixed bonus plus the percentage commission.</p><div class="copy"><span style="font-size:10px;overflow-wrap:anywhere">'+esc(link)+'</span><button class="btn xs" onclick="copyTxt(\''+link+'\')">Copy</button></div><button class="btn ghost sm" style="margin-top:9px;width:100%" onclick="shareRef()">📤 Share referral link</button></div>';
+  h+='<div class="grid3" style="margin-top:11px"><div class="stat"><b>'+Number(totals.invited||0)+'</b><span>Invited customers</span></div><div class="stat"><b>'+money(totals.total||0)+'</b><span>Total referral earnings</span></div><div class="stat"><b>'+Number(d.markup||0)+'%</b><span>Your reseller markup</span></div></div>';
+  h+='<div class="sec"><h2>💵 First-deposit rewards</h2></div><div class="card" style="padding:14px"><div class="row" style="justify-content:space-between"><span>Fixed first-deposit bonus</span><b>'+money(d.referral_bonus||0)+'</b></div><div class="row" style="justify-content:space-between;margin-top:8px"><span>First-deposit commission</span><b>'+Number(d.referral_percent||0)+'%</b></div><div class="row" style="justify-content:space-between;margin-top:8px"><span>Bonus earned</span><b>'+money(totals.bonus||0)+'</b></div><div class="row" style="justify-content:space-between;margin-top:8px"><span>Commission earned</span><b>'+money(totals.commission||0)+'</b></div></div>';
+  h+='<div class="sec"><h2>🏷️ Reseller settings</h2></div><div class="card" style="padding:14px"><p class="muted">Choose the markup applied to purchases made by customers referred by you. Maximum allowed: '+Number(d.max_markup||0)+'%.</p>';
+  if(!d.reseller_enabled) h+='<div class="muted">Reseller mode is currently disabled by the administrator.</div>';
+  else {
+    h+='<div class="chips" style="padding:0;margin:0 0 11px">';
+    [0,5,10,15,20,25,30].forEach(function(v){if(v<=Number(d.max_markup||0))h+='<button class="chip '+(Number(d.markup)===v?'on':'')+'" onclick="setMarkup('+v+')">'+v+'%</button>';});
+    h+='</div><div class="field"><label>Your markup (maximum '+Number(d.max_markup||0)+'%)</label><div class="row"><input id="mk" type="number" min="0" max="'+Number(d.max_markup||0)+'" step="1" value="'+Number(d.markup||0)+'"><button class="btn sm" onclick="saveMarkup()">Save</button></div></div>';
   }
-  h += '</div>';
-
-  h += '<div class="sec"><h2>\uD83D\uDC65 ' + t("mybuyers") + '</h2></div>';
-  if (!buyers.length) h += '<div class="empty">' + t("invited") + '</div>';
-  var os = API.orders();
-  for (var b=0;b<Math.min(buyers.length, 30);b++){
-    var u = buyers[b], spent = 0;
-    for (var o=0;o<os.length;o++){ if (os[o].uid === u.id) spent += (Number(os[o].total) || 0); }
-    h += '<div class="rc"><div class="ic">\uD83D\uDC64</div><div class="g"><b>' + esc(u.username) + '</b>' +
-      '<small>' + t("balance") + ' ' + money(u.balance) + ' \u00B7 ' + t("total") + ' ' + money(spent) + '</small></div></div>';
-  }
-
-  h += '<div class="sec"><h2>' + t("terms") + '</h2></div><div class="card" style="padding:14px">' +
-    '<p class="muted" style="margin:0">' + t("bonus") + ' \u00B7 ' + t("markup") + ' \u00B7 ' + t("profit") + '.</p></div>';
-  return h + '</div>';
+  h+='<div class="muted">Markup earnings are separate from the first-deposit referral bonus and commission.</div></div>';
+  h+='<div class="sec"><h2>👥 Customers invited by you</h2></div>';
+  if(!buyers.length) h+='<div class="empty">No customers have registered through your link yet.</div>';
+  buyers.slice(0,50).forEach(function(b){var buyerSales=sales.filter(function(s){return s.user_id===b.id;});var spent=buyerSales.reduce(function(n,s){return n+Number(s.total||0);},0);h+='<div class="rc"><div class="ic">👤</div><div class="g"><b>'+esc(b.username||b.display_name||"Marketplace customer")+'</b><small>Joined '+(b.created_at?new Date(b.created_at).toLocaleDateString():"—")+' · Purchases '+money(spent)+'</small></div></div>';});
+  h+='<div class="sec"><h2>📊 Reseller earnings</h2></div><div class="card" style="padding:14px"><div class="row" style="justify-content:space-between"><span>Markup earnings</span><b>'+money(totals.markup||0)+'</b></div><div class="row" style="justify-content:space-between;margin-top:8px"><span>First-deposit rewards</span><b>'+money(Number(totals.bonus||0)+Number(totals.commission||0))+'</b></div></div>';
+  if(tx.length){h+='<div class="sec"><h2>Recent reward activity</h2></div>';tx.slice(0,15).forEach(function(x){var label=x.transaction_type==="referral_first_deposit_bonus"?"Fixed referral bonus":x.transaction_type==="referral_first_deposit_commission"?"5% first-deposit commission":"Reseller markup";h+='<div class="rc"><div class="ic">💰</div><div class="g"><b>'+label+'</b><small>'+(x.created_at?new Date(x.created_at).toLocaleString():"")+'</small></div><b>'+money(x.amount)+'</b></div>';});}
+  h+='<button class="btn ghost" style="margin-top:12px;width:100%" onclick="loadReferralPanel(true)">Refresh referral data</button></div>';
+  return h;
 }
-function shareRef(){
-  var link = refLink(ME);
-  if (navigator.share){
-    try{ navigator.share({title:"Wholesale Market", url:link}); return; }catch(e){}
-  }
-  copyTxt(link);
-}
-function setMarkup(v){
-  var el = document.getElementById("mk");
-  if (el) el.value = v;
-  saveMarkup();
-}
-function saveMarkup(){
-  var cap = maxMarkup();
-  var v = Math.max(0, Math.min(cap, Number($("#mk") ? $("#mk").value : 0)));
-  ME.markup = v;
-  if (!isAdminRole(ME.role)){
-    if (v > 0) ME.role = "reseller";
-    else if (ME.role === "reseller") ME.role = "user";
-  }
-  API.putUser(ME); refresh(); toast(t("save")); buzz("ok"); go("referral");
+function shareRef(){var link=refLink(ME);if(navigator.share){navigator.share({title:"Wholesale Market Worldwide",url:link}).catch(function(){copyTxt(link);});}else copyTxt(link);}
+function setMarkup(v){var el=document.getElementById("mk");if(el)el.value=v;saveMarkup();}
+async function saveMarkup(){
+  var el=document.getElementById("mk"), cap=Number(WM_REFERRAL_DATA&&WM_REFERRAL_DATA.max_markup||0), v=Number(el?el.value:0);
+  if(!Number.isInteger(v)||v<0||v>cap){toast("Enter a whole-number markup within the allowed limit.");return;}
+  try{await window.WMAuth.setResellerMarkup(v);toast("Reseller markup saved.");await loadReferralPanel(true);}
+  catch(e){toast(e.message||"Could not save markup.");}
 }
 
 /* ---------------- inbox / support ---------------- */
