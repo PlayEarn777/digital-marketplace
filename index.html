@@ -1260,6 +1260,9 @@ function seed(){
 /* ---------------- api ---------------- */
 var WM_REMOTE_CATALOG = {ready:false, categories:[], products:[], error:""};
 var WM_AUTH_BUSY = false;
+var WM_ACCOUNT_ACTIVITY = null;
+var WM_ACTIVITY_LOADING = false;
+var WM_ACTIVITY_ERROR = "";
 var API = {
   cats: function(){ return WM_REMOTE_CATALOG.ready ? WM_REMOTE_CATALOG.categories : []; },
   prods: function(){ return WM_REMOTE_CATALOG.ready ? WM_REMOTE_CATALOG.products : []; },
@@ -1809,6 +1812,7 @@ async function buy(pid){
   try{
     var result = await window.WMAuth.buyCatalogItem(pid, quantity, newPurchaseRequestKey());
     ME = await window.WMServerSession.refresh();
+    WM_ACCOUNT_ACTIVITY = await window.WMServerSession.getActivity(50);
     var catalog = await window.WMAuth.getCatalog();
     WM_REMOTE_CATALOG.categories = catalog.categories || [];
     WM_REMOTE_CATALOG.products = catalog.products || [];
@@ -1825,68 +1829,57 @@ async function buy(pid){
 }
 
 /* ---------------- orders ---------------- */
+async function loadAccountActivity(){
+  if (WM_ACTIVITY_LOADING || !ME) return;
+  WM_ACTIVITY_LOADING = true; WM_ACTIVITY_ERROR = ""; render();
+  try{
+    WM_ACCOUNT_ACTIVITY = await window.WMServerSession.getActivity(50);
+    if (!WM_ACCOUNT_ACTIVITY) WM_ACCOUNT_ACTIVITY = {orders:[],deposits:[],withdrawals:[],transactions:[]};
+  }catch(e){ WM_ACTIVITY_ERROR = e.message || "Could not load account activity."; }
+  finally{ WM_ACTIVITY_LOADING = false; render(); }
+}
 function vOrders(){
   if (!ME) return authBlock();
-  return '<div class="pad"><div class="card" style="padding:16px"><b>Order history is being connected.</b><p class="muted">Local order records are not treated as verified purchases.</p></div></div>';
-  var all = API.orders(), h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("orders") + '</h2></div><div class="pad">';
-  var n = 0;
-  for (var i=0;i<all.length;i++){
-    var o = all[i];
-    if (o.uid !== ME.id) continue;
-    n++;
-    var tone = o.status === "delivered" ? "ok" : (o.status === "refunded" ? "bad" : "warn");
-    h += '<div class="card anim" style="padding:13px;margin-bottom:10px">' +
-      '<div class="row" style="justify-content:space-between"><b style="font-size:13px">' + esc(L(o.pname)) + '</b>' +
-      '<span class="badge ' + tone + '">' + esc(t(o.status) || o.status) + '</span></div>' +
-      '<div class="muted" style="margin:6px 0 8px">' + o.qty + ' \u00D7 ' + money(o.price) + ' \u00B7 ' +
-      money(o.total) + ' \u00B7 ' + dt(o.created) + '</div>' +
-      '<div class="copy"><span>' + o.id + '</span>' +
-      '<button class="btn xs" onclick="copyTxt(\'' + o.id + '\')">' + t("copy") + '</button></div>' +
-      '<button class="btn ghost sm" style="margin-top:9px;width:100%" onclick="go(\'inbox\',\'' + o.id + '\')">\uD83D\uDCAC ' + t("contactsupport") + ' \u00B7 ' + t("slow") + '</button>' +
-      '</div>';
+  var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("orders") + '</h2></div><div class="pad">';
+  if (!WM_ACCOUNT_ACTIVITY && !WM_ACTIVITY_LOADING){
+    h += '<div class="card" style="padding:16px"><p class="muted">Order history is securely stored on the server.</p><button class="btn" onclick="loadAccountActivity()">Load my orders</button></div>';
+    return h + '</div>';
   }
-  if (!n) h += '<div class="empty">' + t("orders") + '</div>';
+  if (WM_ACTIVITY_LOADING) return h + '<div class="card" style="padding:16px">Loading your orders…</div></div>';
+  if (WM_ACTIVITY_ERROR) return h + '<div class="card" style="padding:16px">' + esc(WM_ACTIVITY_ERROR) + '<button class="btn" onclick="loadAccountActivity()">Retry</button></div></div>';
+  var all = (WM_ACCOUNT_ACTIVITY && WM_ACCOUNT_ACTIVITY.orders) || [];
+  if (!all.length) h += '<div class="empty">' + t("orders") + '</div>';
+  for (var i=0;i<all.length;i++){
+    var o = all[i], items = Array.isArray(o.items) ? o.items : [], label = "Marketplace order";
+    if (items.length && items[0].name) label = L(items[0].name);
+    h += '<div class="card anim" style="padding:13px;margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>' + esc(label) + '</b><span class="badge warn">' + esc(o.status || "processing") + '</span></div>' +
+      '<div class="muted" style="margin:7px 0">' + esc(o.order_code || o.id || "") + ' · ' + money(o.total) + ' · ' + esc(o.currency || "USD") + '</div>' +
+      '<div class="muted">' + esc(o.created_at ? new Date(o.created_at).toLocaleString() : "") + '</div></div>';
+  }
+  h += '<button class="btn ghost" onclick="loadAccountActivity()">Refresh history</button>';
   return h + '</div>';
 }
 
 /* ---------------- wallet ---------------- */
 function vWallet(){
   if (!ME) return authBlock();
-  return '<div class="pad"><div class="card" style="padding:16px"><b>Secure wallet connection in progress.</b><p class="muted">Deposits, withdrawals and balance changes are temporarily unavailable until the server workflows are connected.</p></div></div>';
-  var st = API.set(), deps = API.deps(), wds = API.wds();
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("wallet") + '</h2></div><div class="pad">';
-  h += '<div class="card anim" style="padding:20px;text-align:center">' +
-    '<div class="muted">' + t("balance") + '</div>' +
-    '<div style="font-size:36px;font-weight:900;letter-spacing:-1px;margin:6px 0 15px;' +
-    'background:linear-gradient(100deg,var(--a2),var(--a1),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent">' +
-    money(ME.balance) + '</div>' +
-    '<div class="row"><button class="btn" onclick="depSheet()">\uFF0B ' + t("addfunds") + '</button>' +
-    '<button class="btn alt" onclick="wdSheet()">\u2191 ' + t("withdraw") + '</button></div></div>';
-
-  h += '<div class="sec"><h2>' + t("methods") + '</h2></div>';
-  var ml = methods();
-  if (!ml.length) h += '<div class="empty">' + t("methodsEmpty") + '</div>';
-  for (var mi=0;mi<ml.length;mi++){
-    var mm = ml[mi];
-    h += '<div class="rc" onclick="depSheet()"><div class="ic">\uD83E\uDE99</div>' +
-      '<div class="g"><b>' + esc(L(mm.name)) + '</b>' +
-      '<small>' + esc(String(mm.details || "").slice(0,26)) + '\u2026</small></div>' +
-      '<div class="chev">\u203A</div></div>';
-  }
-
-  h += '<div class="sec"><h2>' + t("history") + '</h2></div>';
-  var hist = [];
-  for (var i=0;i<deps.length;i++){ if (deps[i].uid === ME.id) hist.push({t:"d", x:deps[i]}); }
-  for (var j=0;j<wds.length;j++){ if (wds[j].uid === ME.id) hist.push({t:"w", x:wds[j]}); }
-  hist.sort(function(a,b){ return b.x.created - a.x.created; });
-  if (!hist.length) h += '<div class="empty">' + t("history") + '</div>';
-  for (var k=0;k<Math.min(hist.length,14);k++){
-    var d = hist[k].x, tt = hist[k].t;
-    var tone = (d.status === "approved" || d.status === "paid") ? "ok" : (d.status === "rejected" ? "bad" : "warn");
-    h += '<div class="rc"><div class="ic">' + (tt === "d" ? "\u2193" : "\u2191") + '</div>' +
-      '<div class="g"><b>' + (tt === "d" ? t("deposit") : t("withdraw")) + ' \u00B7 ' + money(d.amount) + '</b>' +
-      '<small>' + dt(d.created) + ' \u00B7 ' + esc(d.method || "") + '</small></div>' +
-      '<span class="badge ' + tone + '">' + esc(t(d.status) || d.status) + '</span></div>';
+  h += '<div class="card anim" style="padding:20px;text-align:center"><div class="muted">' + t("balance") + '</div>' +
+    '<div style="font-size:36px;font-weight:900;margin:6px 0 15px">' + money(ME.balance) + '</div>' +
+    '<p class="muted">Your balance is loaded from the secure account service. Deposit and withdrawal forms are being connected.</p></div>';
+  if (!WM_ACCOUNT_ACTIVITY && !WM_ACTIVITY_LOADING) h += '<button class="btn" style="margin-top:12px" onclick="loadAccountActivity()">Load wallet history</button>';
+  if (WM_ACTIVITY_LOADING) h += '<div class="card" style="padding:14px;margin-top:12px">Loading wallet history…</div>';
+  if (WM_ACTIVITY_ERROR) h += '<div class="card" style="padding:14px;margin-top:12px">' + esc(WM_ACTIVITY_ERROR) + '<button class="btn" onclick="loadAccountActivity()">Retry</button></div>';
+  if (WM_ACCOUNT_ACTIVITY){
+    var tx = WM_ACCOUNT_ACTIVITY.transactions || [];
+    h += '<div class="sec"><h2>' + t("history") + '</h2></div>';
+    if (!tx.length) h += '<div class="empty">' + t("history") + '</div>';
+    for (var i=0;i<tx.length;i++){
+      var x = tx[i], amount = Number(x.amount) || 0;
+      h += '<div class="rc"><div class="ic">' + (amount < 0 ? '↗' : '↙') + '</div><div class="g"><b>' + esc(x.description || x.transaction_type || "Wallet transaction") + '</b><small>' + esc(x.created_at ? new Date(x.created_at).toLocaleString() : "") + '</small></div><b>' + money(amount) + '</b></div>';
+    }
+    var deps = WM_ACCOUNT_ACTIVITY.deposits || [], wds = WM_ACCOUNT_ACTIVITY.withdrawals || [];
+    h += '<div class="muted" style="margin-top:12px">Deposit requests: ' + deps.length + ' · Withdrawal requests: ' + wds.length + '</div>';
   }
   return h + '</div>';
 }
