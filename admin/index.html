@@ -386,14 +386,14 @@ async function openCatalogue(kind){
    if(!chosen){
     const categoryButtons=[...categoryRows].map(x=>({x,count:rows.filter(r=>String(r.category_id)===String(x.id)).length})).sort((a,b)=>b.count-a.count).map(({x,count})=>'<button type="button" class="secondary" data-product-category="'+esc(x.id)+'" style="text-align:left;padding:12px;min-width:190px">'+esc(x.data?.name?.en||x.data?.name||x.id)+' <span class="count">('+count+' products)</span></button>').join('');
     host.innerHTML='<div class="tile"><h3>Choose a category</h3><p class="small">Select a category below to open its subcategory folders and products.</p><div style="display:flex;gap:9px;flex-wrap:wrap">'+categoryButtons+'</div></div>';
-    host.querySelectorAll('[data-product-category]').forEach(btn=>btn.onclick=()=>{selectedCategoryId=btn.dataset.productCategory;selectedSubcategory=null;productSearch='';renderProductBrowser()});
+    host.querySelectorAll('[data-product-category]').forEach(btn=>btn.onclick=()=>{selectedCategoryId=btn.dataset.productCategory;selectedSubcategory='__all__';productSearch='';renderProductBrowser()});
     return;
    }
    const categoryProducts=rows.filter(r=>String(r.category_id)===String(selectedCategoryId));
    const folderMap=new Map();
    categoryProducts.forEach(r=>{const sub=String(r.data?.sub||'').trim();const key=sub||'__uncategorized__';folderMap.set(key,(folderMap.get(key)||0)+1)});
    const folders=[...folderMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
-   if(selectedSubcategory===null&&folders.length)selectedSubcategory=folders[0][0];
+   if(selectedSubcategory===null)selectedSubcategory='__all__';
    const folderName=k=>k==='__uncategorized__'?'Uncategorized':k.split(/[-_]+/).filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
    let html='<div class="tile" style="margin-bottom:14px"><h3>1. Category</h3><select id="productBrowseCategory" class="field"><option value="">Choose category…</option>'+categoryRows.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selectedCategoryId?'selected':'')+'>'+esc(x.data?.name?.en||x.data?.name||x.id)+'</option>').join('')+'</select><h3 style="margin-top:18px">2. Subcategory folders</h3><p class="small">'+categoryProducts.length+' products in this category. Open a folder to view and edit its products.</p><div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="secondary" data-product-folder="__all__">All products ('+categoryProducts.length+')</button>'+folders.map(([key,count])=>'<button type="button" class="secondary" data-product-folder="'+esc(key)+'">'+esc(folderName(key))+' ('+count+')</button>').join('')+'</div></div>';
    if(selectedSubcategory!==null){
@@ -405,7 +405,7 @@ async function openCatalogue(kind){
     html+='</div>';
    }else html+='<div class="empty">Select a subcategory folder above to view its products.</div>';
    host.innerHTML=html;
-   $('productBrowseCategory').onchange=e=>{selectedCategoryId=e.target.value;selectedSubcategory=null;productSearch='';renderProductBrowser()};
+   $('productBrowseCategory').onchange=e=>{selectedCategoryId=e.target.value;selectedSubcategory=e.target.value?'__all__':null;productSearch='';renderProductBrowser()};
    host.querySelectorAll('[data-product-category]').forEach(btn=>btn.onclick=()=>{selectedCategoryId=btn.dataset.productCategory;selectedSubcategory=null;productSearch='';renderProductBrowser()});
    host.querySelectorAll('[data-product-folder]').forEach(btn=>btn.onclick=()=>{selectedSubcategory=btn.dataset.productFolder;productSearch='';renderProductBrowser()});
    const search=$('productFolderSearch');if(search)search.oninput=e=>{productSearch=e.target.value;const pos=search.selectionStart;renderProductBrowser();const next=$('productFolderSearch');next.focus();next.setSelectionRange(pos,pos)};
