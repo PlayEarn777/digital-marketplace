@@ -1970,6 +1970,7 @@ function vMe(){
   if (isAdminRole(ME.role)) h += '<div class="rc" onclick="go(\'admin\')" style="border-color:rgba(0,224,255,.45)">' +
     '<div class="ic">\u2699\uFE0F</div><div class="g"><b>' + t("panel") + '</b></div><div class="chev">\u203A</div></div>';
   h += '<button class="btn dark" style="margin-top:13px" onclick="logout()">' + t("logout") + '</button>';
+  if(ME.role!=="main"&&ME.role!=="equal") h += '<div class="card" style="padding:14px;margin-top:12px"><b>Initial owner setup</b><p class="muted">Only the first authorized account can claim marketplace ownership. Enter the private setup secret you saved in Supabase. Never share it in chat.</p><div class="field"><label>Owner setup secret</label><input id="wmOwnerSecret" type="password" autocomplete="off" maxlength="512"></div><button class="btn secondary" onclick="claimMarketplaceOwner()">Claim initial owner</button></div>';
   h += '<div class="card" style="padding:14px;margin-top:12px"><b>Telegram account</b><div class="muted" id="wmTelegramStatus">Not connected to marketplace account</div><button class="btn secondary" style="margin-top:10px" onclick="linkTelegramAccount()">Connect Telegram</button></div>';
   h += '<div class="foot">Telegram: ' + (ME.tg ? esc(ME.tg) : (tgUser ? esc(tgUser.id) : "-")) + '</div></div>';
   return h;
@@ -2257,6 +2258,14 @@ function vAdmin(){
  else{h+='<div class="muted" style="word-break:break-word">Destination: '+esc(x.destination||"")+'</div>';if(st==="pending")h+='<div class="row"><button class="btn sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'approve\')">Approve</button><button class="btn ghost sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'reject\')">Reject / refund</button></div>';if(st==="approved")h+='<button class="btn sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'paid\')">Mark paid</button>';}h+='</div>';}
  h+='<button class="btn secondary" onclick="loadAdminWalletQueue(WM_ADMIN_TAB)">Refresh</button>';}
  return h+'</div>';
+}
+async function claimMarketplaceOwner(){
+ var el=document.getElementById("wmOwnerSecret"),secret=el?el.value:"";
+ if(el)el.value="";
+ if(!secret){toast("Enter the owner setup secret.");return;}
+ if(!confirm("Claim the one-time initial marketplace owner role for this account?"))return;
+ try{await WMAuth.claimInitialOwner(secret);toast("Owner setup completed. Sign out and sign in again to refresh permissions.");await WMServerSession.signOut();ME=null;render();}
+ catch(e){toast(e.message||"Owner setup failed.");}
 }
 async function linkTelegramAccount(){
  try{
