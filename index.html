@@ -1886,14 +1886,17 @@ function vWallet(){
 }
 var WM_PENDING_DEPOSIT_KEY=null,WM_PENDING_DEPOSIT_PROOF_PATH=null,WM_PENDING_WITHDRAWAL_KEY=null;
 function newWalletRequestKey(){if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();throw new Error("Update your browser to submit wallet requests securely.");}
-function depSheet(){
+async function depSheet(){
  WM_PENDING_DEPOSIT_KEY=newWalletRequestKey();WM_PENDING_DEPOSIT_PROOF_PATH=null;
- openSheet('<h2 style="margin:6px 0 10px;font-size:17px">＋ Deposit</h2><div class="card" style="padding:12px;margin-bottom:10px"><b>Payment instructions</b><div class="muted" style="margin-top:6px">Use payment details supplied by the marketplace administrator through an official channel. Receiving account details are not displayed here yet.</div></div>'+
- '<div class="field"><label>Amount (USD)</label><input id="dAmt" type="number" min="0.01" step="0.01"></div><div class="field"><label>Payment method</label><input id="dMethod" maxlength="60" placeholder="e.g. Bank transfer"></div><div class="field"><label>Payment reference (optional)</label><input id="dReference" maxlength="180" placeholder="Transaction ID"></div><div class="field"><label>Payment proof (optional)</label><input id="dProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"></div><div class="muted">Private upload only. JPG, PNG, WEBP, PDF or TXT; maximum 10 MB.</div><button class="btn" style="margin-top:12px" onclick="subDep()">Submit deposit request</button>');
+ try{var ms=await WMAuth.getPaymentMethods();ms=Array.isArray(ms)?ms.filter(function(x){return x&&x.active===true;}):[];if(!ms.length){openSheet('<h2>Deposit</h2><div class="card" style="padding:14px">No payment methods are configured yet. Please contact the administrator.</div>');return;}
+ window.WM_DEPOSIT_METHODS=ms;var opts=ms.map(function(m,i){return '<option value="'+i+'">'+esc(m.name)+'</option>';}).join("");
+ openSheet('<h2>Deposit</h2><div class="field"><label>Payment method</label><select id="dMethod" onchange="showDepositMethodInfo()">'+opts+'</select></div><div id="dMethodInfo" class="card" style="padding:12px"></div><div class="field"><label>Amount (USD)</label><input id="dAmt" type="number" min="0.01" step="0.01"></div><div class="field"><label>Payment reference (optional)</label><input id="dReference" maxlength="180"></div><div class="field"><label>Proof (optional)</label><input id="dProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"></div><div class="muted">Private upload; maximum 10 MB.</div><button class="btn" onclick="subDep()">Submit deposit request</button>');showDepositMethodInfo();
+ }catch(e){toast(e.message||"Could not load payment methods.");}
 }
+function showDepositMethodInfo(){var el=document.getElementById("dMethodInfo"),sel=document.getElementById("dMethod");if(!el||!sel)return;var m=(window.WM_DEPOSIT_METHODS||[])[Number(sel.value)];el.innerHTML=m?'<b>'+esc(m.name)+'</b><div style="white-space:pre-wrap;margin-top:6px">'+esc(m.details||"")+'</div><div class="muted" style="white-space:pre-wrap">'+esc(m.instructions||"")+'</div>':"";}
 async function subDep(){
  if(!ME||!window.WMAuth)return;var btn=document.querySelector("#sheetBody .btn");if(btn)btn.disabled=true;
- try{var amount=Number($("#dAmt").value||0),method=$("#dMethod").value.trim(),reference=$("#dReference").value.trim(),file=$("#dProof").files[0]||null;
+ try{var amount=Number($("#dAmt").value||0),selected=(window.WM_DEPOSIT_METHODS||[])[Number($("#dMethod").value)],method=selected?String(selected.name):"",reference=$("#dReference").value.trim(),file=$("#dProof").files[0]||null;
  if(amount<=0||!method){toast("Enter the amount and payment method.");if(btn)btn.disabled=false;return;}
  if(file&&!WM_PENDING_DEPOSIT_PROOF_PATH)WM_PENDING_DEPOSIT_PROOF_PATH=await window.WMAuth.uploadDepositProof(file,WM_PENDING_DEPOSIT_KEY);
  await window.WMAuth.createDeposit({amount:amount,paymentMethod:method,paymentReference:reference,proofPath:WM_PENDING_DEPOSIT_PROOF_PATH,requestKey:WM_PENDING_DEPOSIT_KEY});
@@ -2240,35 +2243,28 @@ function adminTabs(){
   return out;
 }
 function vAdmin(){
-  return '<div class="pad"><div class="card" style="padding:16px"><b>Secure administration is not connected yet.</b><p class="muted">The legacy local admin panel is disabled so browser-stored roles cannot grant admin access.</p></div></div>';
-  if (!ME || !canEnterAdmin()) return '<div class="empty">' + t("onlyadmin") + '</div>';
-  var tabs = adminTabs();
-  if (!tabs.length) return '<div class="empty">' + t("nosection") + '</div>';
-  var ok = false;
-  for (var i=0;i<tabs.length;i++){ if (tabs[i][0] === ATAB) ok = true; }
-  if (!ok) ATAB = tabs[0][0];
-  var h = '<div class="sec pad" style="margin-top:14px"><h2>' + t("panel") + '</h2>' +
-    '<span class="badge">' + (ME.role === "main" ? t("mainadmin") : (ME.role === "equal" ? t("equal") : t("subadmin"))) + '</span></div>';
-  h += '<div class="pad"><div class="tabs">';
-  for (var j=0;j<tabs.length;j++){
-    h += '<button class="tab ' + (ATAB === tabs[j][0] ? "on" : "") + '" onclick="ATAB=\'' + tabs[j][0] + '\';render()">' +
-      tabs[j][1] + '</button>';
-  }
-  h += '</div>';
-  if (ATAB === "products") h += aProducts();
-  if (ATAB === "cats") h += aCats();
-  if (ATAB === "users" || ATAB === "team") h += aUsers();
-  if (ATAB === "orders") h += aOrders();
-  if (ATAB === "deps") h += aDeps();
-  if (ATAB === "wds") h += aWds();
-  if (ATAB === "msgs") h += aMsgs();
-  if (ATAB === "meth") h += aMethods();
-  if (ATAB === "set") h += aSet();
-  if (ATAB === "data") h += aData();
-  if (ATAB === "ref") h += vReferral();
-  return h + '</div>';
+ if(!ME||!(ME.role==="main"||ME.role==="equal"))return '<div class="pad"><div class="card" style="padding:16px">Administrator access required.</div></div>';
+ var h='<div class="sec pad"><h2>Secure wallet administration</h2></div><div class="pad"><div class="tabs"><button class="tab" onclick="loadAdminWalletQueue(\'deposits\')">Deposits</button><button class="tab" onclick="loadAdminWalletQueue(\'withdrawals\')">Withdrawals</button><button class="tab" onclick="loadPaymentMethods()">Payment methods</button></div>';
+ if(WM_ADMIN_ERROR)h+='<div class="card" style="padding:12px">'+esc(WM_ADMIN_ERROR)+'</div>';
+ if(WM_ADMIN_TAB==="methods"){var ms=WM_PAYMENT_METHODS||[];h+='<p class="muted">These details are displayed to signed-in customers.</p>';
+ for(var i=0;i<ms.length;i++){var m=ms[i];h+='<div class="card" style="padding:12px;margin:10px 0"><div class="field"><label>Method name</label><input id="pmn'+i+'" maxlength="60" value="'+esc(m.name||"")+'"></div><div class="field"><label>Receiving details</label><textarea id="pmd'+i+'" maxlength="1000">'+esc(m.details||"")+'</textarea></div><div class="field"><label>Instructions</label><textarea id="pmi'+i+'" maxlength="1000">'+esc(m.instructions||"")+'</textarea></div><label><input id="pma'+i+'" type="checkbox" '+(m.active===false?"":"checked")+'> Active</label><button class="btn ghost sm" onclick="removePaymentMethod('+i+')">Remove</button></div>';}
+ h+='<button class="btn secondary" onclick="addPaymentMethod()">＋ Add method</button><button class="btn" style="margin-top:10px" onclick="savePaymentMethodsFromForm()">Save payment methods</button>';if(!ms.length)h+='<p class="muted">No methods configured yet.</p>';
+ }else if(WM_ADMIN_LOADING)h+='<div class="card" style="padding:14px">Loading requests…</div>';else if(!WM_ADMIN_QUEUE)h+='<button class="btn" onclick="loadAdminWalletQueue(\'deposits\')">Load pending requests</button>';else{
+ var rows=WM_ADMIN_TAB==="deposits"?(WM_ADMIN_QUEUE.deposits||[]):(WM_ADMIN_QUEUE.withdrawals||[]);if(!rows.length)h+='<div class="empty">No requests in this queue.</div>';
+ for(var j=0;j<rows.length;j++){var x=rows[j],st=esc(x.status||"pending");h+='<div class="card" style="padding:12px;margin:10px 0"><b>'+esc(x.display_name||x.username||x.user_id)+'</b><div style="font-size:20px;font-weight:800">'+money(Number(x.amount)||0)+'</div><div class="muted">'+esc(x.payment_method||"")+' · '+dt(x.created_at)+'</div>';
+ if(WM_ADMIN_TAB==="deposits"){if(x.payment_reference)h+='<div class="muted">Reference: '+esc(x.payment_reference)+'</div>';if(x.proof_path)h+='<button class="btn ghost sm" onclick="viewDepositProof(\''+esc(x.id)+'\')">View proof</button>';if(st==="pending")h+='<div class="row"><button class="btn sm" onclick="reviewWalletRequest(\'deposit\',\''+esc(x.id)+'\',\'approve\')">Approve</button><button class="btn ghost sm" onclick="reviewWalletRequest(\'deposit\',\''+esc(x.id)+'\',\'reject\')">Reject</button></div>';}
+ else{h+='<div class="muted" style="word-break:break-word">Destination: '+esc(x.destination||"")+'</div>';if(st==="pending")h+='<div class="row"><button class="btn sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'approve\')">Approve</button><button class="btn ghost sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'reject\')">Reject / refund</button></div>';if(st==="approved")h+='<button class="btn sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'paid\')">Mark paid</button>';}h+='</div>';}
+ h+='<button class="btn secondary" onclick="loadAdminWalletQueue(WM_ADMIN_TAB)">Refresh</button>';}
+ return h+'</div>';
 }
-
+var WM_ADMIN_TAB="deposits",WM_ADMIN_QUEUE=null,WM_ADMIN_LOADING=false,WM_ADMIN_ERROR="",WM_PAYMENT_METHODS=[],WM_PENDING_DEPOSIT_KEY=null,WM_PENDING_DEPOSIT_PROOF_PATH=null,WM_PENDING_WITHDRAWAL_KEY=null;
+function loadAdminWalletQueue(tab){WM_ADMIN_TAB=tab||"deposits";WM_ADMIN_LOADING=true;WM_ADMIN_ERROR="";render();WMAuth.getAdminWalletQueue().then(function(x){WM_ADMIN_QUEUE=x||{deposits:[],withdrawals:[]};}).catch(function(e){WM_ADMIN_ERROR=e.message;}).finally(function(){WM_ADMIN_LOADING=false;render();});}
+function loadPaymentMethods(){WM_ADMIN_TAB="methods";WM_ADMIN_ERROR="";render();WMAuth.getPaymentMethods().then(function(x){WM_PAYMENT_METHODS=Array.isArray(x)?x:[];}).catch(function(e){WM_ADMIN_ERROR=e.message;}).finally(render);}
+function addPaymentMethod(){if(WM_PAYMENT_METHODS.length>=10){toast("Maximum 10 methods.");return;}WM_PAYMENT_METHODS.push({id:crypto.randomUUID(),name:"",details:"",instructions:"",active:true});render();}
+function removePaymentMethod(i){WM_PAYMENT_METHODS.splice(i,1);render();}
+async function savePaymentMethodsFromForm(){var next=WM_PAYMENT_METHODS.map(function(m,i){return{id:m.id||crypto.randomUUID(),name:document.getElementById("pmn"+i).value.trim(),details:document.getElementById("pmd"+i).value.trim(),instructions:document.getElementById("pmi"+i).value.trim(),active:document.getElementById("pma"+i).checked};});try{WM_PAYMENT_METHODS=await WMAuth.savePaymentMethods(next);toast("Payment methods saved.");render();}catch(e){toast(e.message||"Save failed.");}}
+async function reviewWalletRequest(kind,id,decision){if(!confirm("Confirm "+decision+" this "+kind+" request?"))return;try{if(kind==="deposit")await WMAuth.reviewDeposit(id,decision);else await WMAuth.reviewWithdrawal(id,decision);WM_ADMIN_QUEUE=null;ME=await WMServerSession.refresh();WM_ACCOUNT_ACTIVITY=null;toast("Request updated.");loadAdminWalletQueue(WM_ADMIN_TAB);}catch(e){toast(e.message||"Review failed.");}}
+async function viewDepositProof(id){try{var u=await WMAuth.getDepositProofUrl(id);if(!u)throw new Error("No proof file attached.");openSheet('<h3>Private deposit proof</h3><p class="muted">Temporary link expires shortly.</p><a class="btn" target="_blank" rel="noopener" href="'+esc(u)+'">Open proof</a>');}catch(e){toast(e.message||"Could not open proof.");}}
 /* products */
 function aProducts(){
   var all = API.prods(), ps = [];

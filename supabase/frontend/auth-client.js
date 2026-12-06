@@ -189,6 +189,14 @@ export const WMAuth = {
     if (error) throw new Error(cleanError(error));
     return path;
   },
+
+  async walletAction(payload) { const session=await currentSession(); if(!session?.access_token)throw new Error("Sign in required."); const result=await postWithToken(WALLET_OPERATIONS_URL,session.access_token,payload); return result.data; },
+  async getPaymentMethods() { return (await this.walletAction({action:"get_payment_methods"}))||[]; },
+  async getAdminWalletQueue() { return this.walletAction({action:"get_admin_wallet_queue"}); },
+  async reviewDeposit(id,decision) { return this.walletAction({action:"review_deposit",deposit_id:id,decision}); },
+  async reviewWithdrawal(id,decision) { return this.walletAction({action:"review_withdrawal",withdrawal_id:id,decision}); },
+  async savePaymentMethods(methods) { return this.walletAction({action:"save_payment_methods",methods}); },
+  async getDepositProofUrl(id) { const x=await this.walletAction({action:"get_deposit_proof_url",deposit_id:id}); return x?.signed_url||""; },
   async createDeposit({ amount, paymentMethod, paymentReference, proofPath, requestKey }) {
     const session = await currentSession();
     if (!session?.access_token || !session.user?.id) throw new Error("Sign in before requesting a deposit.");

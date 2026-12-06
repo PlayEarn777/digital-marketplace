@@ -43,6 +43,13 @@ Deno.serve(async (req: Request) => {
     if (!validAmount(body.amount) || typeof body.payment_method !== "string" || !body.payment_method.trim() || body.payment_method.length > 60 || !isUuid(body.request_key)) {
       return reply(400, { error: "Check the amount, payment method and request key" });
     }
+    const methodsResult = await admin.rpc("server_get_payment_methods");
+    if (methodsResult.error || !Array.isArray(methodsResult.data) ||
+        !methodsResult.data.some((item: Record<string, unknown>) => item.active === true && item.name === body.payment_method)) {
+      return reply(400, { error: "Select an active payment method" });
+    }
+    const methodsResult = await admin.rpc("server_get_payment_methods");
+    if (methodsResult.error || !Array.isArray(methodsResult.data) || !methodsResult.data.some((item: Record<string, unknown>) => item.active === true && item.name === body.payment_method)) return reply(400, { error: "Select an active payment method" });
     const proof = body.proof_path;
     if (proof !== undefined && proof !== null && (typeof proof !== "string" || !proof.startsWith(userId + "/") || proof.includes("..") || proof.length > 500)) return reply(400, { error: "Invalid proof file path" });
     const reference = body.payment_reference;
@@ -58,6 +65,37 @@ Deno.serve(async (req: Request) => {
       p_user_id: userId, p_amount: body.amount, p_payment_method: body.payment_method,
       p_destination: body.destination, p_request_key: body.request_key,
     });
+  } else if (action === "get_payment_methods") {
+    result = await admin.rpc("server_get_payment_methods");
+  } else if (action === "get_admin_wallet_queue") {
+    result = await admin.rpc("server_get_wallet_admin_queue", { p_actor_id: userId });
+  } else if (action === "save_payment_methods") {
+    if (!Array.isArray(body.methods) || body.methods.length > 10) return reply(400, { error: "Invalid payment methods" });
+    result = await admin.rpc("server_save_payment_methods", { p_actor_id: userId, p_methods: body.methods });
+  } else if (action === "get_deposit_proof_url") {
+    if (!isUuid(body.deposit_id)) return reply(400, { error: "Invalid deposit" });
+    const pathResult = await admin.rpc("server_get_deposit_proof_path", { p_actor_id: userId, p_deposit_id: body.deposit_id });
+    if (pathResult.error) result = pathResult;
+    else if (!pathResult.data) return reply(404, { error: "No proof file attached" });
+    else {
+      const signed = await admin.storage.from("marketplace-private").createSignedUrl(pathResult.data, 90);
+      if (signed.error) result = signed;
+      else return reply(200, { ok: true, data: { signed_url: signed.data.signedUrl } });
+    }
+  } else if (action === "get_payment_methods") {
+    result = await admin.rpc("server_get_payment_methods");
+  } else if (action === "get_admin_wallet_queue") {
+    result = await admin.rpc("server_get_wallet_admin_queue", { p_actor_id: userId });
+  } else if (action === "save_payment_methods") {
+    if (!Array.isArray(body.methods) || body.methods.length > 10) return reply(400, { error: "Invalid payment methods" });
+    result = await admin.rpc("server_save_payment_methods", { p_actor_id: userId, p_methods: body.methods });
+  } else if (action === "get_deposit_proof_url") {
+    if (!isUuid(body.deposit_id)) return reply(400, { error: "Invalid deposit" });
+    const pathResult = await admin.rpc("server_get_deposit_proof_path", { p_actor_id: userId, p_deposit_id: body.deposit_id });
+    if (pathResult.error) result = pathResult;
+    else if (!pathResult.data) return reply(404, { error: "No proof file attached" });
+    else { const signed = await admin.storage.from("marketplace-private").createSignedUrl(pathResult.data, 90);
+      if (signed.error) result = signed; else return reply(200, { ok: true, data: { signed_url: signed.data.signedUrl } }); }
   } else if (action === "review_deposit") {
     if (!isUuid(body.deposit_id) || !["approve", "reject"].includes(String(body.decision))) return reply(400, { error: "Invalid deposit review" });
     result = await admin.rpc("server_review_deposit", { p_actor_id: userId, p_deposit_id: body.deposit_id, p_decision: body.decision });
@@ -70,7 +108,7 @@ Deno.serve(async (req: Request) => {
     const message = result.error.message || "";
     const safeMessages = ["Insufficient wallet balance", "Deposit already reviewed", "Withdrawal is not pending",
       "Only approved withdrawals can be marked paid", "Withdrawal cannot be rejected", "Administrator access required",
-      "Request key already used for a different deposit", "Request key already used for a different withdrawal"];
+      "Request key already used for a different deposit", "Request key already used for a different withdrawal", "Invalid payment method fields", "Payment methods must be an array", "Too many payment methods", "Payment method IDs must be unique", "Deposit not found"];
     const safe = safeMessages.find((item) => message.includes(item));
     return reply(safe ? 409 : 400, { error: safe || "Request could not be processed" });
   }

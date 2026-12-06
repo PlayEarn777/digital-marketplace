@@ -40,3 +40,16 @@ Updated: 2026-12-06
 - Both actions refresh the trusted profile and account activity after success. Request UUIDs and uploaded proof paths are retained during in-page retries.
 - Payment receiving details are not yet configured from a trusted server source. The deposit form directs users to use official administrator-provided payment details; local browser settings are not trusted.
 - No real deposit, withdrawal, upload, or balance change was performed. No live-site deployment or merge.
+
+
+## Secure wallet administration and payment methods (2026-12-06)
+
+- Wallet-operations Edge Function version 4 provides authenticated actions for pending wallet queues, payment method reads/updates, signed deposit-proof URLs, and wallet review actions.
+- Server-only database RPCs verify `private.user_roles` owner/admin before exposing queues, updating payment settings, or issuing a proof path.
+- Payment methods are stored in `public.marketplace_settings` under `payment_methods`; only active methods are returned to signed-in users.
+- Deposit creation validates the selected method against active server-configured methods.
+- Customer deposit form displays server-configured receiving details and instructions.
+- Secure admin panel supports deposit approve/reject, withdrawal approve/reject/mark-paid, private proof viewing through short-lived signed URLs, and payment-method management.
+- No localStorage role or balance is used for administrative authorization.
+- No real deposit, withdrawal, approval, or payout was performed. Payment methods remain unconfigured until a trusted administrator saves them.
+- Integration branch only; live website remains unchanged.
