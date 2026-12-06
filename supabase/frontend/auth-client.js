@@ -7,6 +7,7 @@ const CURRENT_PROFILE_URL = SUPABASE_URL + "/functions/v1/current-profile";
 const ACCOUNT_ACTIVITY_URL = SUPABASE_URL + "/functions/v1/account-activity";
 const CATALOG_PURCHASE_URL = SUPABASE_URL + "/functions/v1/catalog-purchase";
 const WALLET_OPERATIONS_URL = SUPABASE_URL + "/functions/v1/wallet-operations";
+const REFERRAL_CENTER_URL = SUPABASE_URL + "/functions/v1/referral-center";
 const TELEGRAM_ACCOUNT_URL = SUPABASE_URL + "/functions/v1/telegram-account";
 const TELEGRAM_WEBHOOK_SETUP_URL = SUPABASE_URL + "/functions/v1/telegram-webhook-setup";
 const OWNER_BOOTSTRAP_URL = SUPABASE_URL + "/functions/v1/owner-bootstrap";
@@ -194,6 +195,8 @@ export const WMAuth = {
   },
 
   async walletAction(payload) { const session=await currentSession(); if(!session?.access_token)throw new Error("Sign in required."); const result=await postWithToken(WALLET_OPERATIONS_URL,session.access_token,payload); return result.data; },
+  async getReferralDashboard() { const session=await currentSession(); if(!session?.access_token)throw new Error("Sign in required."); const result=await postWithToken(REFERRAL_CENTER_URL,session.access_token,{action:"dashboard"}); return result.data; },
+  async setResellerMarkup(markup) { const session=await currentSession(); if(!session?.access_token)throw new Error("Sign in required."); const result=await postWithToken(REFERRAL_CENTER_URL,session.access_token,{action:"save_markup",markup:Number(markup)}); return result.data; },
   async getPaymentMethods() { return (await this.walletAction({action:"get_payment_methods"}))||[]; },
   async getAdminWalletQueue() { return this.walletAction({action:"get_admin_wallet_queue"}); },
   async searchWalletUsers(query) { return this.walletAction({action:"search_wallet_users",query}); },
