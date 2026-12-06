@@ -392,6 +392,7 @@ async function openCatalogue(kind){
    const folderMap=new Map();
    categoryProducts.forEach(r=>{const sub=String(r.data?.sub||'').trim();const key=sub||'__uncategorized__';folderMap.set(key,(folderMap.get(key)||0)+1)});
    const folders=[...folderMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+   if(selectedSubcategory===null&&folders.length)selectedSubcategory=folders[0][0];
    const folderName=k=>k==='__uncategorized__'?'Uncategorized':k.split(/[-_]+/).filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
    let html='<div class="tile" style="margin-bottom:14px"><h3>1. Category</h3><select id="productBrowseCategory" class="field"><option value="">Choose category…</option>'+categoryRows.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selectedCategoryId?'selected':'')+'>'+esc(x.data?.name?.en||x.data?.name||x.id)+'</option>').join('')+'</select><h3 style="margin-top:18px">2. Subcategory folders</h3><p class="small">'+categoryProducts.length+' products in this category. Open a folder to view and edit its products.</p><div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="secondary" data-product-folder="__all__">All products ('+categoryProducts.length+')</button>'+folders.map(([key,count])=>'<button type="button" class="secondary" data-product-folder="'+esc(key)+'">'+esc(folderName(key))+' ('+count+')</button>').join('')+'</div></div>';
    if(selectedSubcategory!==null){
