@@ -6,6 +6,7 @@ const PROFILE_SETUP_URL = SUPABASE_URL + "/functions/v1/profile-setup";
 const CURRENT_PROFILE_URL = SUPABASE_URL + "/functions/v1/current-profile";
 const ACCOUNT_ACTIVITY_URL = SUPABASE_URL + "/functions/v1/account-activity";
 const CATALOG_PURCHASE_URL = SUPABASE_URL + "/functions/v1/catalog-purchase";
+const WALLET_OPERATIONS_URL = SUPABASE_URL + "/functions/v1/wallet-operations";
 const REDIRECT_URL = "https://playearn777.github.io/digital-marketplace/";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -172,6 +173,41 @@ export const WMAuth = {
       action: "buy_catalog_item", product_id: productId, quantity: qty, request_key: requestKey
     });
     if (!result.data || !result.data.order_id) throw new Error("Purchase confirmation was incomplete.");
+    return result.data;
+  },
+
+
+  async uploadDepositProof(proofFile, requestKey) {
+    const session = await currentSession();
+    if (!session?.access_token || !session.user?.id) throw new Error("Sign in before uploading proof.");
+    const mimeToExt = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf", "text/plain": "txt" };
+    const ext = proofFile && mimeToExt[proofFile.type];
+    if (!ext || proofFile.size <= 0 || proofFile.size > 10 * 1024 * 1024) throw new Error("Proof must be JPG, PNG, WEBP, PDF or TXT and no larger than 10 MB.");
+    if (typeof requestKey !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) throw new Error("Invalid deposit request key.");
+    const path = session.user.id + "/" + requestKey + "/proof." + ext;
+    const { error } = await supabase.storage.from("marketplace-private").upload(path, proofFile, { cacheControl: "3600", upsert: false, contentType: proofFile.type });
+    if (error) throw new Error(cleanError(error));
+    return path;
+  },
+  async createDeposit({ amount, paymentMethod, paymentReference, proofPath, requestKey }) {
+    const session = await currentSession();
+    if (!session?.access_token || !session.user?.id) throw new Error("Sign in before requesting a deposit.");
+    const value = Number(amount), method = String(paymentMethod || "").trim();
+    if (!Number.isFinite(value) || value <= 0 || value > 1000000 || Math.abs(Math.round(value * 100) - value * 100) > 1e-8) throw new Error("Enter a valid amount in USD.");
+    if (!method || method.length > 60) throw new Error("Enter a payment method.");
+    if (typeof requestKey !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) throw new Error("Invalid deposit request key.");
+    if (proofPath && (typeof proofPath !== "string" || !proofPath.startsWith(session.user.id + "/" + requestKey + "/") || proofPath.includes("..") || proofPath.length > 500)) throw new Error("Invalid proof file path.");
+    const result = await postWithToken(WALLET_OPERATIONS_URL, session.access_token, { action: "create_deposit", amount: value, payment_method: method, payment_reference: paymentReference ? String(paymentReference).trim().slice(0,180) : null, proof_path: proofPath || null, request_key: requestKey });
+    return { ...(result.data || {}), proof_path: proofPath || null };
+  },
+  async createWithdrawal({ amount, paymentMethod, destination, requestKey }) {
+    const session = await currentSession();
+    if (!session?.access_token) throw new Error("Sign in before requesting a withdrawal.");
+    const value = Number(amount), method = String(paymentMethod || "").trim(), target = String(destination || "").trim();
+    if (!Number.isFinite(value) || value <= 0 || value > 1000000 || Math.abs(Math.round(value * 100) - value * 100) > 1e-8) throw new Error("Enter a valid amount in USD.");
+    if (!method || method.length > 60 || !target || target.length > 500) throw new Error("Enter a payment method and destination.");
+    if (typeof requestKey !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) throw new Error("Invalid withdrawal request key.");
+    const result = await postWithToken(WALLET_OPERATIONS_URL, session.access_token, { action: "create_withdrawal", amount: value, payment_method: method, destination: target, request_key: requestKey });
     return result.data;
   },
 

@@ -1866,7 +1866,8 @@ function vWallet(){
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("wallet") + '</h2></div><div class="pad">';
   h += '<div class="card anim" style="padding:20px;text-align:center"><div class="muted">' + t("balance") + '</div>' +
     '<div style="font-size:36px;font-weight:900;margin:6px 0 15px">' + money(ME.balance) + '</div>' +
-    '<p class="muted">Your balance is loaded from the secure account service. Deposit and withdrawal forms are being connected.</p></div>';
+    '<p class="muted">Deposits stay pending until reviewed. Withdrawals reserve funds on the server.</p></div>' +
+    '<div class="row" style="gap:9px;margin-top:12px"><button class="btn" style="flex:1" onclick="depSheet()">＋ Deposit</button><button class="btn secondary" style="flex:1" onclick="wdSheet()">↑ Withdraw</button></div>';
   if (!WM_ACCOUNT_ACTIVITY && !WM_ACTIVITY_LOADING) h += '<button class="btn" style="margin-top:12px" onclick="loadAccountActivity()">Load wallet history</button>';
   if (WM_ACTIVITY_LOADING) h += '<div class="card" style="padding:14px;margin-top:12px">Loading wallet history…</div>';
   if (WM_ACTIVITY_ERROR) h += '<div class="card" style="padding:14px;margin-top:12px">' + esc(WM_ACTIVITY_ERROR) + '<button class="btn" onclick="loadAccountActivity()">Retry</button></div>';
@@ -1883,90 +1884,35 @@ function vWallet(){
   }
   return h + '</div>';
 }
-function methods(){ var st = API.set(); return st.methods || []; }
-var DEPI = 0;
+var WM_PENDING_DEPOSIT_KEY=null,WM_PENDING_DEPOSIT_PROOF_PATH=null,WM_PENDING_WITHDRAWAL_KEY=null;
+function newWalletRequestKey(){if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();throw new Error("Update your browser to submit wallet requests securely.");}
 function depSheet(){
-  var ms = methods(), st = API.set();
-  DEPI = 0;
-  var chips = "";
-  for (var i=0;i<ms.length;i++){
-    chips += '<button class="chip ' + (i === 0 ? "on" : "") + '" id="dm_' + i + '" onclick="pickDep(' + i + ')">' +
-      esc(L(ms[i].name)) + '</button>';
-  }
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uFF0B ' + t("addfunds") + '</h2>' +
-    (ms.length
-      ? '<div class="chips" style="margin:0 0 10px;padding:0">' + chips + '</div><div id="depBox"></div>'
-      : '<div class="card" style="padding:13px"><div class="muted">' + t("methodsEmpty") + '</div></div>') +
-    '<div class="field" style="margin-top:11px"><label>' + t("amount") + ' (USD)</label>' +
-    '<input id="dAmt" type="number" min="1" step="0.01" placeholder="' + (st.minDep || 5) + '"></div>' +
-    '<div class="field"><label>' + t("proof") + '</label><input id="dProof" type="file" accept="image/*"></div>' +
-    '<button class="btn" onclick="subDep()">' + t("send") + '</button>');
-  renderDepBox();
+ WM_PENDING_DEPOSIT_KEY=newWalletRequestKey();WM_PENDING_DEPOSIT_PROOF_PATH=null;
+ openSheet('<h2 style="margin:6px 0 10px;font-size:17px">＋ Deposit</h2><div class="card" style="padding:12px;margin-bottom:10px"><b>Payment instructions</b><div class="muted" style="margin-top:6px">Use payment details supplied by the marketplace administrator through an official channel. Receiving account details are not displayed here yet.</div></div>'+
+ '<div class="field"><label>Amount (USD)</label><input id="dAmt" type="number" min="0.01" step="0.01"></div><div class="field"><label>Payment method</label><input id="dMethod" maxlength="60" placeholder="e.g. Bank transfer"></div><div class="field"><label>Payment reference (optional)</label><input id="dReference" maxlength="180" placeholder="Transaction ID"></div><div class="field"><label>Payment proof (optional)</label><input id="dProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"></div><div class="muted">Private upload only. JPG, PNG, WEBP, PDF or TXT; maximum 10 MB.</div><button class="btn" style="margin-top:12px" onclick="subDep()">Submit deposit request</button>');
 }
-function pickDep(i){
-  DEPI = i;
-  var ms = methods();
-  for (var k=0;k<ms.length;k++){
-    var el = document.getElementById("dm_" + k);
-    if (el) el.className = "chip" + (k === i ? " on" : "");
-  }
-  renderDepBox(); buzz();
-}
-function renderDepBox(){
-  var box = document.getElementById("depBox"), ms = methods();
-  if (!box || !ms.length) return;
-  var m = ms[DEPI] || ms[0];
-  var det = String(m.details || "").replace(/'/g, "");
-  box.innerHTML = '<div class="card" style="padding:13px">' +
-    '<b style="font-size:13px">' + esc(L(m.name)) + '</b>' +
-    '<div class="copy" style="margin-top:8px"><span style="font-size:10.5px">' + esc(det) + '</span>' +
-    '<button class="btn xs" onclick="copyTxt(\'' + esc(det) + '\')">' + t("copy") + '</button></div>' +
-    '<div class="muted" style="margin-top:8px">' + t("proofNote") + '</div></div>';
-}
-function subDep(){
-  if (!ME) return;
-  var ms = methods();
-  if (!ms.length){ toast(t("methodsEmpty")); return; }
-  var m = ms[DEPI] || ms[0];
-  var amt = Number($("#dAmt").value || 0);
-  if (amt <= 0){ toast(t("fillall")); return; }
-  var f = $("#dProof").files[0];
-  var save = function(proof){
-    var ds = API.deps();
-    ds.unshift({id:"D"+now(), uid:ME.id, uname:ME.username, amount:amt,
-      method:L(m.name), proof:proof || "", status:"pending", created:now()});
-    DB.set("deps", ds); closeSheet(); toast(t("send")); buzz("ok"); go("wallet");
-  };
-  if (f && f.size < 900000){
-    var r = new FileReader();
-    r.onload = function(e){ save(e.target.result); };
-    r.readAsDataURL(f);
-  } else save("");
+async function subDep(){
+ if(!ME||!window.WMAuth)return;var btn=document.querySelector("#sheetBody .btn");if(btn)btn.disabled=true;
+ try{var amount=Number($("#dAmt").value||0),method=$("#dMethod").value.trim(),reference=$("#dReference").value.trim(),file=$("#dProof").files[0]||null;
+ if(amount<=0||!method){toast("Enter the amount and payment method.");if(btn)btn.disabled=false;return;}
+ if(file&&!WM_PENDING_DEPOSIT_PROOF_PATH)WM_PENDING_DEPOSIT_PROOF_PATH=await window.WMAuth.uploadDepositProof(file,WM_PENDING_DEPOSIT_KEY);
+ await window.WMAuth.createDeposit({amount:amount,paymentMethod:method,paymentReference:reference,proofPath:WM_PENDING_DEPOSIT_PROOF_PATH,requestKey:WM_PENDING_DEPOSIT_KEY});
+ WM_PENDING_DEPOSIT_KEY=null;WM_PENDING_DEPOSIT_PROOF_PATH=null;closeSheet();ME=await window.WMServerSession.refresh();WM_ACCOUNT_ACTIVITY=await window.WMServerSession.getActivity(50);WM_ACTIVITY_ERROR="";
+ toast("Deposit request submitted. It remains pending until reviewed.");buzz("ok");render();
+ }catch(e){toast(e.message||"Deposit request failed.");if(btn)btn.disabled=false;}
 }
 function wdSheet(){
-  var ms = methods(), o = "";
-  for (var i=0;i<ms.length;i++) o += '<option value="' + i + '">' + esc(L(ms[i].name)) + '</option>';
-  if (!o) o = '<option value="0">-</option>';
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\u2191 ' + t("withdraw") + '</h2>' +
-    '<div class="field"><label>' + t("pickMethod") + '</label><select id="wM">' + o + '</select></div>' +
-    '<div class="field"><label>' + t("address") + '</label>' +
-    '<textarea id="wA" rows="2" placeholder="T\u2026 / IBAN / email / wallet"></textarea></div>' +
-    '<div class="field"><label>' + t("amount") + ' (USD)</label><input id="wAmt" type="number" min="1" step="0.01"></div>' +
-    '<div class="field"><label>' + t("balance") + '</label><div class="muted">' + money(ME ? ME.balance : 0) + '</div></div>' +
-    '<button class="btn" onclick="subWd()">' + t("send") + '</button>');
+ WM_PENDING_WITHDRAWAL_KEY=newWalletRequestKey();
+ openSheet('<h2 style="margin:6px 0 10px;font-size:17px">↑ Withdraw</h2><div class="field"><label>Payment method</label><input id="wM" maxlength="60" placeholder="e.g. Bank transfer"></div><div class="field"><label>Destination details</label><textarea id="wA" rows="2" maxlength="500" placeholder="Bank account / wallet / email"></textarea></div><div class="field"><label>Amount (USD)</label><input id="wAmt" type="number" min="0.01" step="0.01"></div><div class="field"><label>Available balance</label><div class="muted">'+money(ME?ME.balance:0)+'</div></div><div class="muted">The server reserves funds when accepted. Rejected requests are refunded.</div><button class="btn" style="margin-top:12px" onclick="subWd()">Submit withdrawal request</button>');
 }
-function subWd(){
-  var ms = methods();
-  var amt = Number($("#wAmt").value || 0), addr = $("#wA").value.trim();
-  var idx = Number($("#wM").value || 0);
-  var m = ms[idx] ? L(ms[idx].name) : "-";
-  if (amt <= 0 || !addr){ toast(t("fillall")); return; }
-  if (!ME || amt > ME.balance){ toast(t("nobal")); return; }
-  ME.balance = Math.round((ME.balance - amt) * 100) / 100; API.putUser(ME); refresh();
-  var ws = API.wds();
-  ws.unshift({id:"W"+now(), uid:ME.id, uname:ME.username, amount:amt, method:m,
-    address:addr, status:"pending", created:now()});
-  DB.set("wds", ws); closeSheet(); toast(t("send")); go("wallet");
+async function subWd(){
+ if(!ME||!window.WMAuth)return;var btn=document.querySelector("#sheetBody .btn");if(btn)btn.disabled=true;
+ try{var amount=Number($("#wAmt").value||0),method=$("#wM").value.trim(),destination=$("#wA").value.trim();
+ if(amount<=0||!method||!destination){toast("Complete all withdrawal fields.");if(btn)btn.disabled=false;return;}
+ await window.WMAuth.createWithdrawal({amount:amount,paymentMethod:method,destination:destination,requestKey:WM_PENDING_WITHDRAWAL_KEY});
+ WM_PENDING_WITHDRAWAL_KEY=null;closeSheet();ME=await window.WMServerSession.refresh();WM_ACCOUNT_ACTIVITY=await window.WMServerSession.getActivity(50);WM_ACTIVITY_ERROR="";
+ toast("Withdrawal request submitted.");buzz("ok");render();
+ }catch(e){toast(e.message||"Withdrawal request failed.");if(btn)btn.disabled=false;}
 }
 
 /* ---------------- auth block ---------------- */

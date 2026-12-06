@@ -28,3 +28,15 @@ Updated: 2026-12-06
 - No browser end-to-end test or real purchase test has been performed; no registered test accounts yet.
 - No wallet balances changed and no purchase submitted.
 - Changes are on secure-supabase-integration only; the live GitHub Pages site has not been deployed from this branch.
+
+
+## Secure deposit and withdrawal frontend integration (2026-12-06)
+
+- Wallet page now exposes deposit and withdrawal request forms.
+- Deposit requests call the authenticated `wallet-operations` Edge Function through `WMAuth.createDeposit`.
+- Optional proof files upload directly to the private `marketplace-private` bucket under the authenticated user's UUID folder and an idempotency request UUID. No public URL or data URL is stored.
+- Accepted proof MIME types: JPEG, PNG, WEBP, PDF, TXT; maximum 10 MB, matching the bucket's configured limit and allowed MIME types.
+- Withdrawal requests call `wallet-operations` through `WMAuth.createWithdrawal`; the browser no longer deducts or writes local wallet balances.
+- Both actions refresh the trusted profile and account activity after success. Request UUIDs and uploaded proof paths are retained during in-page retries.
+- Payment receiving details are not yet configured from a trusted server source. The deposit form directs users to use official administrator-provided payment details; local browser settings are not trusted.
+- No real deposit, withdrawal, upload, or balance change was performed. No live-site deployment or merge.
