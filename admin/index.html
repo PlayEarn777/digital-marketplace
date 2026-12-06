@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><meta name="description" content="Digital Marketplace Admin Control Center">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
+<title>Marketplace Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#131b2e;--line:#26334c;--muted:#9aa9c2;--white:#f4f7ff;--accent:#79a7ff;--green:#51d6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172747 0,var(--bg) 55%);color:var(--white);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:1120px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}.brand{font-weight:800;font-size:19px;letter-spacing:.2px}.brand span{color:var(--accent)}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px}
+h1{font-size:clamp(26px,5vw,38px);margin:8px 0}p{color:var(--muted);line-height:1.55}.panel{background:linear-gradient(145deg,#172238,#111a2c);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 18px 60px #0003}
+.login{max-width:430px;margin:7vh auto}.field{display:block;width:100%;padding:14px;margin:9px 0 15px;border:1px solid var(--line);border-radius:11px;background:#0b1425;color:white;font:inherit}button{border:0;border-radius:11px;background:var(--accent);color:#081226;font-weight:800;padding:13px 17px;font:inherit;cursor:pointer}button.secondary{background:#253550;color:#e7efff}button:disabled{opacity:.55;cursor:wait}.wide{width:100%}.hidden{display:none!important}.notice{padding:12px;border-radius:10px;background:#101a2d;border:1px solid var(--line);margin-top:14px;color:#c7d4e9;white-space:pre-wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}.tile{background:#121d31;border:1px solid var(--line);border-radius:15px;padding:18px;min-height:125px}.tile h3{margin:0 0 8px}.tile p{font-size:13px;margin:0}.module{cursor:pointer;transition:transform .16s,border-color .16s}.module:hover,.module:focus{transform:translateY(-2px);border-color:var(--accent);outline:none}.data-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}.data-table th,.data-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}.data-table th{color:var(--muted);font-weight:600}.table-wrap{overflow:auto;max-width:100%}.empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}.count{font-size:12px;color:var(--muted)}.back-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.section-title{margin-top:32px}.status{color:var(--green);font-size:13px}.small{font-size:12px}.foot{margin-top:30px;border-top:1px solid var(--line);padding-top:18px;font-size:12px;color:var(--muted)}
+@media(max-width:520px){main{padding:16px 13px 40px}.panel{padding:18px}.top{align-items:flex-start}}
+</style>
+
+<style id="premium-admin-refresh">
+:root{color-scheme:dark;--bg:#080d16;--panel:#111c2b;--line:#25384b;--muted:#9aafc3;--white:#edf7ff;--accent:#55dfd0;--green:#54e0ac}
+body{background:radial-gradient(ellipse at 12% -10%,rgba(70,115,160,.22),transparent 42%),radial-gradient(ellipse at 100% 0%,rgba(112,77,190,.17),transparent 38%),linear-gradient(145deg,#080d16,#0a1220 55%,#080d16);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1440px;padding:30px clamp(16px,3vw,42px) 70px}
+.top{gap:18px}
+.brand{font-size:21px;letter-spacing:.8px}.brand span{color:var(--accent);text-shadow:0 0 22px rgba(85,223,208,.22)}
+.pill{background:rgba(85,223,208,.06);border-color:rgba(85,223,208,.2);letter-spacing:.5px;text-transform:uppercase}
+.panel,.tile{background:linear-gradient(145deg,rgba(22,39,57,.94),rgba(13,25,40,.94));border:1px solid rgba(133,173,202,.17);border-radius:20px;box-shadow:0 18px 55px rgba(0,0,0,.23);backdrop-filter:blur(16px)}
+.panel{padding:24px}
+.login{border-color:rgba(85,223,208,.25);box-shadow:0 24px 80px rgba(0,0,0,.38),0 0 45px rgba(85,223,208,.06)}
+h1{letter-spacing:-.8px}h2,h3{letter-spacing:-.25px}
+button{background:linear-gradient(115deg,#55dfd0,#72a8ff);color:#07141e;border-radius:12px;box-shadow:0 8px 22px rgba(85,223,208,.12);transition:transform .18s,filter .18s,box-shadow .18s}
+button:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 12px 28px rgba(85,223,208,.18)}
+button:active{transform:translateY(0) scale(.985)}
+button.secondary{background:rgba(114,168,255,.11);color:#dcecff;border:1px solid rgba(114,168,255,.22);box-shadow:none}
+.field{background:rgba(5,13,23,.72);border:1px solid #2a4055;border-radius:12px;transition:border-color .2s,box-shadow .2s}
+.field:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(85,223,208,.12)}
+.grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:22px 0}
+.tile{padding:22px;min-height:142px;position:relative;overflow:hidden}
+.tile:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#55dfd0,#8b70ef);opacity:.7}
+.module{transition:transform .22s,border-color .22s,box-shadow .22s}
+.module:hover,.module:focus{transform:translateY(-4px);border-color:rgba(85,223,208,.42);box-shadow:0 22px 50px rgba(0,0,0,.32),0 0 26px rgba(85,223,208,.07)}
+.module h3{font-size:16px;margin-bottom:10px}
+.module p{max-width:38ch}
+.module-badge,#notificationBadge{box-shadow:0 0 0 3px rgba(227,38,54,.13),0 0 18px rgba(227,38,54,.3)}
+.section-title{font-size:18px;margin-top:30px}
+#moduleView{animation:adminRise .32s cubic-bezier(.2,.8,.2,1) both;border-color:rgba(85,223,208,.24)}
+@keyframes adminRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.data-table{font-size:13px;border-collapse:separate;border-spacing:0;width:100%;min-width:640px}
+.data-table th{position:sticky;top:0;background:#142438;color:#b8cbdc;text-transform:uppercase;letter-spacing:.55px;font-size:10px}
+.data-table th,.data-table td{padding:13px 12px;border-bottom:1px solid rgba(133,173,202,.12)}
+.data-table tbody tr{transition:background .18s}
+.data-table tbody tr:hover{background:rgba(85,223,208,.055)}
+.table-wrap{border:1px solid rgba(133,173,202,.14);border-radius:14px;background:rgba(4,11,19,.25)}
+.empty,.notice{background:rgba(85,223,208,.045);border-color:rgba(133,173,202,.2);border-radius:14px}
+.status{color:#65e6bd;font-weight:750;letter-spacing:.45px}
+#connection{display:flex;align-items:center;gap:8px}
+#pushPanel{border-color:rgba(114,168,255,.2)}
+.foot{border-color:rgba(133,173,202,.15)}
+@media(min-width:900px){#dashboard>.top{margin-bottom:8px}#dashboard>.panel:not(#moduleView){display:inline-block;width:calc(50% - 9px);vertical-align:top}#pushPanel{margin-left:14px}}
+@media(max-width:650px){main{padding:16px 13px 42px}.panel{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:15px;min-height:132px}.data-table{min-width:560px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+
+<style id="aurora-arcade-theme">
+/* Aurora Arcade Control Room — CSS only */
+:root{color-scheme:dark;--bg:#080713;--panel:#121126;--line:rgba(166,164,255,.16);--muted:#A5A3C4;--white:#F4F3FF;--accent:#8B5CF6;--green:#34D399}
+html,body{min-height:100%;background:#080713!important;color:#F4F3FF!important}body{font-family:Inter,"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;background:radial-gradient(900px 560px at 5% -10%,rgba(139,92,246,.2),transparent 55%),radial-gradient(780px 500px at 100% 0%,rgba(34,211,238,.11),transparent 52%),linear-gradient(145deg,#080713,#0C0B1D 58%,#080713)!important}
+main{max-width:1540px!important;padding:30px clamp(16px,3vw,44px) 76px!important}.top{gap:18px!important;margin-bottom:24px!important;align-items:center!important}.brand{font-size:22px!important;letter-spacing:.9px!important;font-weight:900!important}.brand span{color:#A78BFA!important;text-shadow:0 0 22px rgba(139,92,246,.28)!important}.pill{background:rgba(139,92,246,.08)!important;border:1px solid rgba(166,164,255,.22)!important;color:#C4B5FD!important;letter-spacing:.7px!important;text-transform:uppercase!important}
+h1{font-size:clamp(28px,3vw,40px)!important;letter-spacing:-1px!important}h2,h3{letter-spacing:-.35px!important}p{color:#A5A3C4!important}
+.panel,.tile{background:linear-gradient(145deg,rgba(23,22,48,.96),rgba(14,13,31,.97))!important;border:1px solid rgba(166,164,255,.16)!important;border-radius:17px!important;box-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)!important;backdrop-filter:blur(16px)}
+.panel{padding:24px!important}.login{max-width:470px!important;margin:7vh auto!important;border-color:rgba(139,92,246,.3)!important;box-shadow:0 28px 90px rgba(0,0,0,.42),0 0 44px rgba(139,92,246,.07)!important}
+.field,input,select,textarea{background:rgba(8,8,24,.88)!important;color:#F4F3FF!important;border:1px solid rgba(166,164,255,.2)!important;border-radius:10px!important;transition:border-color .18s,box-shadow .18s,background .18s!important}.field:focus,input:focus,select:focus,textarea:focus{outline:0!important;border-color:#22D3EE!important;box-shadow:0 0 0 3px rgba(34,211,238,.13)!important}
+button{background:linear-gradient(112deg,#8B5CF6,#22D3EE)!important;color:#080817!important;border:1px solid rgba(196,181,253,.18)!important;border-radius:10px!important;box-shadow:0 9px 24px rgba(139,92,246,.16)!important;font-weight:800!important;transition:transform .17s,filter .17s,box-shadow .17s!important}button:hover{transform:translateY(-2px)!important;filter:brightness(1.08)!important;box-shadow:0 14px 30px rgba(34,211,238,.14)!important}button:active{transform:translateY(0) scale(.985)!important}button.secondary{background:rgba(139,92,246,.11)!important;color:#DDD6FE!important;border:1px solid rgba(166,164,255,.22)!important;box-shadow:none!important}button.secondary:hover{background:rgba(139,92,246,.19)!important}
+#dashboard>.top{padding:4px 0 8px!important}#dashboard>.top .status{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.18);font-size:11px}#dashboard>.top .status:before{content:"";width:7px;height:7px;border-radius:50%;background:#34D399;box-shadow:0 0 12px #34D399;animation:livePulse 1.8s ease-in-out infinite}@keyframes livePulse{50%{opacity:.5;box-shadow:0 0 3px #34D399}}
+#connection{display:flex;align-items:center;gap:9px}#connection:before{content:"";width:8px;height:8px;flex:0 0 auto;border-radius:50%;background:#22D3EE;box-shadow:0 0 12px rgba(34,211,238,.7)}#pushPanel{border-color:rgba(34,211,238,.22)!important}#pushPanel strong{color:#C4B5FD}
+.section-title{font-size:19px!important;margin:34px 0 12px!important;letter-spacing:-.4px!important}.grid#moduleGrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:18px 0 28px!important}
+.tile.module{min-height:154px!important;padding:22px 20px!important;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;position:relative;overflow:hidden;cursor:pointer}.tile.module:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(180deg,#22D3EE,#8B5CF6,#F472B6);opacity:.8}.tile.module:after{content:"";position:absolute;width:150px;height:150px;right:-90px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.22),transparent 68%);pointer-events:none;transition:transform .35s}.tile.module:hover:after{transform:scale(1.55)}
+.module h3{font-size:16px!important;margin:0 0 3px!important;color:#F4F3FF!important}.module p{font-size:12.5px!important;line-height:1.55!important;margin:0!important;max-width:34ch}.module:hover,.module:focus{transform:translateY(-4px)!important;border-color:rgba(34,211,238,.4)!important;box-shadow:0 22px 50px rgba(0,0,0,.34),0 0 24px rgba(34,211,238,.06)!important;outline:none}
+.module-badge,#notificationBadge{box-shadow:0 0 0 3px rgba(251,113,133,.12),0 0 18px rgba(251,113,133,.28)!important;animation:badgeBreathe 2.3s ease-in-out infinite}@keyframes badgeBreathe{50%{filter:brightness(1.25);transform:scale(1.04)}}
+#dashboard>.panel:not(#moduleView){display:block!important;width:100%!important;margin:0 0 14px!important;vertical-align:initial!important}#moduleView{grid-column:1/-1!important;animation:controlEnter .36s cubic-bezier(.2,.8,.2,1) both;border-color:rgba(139,92,246,.27)!important}@keyframes controlEnter{from{opacity:0;transform:translateY(14px);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}#moduleView .top{padding-bottom:12px;border-bottom:1px solid rgba(166,164,255,.12)}#moduleContent{min-width:0}
+.data-table{font-size:12.5px!important;border-collapse:separate!important;border-spacing:0!important;width:100%!important;min-width:680px}.data-table th{position:sticky;top:0;background:#171632!important;color:#C4B5FD!important;text-transform:uppercase;letter-spacing:.65px;font-size:10px!important;font-weight:800!important;z-index:1}.data-table th,.data-table td{padding:13px 14px!important;border-bottom:1px solid rgba(166,164,255,.11)!important;vertical-align:middle!important}.data-table tbody tr{transition:background .16s ease}.data-table tbody tr:hover{background:rgba(139,92,246,.075)!important}.table-wrap{border:1px solid rgba(166,164,255,.15)!important;border-radius:13px!important;background:rgba(8,8,24,.42)!important;max-width:100%;overflow:auto}
+.notice,.empty{background:rgba(139,92,246,.055)!important;border:1px solid rgba(166,164,255,.16)!important;border-radius:13px!important;color:#C5C3DF!important}.status{color:#6EE7B7!important;font-weight:800!important;letter-spacing:.4px}.count,.small,.foot{color:#A5A3C4!important}.foot{border-color:rgba(166,164,255,.14)!important}#dashboard>.panel:last-child{margin-top:10px!important}
+@media(min-width:900px){#dashboard>.panel:has(#connection),#dashboard>#pushPanel{display:inline-block!important;width:calc(50% - 8px)!important;vertical-align:top!important}#dashboard>#pushPanel{margin-left:12px!important}}
+@media(max-width:900px){.grid#moduleGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:650px){main{padding:17px 13px 48px!important}.panel{padding:18px!important}.grid#moduleGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.tile.module{min-height:132px!important;padding:16px 14px!important}.data-table{min-width:580px}}
+@media(max-width:390px){.grid#moduleGrid{grid-template-columns:1fr!important}.top{align-items:flex-start!important;flex-wrap:wrap!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand">DIGITAL <span>MARKETPLACE</span></div><div class="pill">ADMIN CONTROL CENTER</div></header>
+<section id="login" class="panel login">
+<div class="pill">PRIVATE ADMIN ACCESS</div><h1>Welcome back</h1><p>Sign in with your existing administrator account. Access is verified by the backend.</p>
+<form id="loginForm"><label>Email<input id="email" class="field" type="email" autocomplete="username" required></label><label>Password<input id="password" class="field" type="password" autocomplete="current-password" required></label><button id="loginBtn" class="wide">Sign in securely</button></form>
+<div class="panel" style="margin-top:16px">
+<strong>First-time MAIN owner setup</strong>
+<p class="small">After creating your account on the customer website, sign in above. If this is the first owner account, enter the one-time OWNER_BOOTSTRAP_SECRET configured in MAIN Supabase. Ownership can only be claimed once.</p>
+<label>Owner setup secret<input id="ownerBootstrapSecret" class="field" type="password" autocomplete="off" placeholder="Enter the MAIN owner setup secret"></label>
+<button id="claimOwnerBtn" class="secondary wide" type="button">Claim initial owner access</button>
+</div>
+<div id="loginMsg" class="notice" role="status">Connect to the production MAIN environment.</div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="top"><div><div class="status">● SECURE SESSION</div><h1>Control center</h1><p>Manage your marketplace from one independent panel.</p></div><button id="logout" class="secondary">Sign out</button></div>
+<div class="panel"><strong>Backend connection</strong><p id="connection">Checking administrator permissions…</p></div>
+<div class="panel" id="pushPanel"><strong>Android & PC push alerts</strong><p id="pushStatus">Enable notifications separately on each device (Android phone and PC) to receive new orders, customer messages and wallet alerts even when the admin panel is closed.</p><button id="enablePush" class="secondary" type="button">Enable push on this device</button></div>
+<h2 class="section-title">Management modules</h2>
+<div class="grid" id="moduleGrid">
+<article class="tile module" data-module="orders" role="button" tabindex="0" style="position:relative"><span data-section-badge="orders" class="module-badge" style="display:none;position:absolute;top:12px;right:12px;min-width:25px;height:25px;padding:0 7px;border-radius:99px;background:#e32636;color:#fff;font-weight:900;font-size:12px;align-items:center;justify-content:center">0</span><h3>Orders & delivery</h3><p>Open orders, inspect details and delivery status.</p></article>
+<article class="tile module" data-module="customers" role="button" tabindex="0" style="position:relative"><span data-section-badge="customers" class="module-badge" style="display:none;position:absolute;top:12px;right:12px;min-width:25px;height:25px;padding:0 7px;border-radius:99px;background:#e32636;color:#fff;font-weight:900;font-size:12px;align-items:center;justify-content:center">0</span><h3>Customers</h3><p>Browse registered accounts and profile activity.</p></article>
+<article class="tile module" data-module="wallet" role="button" tabindex="0" style="position:relative"><span data-section-badge="wallet" class="module-badge" style="display:none;position:absolute;top:12px;right:12px;min-width:25px;height:25px;padding:0 7px;border-radius:99px;background:#e32636;color:#fff;font-weight:900;font-size:12px;align-items:center;justify-content:center">0</span><h3>Wallet</h3><p>Review deposits, withdrawals and transactions.</p></article>
+<article class="tile module" data-module="catalogue" role="button" tabindex="0"><h3>Catalogue</h3><p>Browse categories and products.</p></article>
+<article class="tile module" data-module="support" role="button" tabindex="0" style="position:relative"><span data-section-badge="support" class="module-badge" style="display:none;position:absolute;top:12px;right:12px;min-width:25px;height:25px;padding:0 7px;border-radius:99px;background:#e32636;color:#fff;font-weight:900;font-size:12px;align-items:center;justify-content:center">0</span><h3>Support inbox</h3><p>View support conversations and recent messages.</p></article>
+<article class="tile module" data-module="settings" role="button" tabindex="0"><h3>Platform settings</h3><p>View shared marketplace configuration.</p></article>
+<article class="tile module" data-module="notifications" role="button" tabindex="0" style="position:relative"><span id="notificationBadge" style="display:none;position:absolute;top:12px;right:12px;min-width:27px;height:27px;padding:0 7px;border-radius:99px;background:#e32636;color:white;font-weight:900;font-size:13px;align-items:center;justify-content:center;box-shadow:0 0 0 2px #121d31">0</span><h3>Notifications</h3><p>New registrations, orders, customer messages, deposits and withdrawals.</p></article>
+</div>
+<section id="moduleView" class="panel hidden" aria-live="polite">
+<div class="top"><div><div class="status">ADMIN MODULE</div><h2 id="moduleTitle">Module</h2></div><button id="backModules" class="secondary">Back</button></div>
+<p id="moduleStatus">Loading data…</p><div id="moduleContent"></div>
+</section>
+<div class="panel"><strong>Admin access</strong><p>Module data is loaded through your signed-in administrator session and existing database access policies. Sensitive wallet decisions and order changes will be enabled only through verified server-side actions.</p></div>
+</section>
+<div class="foot">Independent admin app · MAIN production · Never share your password or verification codes.</div>
+</main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL='https://svnhtntphdbmcyshrcgk.supabase.co';
+const SUPABASE_KEY='sb_publishable_tMI1eO5SGgRL8pWt8GJpzQ_ne3k4Lsy';
+const VAPID_PUBLIC_KEY='BG04sAMHjgstv4V4CQptuwagnCwn5UmkmCvb8joz8C9Yk4GHmV6NmqizWR8mnvYkhcI04sUL63hiaADROxqUU9Q'.replace(/ /g,'');
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+function message(t){$('loginMsg').textContent=t}
+function urlBase64ToUint8Array(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...raw].map(ch=>ch.charCodeAt(0)))}
+async function updatePushStatus(){
+ const button=$('enablePush'),status=$('pushStatus');if(!button||!status)return;
+ if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){button.disabled=true;status.textContent='Push notifications are not supported by this browser. Use Chrome on Android or a supported desktop browser.';return}
+ const {data,error}=await supabase.functions.invoke('admin-push',{body:{action:'status'}});
+ if(error){status.textContent='Push setup is not ready yet. '+error.message;return}
+ const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+ const enabled=!!sub&&!!data?.enabled;
+ button.textContent=enabled?'Disable push on this device':'Enable push on this device';
+ status.textContent=enabled?'This browser on this device is registered for background admin alerts.':'Push alerts are not enabled in this browser on this device.';
+}
+async function togglePush(){
+ const button=$('enablePush'),status=$('pushStatus');button.disabled=true;
+ try{
+  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Use Chrome on Android or a supported desktop browser.');
+  const registration=await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;
+  const existing=await registration.pushManager.getSubscription();
+  if(existing){
+   const {error}=await supabase.functions.invoke('admin-push',{body:{action:'unsubscribe',endpoint:existing.endpoint}});
+   if(error)throw error;await existing.unsubscribe();status.textContent='Push notifications disabled on this device.';
+  }else{
+   const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Notification permission was not granted. Allow notifications for this website in browser settings.');
+   const subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
+   const {error}=await supabase.functions.invoke('admin-push',{body:{action:'subscribe',subscription:subscription.toJSON()}});
+   if(error){await subscription.unsubscribe();throw error}
+   status.textContent='This device is registered. This device is registered for background alerts. Keep browser notifications allowed.';
+  }
+  await updatePushStatus();
+ }catch(e){status.textContent=e.message||String(e)}finally{button.disabled=false}
+}
+$('enablePush')?.addEventListener('click',togglePush);
+async function verifyAdmin(session){
+ $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('connection').textContent='Verifying administrator permissions…';
+ const {data,error}=await supabase.functions.invoke('wallet-operations',{body:{action:'get_admin_wallet_queue'}});
+ if(error||!data||data.error){
+  $('connection').textContent='Admin permission check failed. '+(error?.message||data?.error||'Access was not confirmed.');
+  $('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('This account is signed in but is not an administrator yet. If it is the first MAIN owner account, use the one-time owner setup below.');return;
+ }
+ $('connection').textContent='Connected to MAIN production backend. Administrator permission confirmed.';
+ updatePushStatus();
+ startNotificationMonitoring();
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();$('loginBtn').disabled=true;message('Signing in and checking admin access…');
+ const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ $('loginBtn').disabled=false;
+ if(error){message(error.message);return}
+ await verifyAdmin(data.session);
+});
+$('claimOwnerBtn').addEventListener('click',async()=>{
+ const secret=$('ownerBootstrapSecret').value.trim();
+ if(!secret){message('Enter the one-time OWNER_BOOTSTRAP_SECRET from MAIN Supabase.');return}
+ $('claimOwnerBtn').disabled=true;message('Verifying the one-time MAIN owner setup…');
+ try{
+  const {data,error}=await supabase.functions.invoke('owner-bootstrap',{body:{bootstrap_secret:secret}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||'Owner setup could not be completed.');
+  $('ownerBootstrapSecret').value='';
+  await supabase.auth.signOut();
+  message(data?.message||'Initial owner access claimed. Sign in again to open the admin panel.');
+ }catch(e){message(e.message||String(e))}
+ finally{$('claimOwnerBtn').disabled=false}
+});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('You have signed out.')});
+const modules={
+ orders:{title:'Orders & delivery',table:'orders',columns:['id','order_code','status','total','currency','created_at','user_id']},
+ customers:{title:'Customers',table:'profiles',columns:['username','display_name','telegram_id','referral_code','created_at','id']},
+ deposits:{title:'Deposits',table:'deposits',columns:['amount','currency','payment_method','payment_reference','customer_message','status','created_at','user_id','username','display_name']},
+ withdrawals:{title:'Withdrawals',table:'withdrawals',columns:['amount','currency','payment_method','destination','status','created_at','user_id']},
+ transactions:{title:'Wallet transactions',table:'wallet_transactions',columns:['transaction_type','amount','status','reference','description','created_at','user_id']},
+ categories:{title:'Catalogue categories',table:'catalog_categories',columns:['id','sort_order','is_active','data']},
+ products:{title:'Catalogue products',table:'catalog_products',columns:['id','category_id','sort_order','is_active','data']},
+ threads:{title:'Support conversations',table:'support_threads',columns:['subject','status','created_at','updated_at','user_id']},
+ settings:{title:'Platform settings',table:'marketplace_settings',columns:['key','value','updated_at']}
+};
+function safeCell(v){if(v===null||v===undefined)return '—';if(typeof v==='object')return JSON.stringify(v);return String(v)}
+function renderRows(rows,columns){
+ if(!rows||!rows.length)return '<div class="empty">No records found.</div>';
+ return '<div class="table-wrap"><table class="data-table"><thead><tr>'+columns.map(c=>'<th>'+c.replaceAll('_',' ')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+columns.map(c=>'<td>'+safeCell(row[c]).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function esc(v){return safeCell(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;")}
+async function walletAction(action,payload){
+ const {data,error}=await supabase.functions.invoke('wallet-operations',{body:{action,...payload}});
+ if(error) throw new Error(error.message||'Wallet action failed');
+ if(!data||data.error||data.ok===false) throw new Error(data?.error||'Wallet action failed');
+ return data;
+}
+async function reviewWallet(kind,id,decision){
+ const label=kind==='deposit'?'deposit':'withdrawal';
+ if(!confirm('Confirm '+decision+' this '+label+'?'))return;
+ $('moduleStatus').textContent='Processing secure '+label+' review…';
+ try{
+  await walletAction(kind==='deposit'?'review_deposit':'review_withdrawal',kind==='deposit'?{deposit_id:id,decision}:{withdrawal_id:id,decision});
+  $('moduleStatus').textContent='Successfully processed '+label+'. Refreshing…';await openModule('wallet');
+ }catch(e){$('moduleStatus').textContent='Action failed: '+e.message}
+}
+async function changeOrderStatus(id,status){
+ if(!confirm('Change this order status to '+status+'?'))return;
+ $('moduleStatus').textContent='Updating order securely…';
+ const {error}=await supabase.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+ if(error){$('moduleStatus').textContent='Order update failed: '+error.message;return}
+ $('moduleStatus').textContent='Order status updated.';await openModule('orders');
+}
+function renderWalletRows(rows,columns,kind){
+ if(!rows||!rows.length)return '<div class="empty">No records found.</div>';
+ const heads=columns.map(c=>'<th>'+esc(c.replaceAll('_',' '))+'</th>').join('')+'<th>Admin action</th>';
+ const body=rows.map(row=>{
+  let actions='—';
+  if(kind==='deposit'&&row.proof_path)actions='<button class="secondary" data-deposit-proof="'+esc(row.id)+'">View screenshot</button> ';
+  if(kind==='deposit'&&['pending','under_review'].includes(row.status))actions+='<button class="secondary" data-wallet-kind="deposit" data-wallet-id="'+esc(row.id)+'" data-decision="approve">Approve</button> <button data-wallet-kind="deposit" data-wallet-id="'+esc(row.id)+'" data-decision="reject">Reject</button>';
+  if(kind==='withdrawal'&&row.status==='pending')actions='<button class="secondary" data-wallet-kind="withdrawal" data-wallet-id="'+esc(row.id)+'" data-decision="approve">Approve</button> <button data-wallet-kind="withdrawal" data-wallet-id="'+esc(row.id)+'" data-decision="reject">Reject</button>';
+  if(kind==='withdrawal'&&row.status==='approved')actions='<button data-wallet-kind="withdrawal" data-wallet-id="'+esc(row.id)+'" data-decision="paid">Mark paid</button>';
+  return '<tr>'+columns.map(k=>'<td>'+esc(row[k])+'</td>').join('')+'<td>'+unreadEventBadge(kind,row.id)+actions+'</td></tr>';
+ }).join('');
+ return '<div class="table-wrap"><table class="data-table"><thead><tr>'+heads+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+let activeSupportThread=null;
+async function openCustomer(id){
+ await markAdminEventsRead(['registration'],null,id);
+ const panel=$('customerDetail');
+ panel.classList.remove('hidden');
+ panel.textContent='Loading secure customer details…';
+ try{
+  const result=await walletAction('admin_customer_details',{user_id:id});
+  if(!result?.data){panel.textContent='Customer details unavailable';return}
+  const d=result.data,p=d.profile||{};
+  const {data:activity}=await supabase.from('admin_notifications').select('event_type').eq('customer_id',id).is('read_at',null).in('event_type',['message','order']).limit(500);
+  const messageCount=(activity||[]).filter(n=>n.event_type==='message').length,orderCount=(activity||[]).filter(n=>n.event_type==='order').length;
+  const customerBadge=(n,label)=>n?'<span title="'+label+'" style="display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:50px;background:#1677ff;color:#fff;font-size:12px;font-weight:800;margin-left:6px">'+(n>99?'99+':n)+'</span>':'';
+  panel.innerHTML='<h3>Customer account · '+esc(p.display_name||p.username||'Customer')+' '+customerBadge(messageCount,'Unread messages')+customerBadge(orderCount,'Unread orders')+'</h3><p><b>Email:</b> '+esc(d.email||'Not available')+'<br><b>Name:</b> '+esc(p.display_name||'—')+'<br><b>Username:</b> '+esc(p.username||'—')+'<br><b>Telegram ID:</b> '+esc(p.telegram_id||'—')+'<br><b>Customer ID:</b> '+esc(id)+'<br><b>Joined:</b> '+esc(p.created_at||'—')+'</p><h3>Wallet balance: '+esc(d.balance??'updated')+'</h3><form id="creditForm"><label>Credit amount (USD)<input id="creditAmount" class="field" type="number" min="0.01" step="0.01" required></label><label>Reason<input id="creditReason" class="field" required placeholder="Reason for balance adjustment"></label><button id="creditBtn">Credit wallet</button></form><form id="customerMessageForm" style="margin-top:16px"><label>Send direct customer message<textarea id="customerMessage" class="field" rows="3" required placeholder="Write a message to this customer…"></textarea></label><button id="customerMessageBtn" class="secondary">Send message</button></form><p id="customerActionMsg" class="count"></p>';
+  $('creditForm').addEventListener('submit',async e=>{
+   e.preventDefault();
+   const amount=Number($('creditAmount').value),reason=$('creditReason').value.trim();
+   if(!amount||amount<=0||!reason)return;
+   $('creditBtn').disabled=true;$('customerActionMsg').textContent='Processing secure wallet credit…';
+   try{
+    const x=await walletAction('admin_credit_wallet',{user_id:id,amount,reason});
+    $('customerActionMsg').textContent='Wallet credited. New balance: '+esc(x.data?.balance??'updated');
+    await openCustomer(id);
+   }catch(err){$('customerActionMsg').textContent='Credit failed: '+err.message;$('creditBtn').disabled=false}
+  });
+  $('customerMessageForm').addEventListener('submit',async e=>{
+   e.preventDefault();
+   const message=$('customerMessage').value.trim();if(!message)return;
+   $('customerMessageBtn').disabled=true;$('customerActionMsg').textContent='Sending customer message…';
+   try{
+    const x=await walletAction('admin_message_customer',{user_id:id,message});
+    $('customerActionMsg').textContent='Message sent. Support conversation: '+x.data.thread_id;
+    $('customerMessage').value='';
+   }catch(err){$('customerActionMsg').textContent='Message failed: '+err.message}
+   $('customerMessageBtn').disabled=false;
+  });
+ }catch(err){panel.textContent='Customer details failed: '+err.message}
+}
+async function openOrderChat(orderId){
+ $('moduleStatus').textContent='Loading order conversation and attachments…';
+ try{
+  await markAdminEventsRead(['order','order_message'],orderId);
+  const {data:order,error:orderError}=await supabase.from('orders').select('id,order_code,user_id').eq('id',orderId).single();
+  if(orderError)throw orderError;
+  const {data:messages,error}=await supabase.from('order_messages').select('id,order_id,sender_id,sender_type,body,attachment_path,attachment_name,attachment_type,attachment_size,created_at').eq('order_id',orderId).order('created_at',{ascending:true}).limit(300);
+  if(error)throw error;
+  const signed=await Promise.all((messages||[]).map(async m=>{
+   if(m.attachment_path){
+    const {data:link,error:linkError}=await supabase.storage.from('order-delivery-files').createSignedUrl(m.attachment_path,3600,{download:m.attachment_name||true});
+    m.downloadUrl=link?.signedUrl||null;m.linkError=linkError?.message||null;
+   }
+   return m;
+  }));
+  $('moduleTitle').textContent='Order chat · '+(order.order_code||order.id);
+  $('moduleStatus').textContent=signed.length+' messages · customer '+order.user_id;
+  $('moduleContent').innerHTML='<button class="secondary" id="orderChatBack">Back to orders</button><div style="display:grid;gap:10px;margin:16px 0">'+(signed.length?signed.map(m=>'<article class="tile"><div class="count">'+esc(m.sender_type==='admin'?'ADMIN':'CUSTOMER')+' · '+esc(m.created_at)+'</div><p style="white-space:pre-wrap;color:var(--white);margin:8px 0">'+esc(m.body||'')+'</p>'+(m.attachment_name?'<div style="margin-top:8px;padding:10px;background:#0b1425;border-radius:10px"><b>📎 '+esc(m.attachment_name)+'</b><div class="count">'+esc(m.attachment_size?Math.ceil(m.attachment_size/1024)+' KB':'File attachment')+'</div>'+(m.downloadUrl?'<a href="'+esc(m.downloadUrl)+'" target="_blank" rel="noopener" download style="display:inline-block;margin-top:8px;color:#9fc0ff">Download attachment</a>':'<div class="count">Download unavailable: '+esc(m.linkError||'Could not create secure link')+'</div>')+'</div>':'')+'</article>').join(''):'<div class="empty">No messages or files on this order yet.</div>')+'</div><form id="orderReplyForm"><label>Reply to customer<textarea id="orderReplyText" class="field" rows="4" maxlength="4000" placeholder="Write a reply…"></textarea></label><label>Attach a file (ZIP supported)<input id="orderReplyFile" class="field" type="file" accept=".zip,application/zip,application/x-zip-compressed,*/*"></label><div id="orderReplyFileName" class="count"></div><button id="orderReplySend">Send reply / file</button><span id="orderReplyStatus" class="count"></span></form>';
+  $('orderChatBack').addEventListener('click',()=>openModule('orders'));
+  $('orderReplyFile').addEventListener('change',()=>{$('orderReplyFileName').textContent=$('orderReplyFile').files[0]?.name||''});
+  $('orderReplyForm').addEventListener('submit',async e=>{
+   e.preventDefault();const btn=$('orderReplySend'),status=$('orderReplyStatus'),body=$('orderReplyText').value.trim(),file=$('orderReplyFile').files[0]||null;
+   if(!body&&!file){status.textContent='Write a message or choose a file.';return}
+   btn.disabled=true;status.textContent='Sending securely…';let path=null;
+   try{
+    const {data:{user},error:userError}=await supabase.auth.getUser();
+    if(userError||!user?.id)throw new Error('Admin session not found. Please sign in again.');
+    let attachment=null;
+    if(file){
+     if(file.size<=0)throw new Error('The selected file is empty.');
+     const clean=String(file.name||'file').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,180);
+     path=orderId+'/'+user.id+'/'+crypto.randomUUID()+'_'+clean;
+     const upload=await supabase.storage.from('order-delivery-files').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
+     if(upload.error)throw upload.error;
+     attachment={attachment_path:path,attachment_name:file.name||clean,attachment_type:file.type||'application/octet-stream',attachment_size:file.size};
+    }
+    const row={order_id:orderId,sender_id:user.id,sender_type:'admin',body,...(attachment||{})};
+    const {error:insertError}=await supabase.from('order_messages').insert(row);
+    if(insertError){if(path)await supabase.storage.from('order-delivery-files').remove([path]);throw insertError}
+    await supabase.from('orders').update({updated_at:new Date().toISOString()}).eq('id',orderId);
+    await openOrderChat(orderId);
+   }catch(err){status.textContent='Send failed: '+(err.message||String(err))}
+   finally{btn.disabled=false}
+  });
+ }catch(err){$('moduleStatus').textContent='Could not open order chat: '+(err.message||String(err));$('moduleContent').innerHTML='<button class="secondary" id="orderChatBack">Back to orders</button><div class="empty">'+esc(err.message||String(err))+'</div>';$('orderChatBack').addEventListener('click',()=>openModule('orders'))}
+}
+async function openSupportThread(id,subject){
+ activeSupportThread=id;$('moduleStatus').textContent='Loading conversation…';
+ const {data,error}=await supabase.from('support_messages').select('id,sender_id,sender_type,body,attachment_name,created_at').eq('thread_id',id).order('created_at',{ascending:true}).limit(100);
+ if(error){$('moduleStatus').textContent='Could not load messages: '+error.message;return}
+ const messages=data||[];
+ $('moduleTitle').textContent='Support · '+(subject||'Conversation');
+ $('moduleStatus').textContent='Conversation '+id+' · '+messages.length+' messages shown';
+ $('moduleContent').innerHTML='<button class="secondary" id="supportBack">Back to inbox</button><div style="display:grid;gap:10px;margin:16px 0">'+(messages.length?messages.map(m=>'<div class="tile"><div class="count">'+esc(m.sender_type)+' · '+esc(m.created_at)+'</div><p style="white-space:pre-wrap;color:var(--white)">'+esc(m.body)+'</p>'+(m.attachment_name?'<div class="count">Attachment: '+esc(m.attachment_name)+'</div>':'')+'</div>').join(''):'<div class="empty">No messages yet.</div>')+'</div><form id="supportReplyForm"><label>Reply to customer<textarea id="supportReplyText" class="field" rows="4" maxlength="10000" required placeholder="Write your reply…"></textarea></label><button id="supportReplySend">Send reply</button></form>';
+ $('supportBack').addEventListener('click',()=>openModule('support'));
+ $('supportReplyForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('supportReplySend'),body=$('supportReplyText').value.trim();if(!body)return;
+  btn.disabled=true;
+  const {data:{user}}=await supabase.auth.getUser();
+  const result=await supabase.from('support_messages').insert({thread_id:id,sender_id:user.id,sender_type:'admin',body}).select('id').single();
+  btn.disabled=false;
+  if(result.error){$('moduleStatus').textContent='Reply failed: '+result.error.message;return}
+  await openSupportThread(id,subject);
+ });
+}
+async function openCatalogue(kind){
+ const isCat=kind==='categories',cfg=modules[kind];
+ $('moduleStatus').textContent='Loading catalogue…';
+ const selection=isCat?'id,sort_order,is_active,data':'id,category_id,sort_order,is_active,data';
+ const {data,error}=await supabase.from(cfg.table).select(selection).order('sort_order',{ascending:true}).limit(500);
+ if(error){$('moduleStatus').textContent='Catalogue load failed: '+error.message;return}
+ const rows=data||[];
+ let categoryRows=[];
+ if(!isCat){
+  const cats=await supabase.from('catalog_categories').select('id,data').eq('is_active',true).order('sort_order',{ascending:true});
+  if(cats.error){$('moduleStatus').textContent='Could not load categories: '+cats.error.message;return}
+  categoryRows=cats.data||[];
+ }
+ $('moduleStatus').textContent=rows.length+' '+(isCat?'categories':'products')+' · edits save directly under administrator access';
+ const addForm=!isCat?'<div class="tile" style="margin-bottom:16px"><h3>Add a new product</h3><p class="small">Create a live catalogue listing. New products are active immediately after saving.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:10px 0"><label>Product ID (optional)<input id="newProductId" class="field" placeholder="auto-generated from name"></label><label>Category<select id="newProductCategory" class="field">'+categoryRows.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.data?.name?.en||c.data?.name||c.id)+'</option>').join('')+'</select></label><label>Product name<input id="newProductName" class="field" maxlength="120" required placeholder="e.g. Premium account — 1 month"></label><label>Price (USD)<input id="newProductPrice" class="field" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>Stock quantity<input id="newProductStock" class="field" type="number" min="0" step="1" value="1" required></label><label>Subcategory ID (optional)<input id="newProductSub" class="field" maxlength="80" placeholder="e.g. ai-chat"></label><label>Delivery time<input id="newProductDelivery" class="field" maxlength="100" value="Under 30 minutes"></label><label>Product image URL (optional)<input id="newProductImage" class="field" type="url" placeholder="https://…"></label></div><label>Description<textarea id="newProductDescription" class="field" rows="3" maxlength="2000" placeholder="Describe what the customer receives"></textarea></label><button id="addProductBtn">Add product to MAIN catalogue</button> <span id="addProductStatus" class="count"></span></div>':'';
+ $('moduleContent').innerHTML='<div style="margin-bottom:14px"><button class="secondary" id="showProducts">Manage products</button> <button class="secondary" id="showCategories">Manage categories</button></div>'+addForm+(rows.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Active</th><th>Sort</th><th>Edit</th></tr></thead><tbody>'+rows.map(row=>{
+  const d=row.data||{},name=d.name?.en||d.name||d.title?.en||d.title||row.id;
+  return '<tr><td>'+esc(row.id)+'</td><td>'+esc(name)+'</td><td>'+(row.is_active?'Yes':'No')+'</td><td>'+esc(row.sort_order)+'</td><td><button class="secondary" data-edit-catalog="'+esc(row.id)+'" data-kind="'+kind+'">Edit</button></td></tr>';
+ }).join('')+'</tbody></table></div><div id="catalogEditor" class="tile hidden" style="margin-top:16px"></div>':'<div class="empty">No catalogue records found.</div>');
+ $('showProducts').onclick=()=>openCatalogue('products');$('showCategories').onclick=()=>openCatalogue('categories');
+ if(!isCat){
+  $('addProductBtn').addEventListener('click',async()=>{
+   const name=$('newProductName').value.trim(),categoryId=$('newProductCategory').value;
+   const price=Number($('newProductPrice').value),stock=Number($('newProductStock').value);
+   const desc=$('newProductDescription').value.trim(),delivery=$('newProductDelivery').value.trim()||'Under 30 minutes';
+   const sub=$('newProductSub').value.trim(),image=$('newProductImage').value.trim();
+   let id=$('newProductId').value.trim().toLowerCase();
+   if(!name||!categoryId||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){$('addProductStatus').textContent='Enter a name, category, valid price and whole-number stock.';return}
+   if(!id)id=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55);
+   if(!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(id)){$('addProductStatus').textContent='Product ID must be 2–64 lowercase letters, numbers, hyphens or underscores.';return}
+   if(image&&!/^https:\/\//i.test(image)){$('addProductStatus').textContent='Image URL must start with https://';return}
+   const existing=categoryRows.find(c=>c.id===categoryId);
+   const productData={id,cat:categoryId,sub,hot:false,new:true,age:'',img:image,code:'',cont:'',desc:{en:desc,zh:desc},flag:'',icon:'',name:{en:name,zh:name},sold:0,price,stock,country:'',delivery};
+   const nextSort=rows.reduce((m,r)=>Math.max(m,Number(r.sort_order)||0),-1)+1;
+   $('addProductBtn').disabled=true;$('addProductStatus').textContent='Saving product to MAIN…';
+   try{
+    const {error:saveError}=await supabase.from('catalog_products').insert({id,category_id:categoryId,data:productData,sort_order:nextSort,is_active:true});
+    if(saveError)throw saveError;
+    $('addProductStatus').textContent='Product added successfully. Refreshing catalogue…';
+    await openCatalogue('products');
+   }catch(e){$('addProductStatus').textContent='Could not add product: '+(e.message||String(e));$('addProductBtn').disabled=false}
+  });
+ }
+ $('moduleContent').querySelectorAll('[data-edit-catalog]').forEach(btn=>btn.addEventListener('click',()=>{
+  const row=rows.find(x=>x.id===btn.dataset.editCatalog),ed=$('catalogEditor');ed.classList.remove('hidden');
+  ed.innerHTML='<h3>Edit '+esc(row.id)+'</h3><label>Active <select id="catActive" class="field"><option value="true" '+(row.is_active?'selected':'')+'>Yes</option><option value="false" '+(!row.is_active?'selected':'')+'>No</option></select></label><label>Sort order<input id="catSort" class="field" type="number" value="'+esc(row.sort_order)+'"></label>'+(isCat?'':'<label>Category ID<input id="catParent" class="field" value="'+esc(row.category_id||'')+'"></label>')+'<label>Data (JSON)<textarea id="catData" class="field" rows="10"></textarea></label><button id="catSave">Save changes</button><span id="catMsg" class="count"></span>';
+  $('catData').value=JSON.stringify(row.data,null,2);
+  $('catSave').addEventListener('click',async()=>{
+   let parsed;try{parsed=JSON.parse($('catData').value)}catch(e){$('catMsg').textContent='Invalid JSON';return}
+   const patch={is_active:$('catActive').value==='true',sort_order:Number($('catSort').value),data:parsed,updated_at:new Date().toISOString()};
+   if(!Number.isInteger(patch.sort_order)){$('catMsg').textContent='Sort order must be a whole number';return}
+   if(!isCat)patch.category_id=$('catParent').value.trim()||null;
+   const {error:saveError}=await supabase.from(cfg.table).update(patch).eq('id',row.id);
+   if(saveError){$('catMsg').textContent='Save failed: '+saveError.message;return}
+   $('catMsg').textContent='Saved. Refreshing…';await openCatalogue(kind);
+  });
+ }));
+}
+let lastUnreadCount=null,lastNewestNotification=null,notificationAudio=null,cachedUnreadAdminNotices=[];
+const notificationSoundUrl='https://sfxmint.com/dl/ready-chime-07.mp3';
+function playNotificationSound(){
+ try{
+  if(!notificationAudio)notificationAudio=new Audio(notificationSoundUrl);
+  notificationAudio.currentTime=0;notificationAudio.volume=0.65;
+  const p=notificationAudio.play();if(p&&p.catch)p.catch(()=>{});
+ }catch(e){}
+}
+function setSectionBadge(section,count){const b=document.querySelector('[data-section-badge="'+section+'"]');if(!b)return;b.textContent=count>99?'99+':String(count);b.style.display=count?'inline-flex':'none'}
+async function refreshNotificationBadge(playOnIncrease=false){
+ const {data,error}=await supabase.from('admin_notifications').select('id,event_type,metadata,read_at,created_at').order('created_at',{ascending:false}).limit(1000);
+ if(error)return;
+ const rows=data||[],unreadRows=rows.filter(n=>!n.read_at),unread=unreadRows.length;cachedUnreadAdminNotices=unreadRows;
+ const counts={orders:0,customers:0,wallet:0,support:0};
+ unreadRows.forEach(n=>{if(n.event_type==='order'||n.event_type==='order_message')counts.orders++;else if(n.event_type==='registration')counts.customers++;else if(n.event_type==='deposit'||n.event_type==='withdrawal')counts.wallet++;else if(n.event_type==='message')counts.support++;});
+ Object.keys(counts).forEach(k=>setSectionBadge(k,counts[k]));
+ const badge=$('notificationBadge');
+ if(badge){badge.textContent=unread>99?'99+':String(unread);badge.style.display=unread?'inline-flex':'none'}
+ const newest=rows[0]?.id||null;
+ if(playOnIncrease&&lastNewestNotification!==null&&newest&&newest!==lastNewestNotification)playNotificationSound();
+ lastUnreadCount=unread;lastNewestNotification=newest;
+}
+function unreadEventBadge(type,id,orderMessage=false){
+ const rows=cachedUnreadAdminNotices.filter(n=>n.event_type===type&&(orderMessage?n.metadata?.order_id===id:n.entity_id===id));
+ if(!rows.length)return '';
+ const count=rows.length,label=count>99?'99+':String(count);
+ if(orderMessage)return '<span title="'+count+' unread order messages" style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:#e32636;color:#fff;font-size:11px;font-weight:900;margin-left:6px">'+label+'</span>';
+ return '<button type="button" data-mark-admin-event="'+esc(type)+'" data-mark-admin-id="'+esc(id)+'" style="display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:99px;background:#e32636;color:#fff;font-size:10px;font-weight:900;padding:5px 8px;margin-left:6px">NEW · '+label+'</button>';
+}
+async function markAdminEventsRead(types,orderId,entityId){
+ const {data,error}=await supabase.from('admin_notifications').select('id,metadata,entity_id,event_type').in('event_type',types).is('read_at',null).limit(1000);
+ if(error)return;
+ const ids=(data||[]).filter(n=>entityId?n.entity_id===entityId:(orderId?(n.event_type==='order_message'?n.metadata?.order_id===orderId:n.entity_id===orderId):true)).map(n=>n.id);
+ if(ids.length){await supabase.from('admin_notifications').update({read_at:new Date().toISOString()}).in('id',ids);cachedUnreadAdminNotices=cachedUnreadAdminNotices.filter(n=>!ids.includes(n.id));refreshNotificationBadge(false);}
+}
+function startNotificationMonitoring(){
+ refreshNotificationBadge(false);
+ if(window.adminNotificationPoll)clearInterval(window.adminNotificationPoll);
+ window.adminNotificationPoll=setInterval(()=>refreshNotificationBadge(true),12000);
+}
+async function openNotifications(){
+ const {data,error}=await supabase.from('admin_notifications').select('id,event_type,title,body,entity_table,entity_id,customer_id,created_at,read_at').order('created_at',{ascending:false}).limit(150);
+ if(error){$('moduleStatus').textContent='Notifications unavailable: '+error.message;return}
+ const rows=data||[],unread=rows.filter(x=>!x.read_at).length;
+ const messageRows=rows.filter(n=>n.event_type==='message'&&n.customer_id);
+ const otherRows=rows.filter(n=>!(n.event_type==='message'&&n.customer_id));
+ const customerIds=[...new Set(messageRows.map(n=>n.customer_id))];
+ let profileMap={};
+ if(customerIds.length){
+  const {data:profiles}=await supabase.from('profiles').select('id,display_name,username').in('id',customerIds);
+  (profiles||[]).forEach(p=>profileMap[p.id]=p);
+ }
+ const grouped=new Map();
+ messageRows.forEach(n=>{
+  if(!grouped.has(n.customer_id))grouped.set(n.customer_id,[]);
+  grouped.get(n.customer_id).push(n);
+ });
+ const customerCards=[...grouped.entries()].map(([customerId,items])=>{
+  const p=profileMap[customerId]||{},name=p.display_name||p.username||('Customer '+customerId.slice(0,8));
+  const latest=items[0],pending=items.filter(x=>!x.read_at).length;
+  return '<article class="tile" style="cursor:pointer;border-color:'+(pending?'var(--accent)':'var(--line)')+'" data-customer-chat="'+esc(customerId)+'" data-message-id="'+esc(latest.entity_id||'')+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>'+esc(name)+'</b><span style="display:inline-flex;align-items:center;gap:6px">'+(pending?'<span title="'+pending+' unread customer messages" style="display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:rgba(22,119,255,.14);color:#1677ff;font-size:12px;font-weight:800"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>'+pending+' unread</span>':'')+'<span class="count">'+items.length+' messages</span></span></div><p style="margin:8px 0;color:var(--white)">'+esc(latest.body||'New customer message')+'</p><div class="count">'+esc(latest.created_at)+' · '+esc(p.username?'@'+p.username:customerId)+'</div><button class="secondary" style="margin-top:10px" data-customer-chat="'+esc(customerId)+'" data-message-id="'+esc(latest.entity_id||'')+'">Open chat</button></article>';
+ }).join('');
+ const otherCards=otherRows.map(n=>'<article class="tile" style="'+(!n.read_at?'border-color:var(--accent)':'')+'"><div style="display:flex;justify-content:space-between;gap:10px"><b>'+esc(n.title)+'</b><span class="count">'+esc(n.event_type)+'</span></div><p>'+esc(n.body)+'</p><div class="count">'+esc(n.created_at)+'</div>'+(!n.read_at?'<button class="secondary" data-read-notice="'+esc(n.id)+'" style="margin-top:10px">Mark read</button>':'<span class="count">Read</span>')+'</article>').join('');
+ $('moduleStatus').textContent=customerIds.length+' customer conversations · '+rows.length+' recent events · '+unread+' unread';
+ refreshNotificationBadge(false);
+ $('moduleContent').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="secondary" id="markAllRead">Mark all as read</button><button class="secondary" id="refreshNotifications">Refresh</button></div>'+(customerCards?'<h3>Customer messages</h3><div style="display:grid;gap:10px;margin-bottom:22px">'+customerCards+'</div>':'')+(otherCards?'<h3>Other notifications</h3><div style="display:grid;gap:10px">'+otherCards+'</div>':'')+(!rows.length?'<div class="empty">No admin notifications yet. New activity will appear here.</div>':'');
+ $('refreshNotifications')?.addEventListener('click',()=>openNotifications());
+ $('markAllRead')?.addEventListener('click',async()=>{const {error:e}=await supabase.from('admin_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);if(e){$('moduleStatus').textContent=e.message;return}await openNotifications()});
+ $('moduleContent').querySelectorAll('[data-read-notice]').forEach(b=>b.addEventListener('click',async()=>{const {error:e}=await supabase.from('admin_notifications').update({read_at:new Date().toISOString()}).eq('id',b.dataset.readNotice);if(e){$('moduleStatus').textContent=e.message;return}await openNotifications()}));
+ $('moduleContent').querySelectorAll('[data-customer-chat]').forEach(b=>b.addEventListener('click',async()=>{
+  const customerId=b.dataset.customerChat,messageId=b.dataset.messageId;
+  if(messageId){
+   const {data:msg,error:msgError}=await supabase.from('support_messages').select('thread_id').eq('id',messageId).maybeSingle();
+   if(!msgError&&msg?.thread_id){
+    await supabase.from('admin_notifications').update({read_at:new Date().toISOString()}).eq('customer_id',customerId).eq('event_type','message').is('read_at',null);
+    await openSupportThread(msg.thread_id,(profileMap[customerId]?.display_name||profileMap[customerId]?.username||'Customer')+' chat');return;
+   }
+  }
+  const {data:threads,error:threadError}=await supabase.from('support_threads').select('id,subject,updated_at').eq('user_id',customerId).order('updated_at',{ascending:false}).limit(1);
+  if(threadError||!threads?.length){$('moduleStatus').textContent='No support chat found for this customer yet.';return}
+  await supabase.from('admin_notifications').update({read_at:new Date().toISOString()}).eq('customer_id',customerId).eq('event_type','message').is('read_at',null);
+  await openSupportThread(threads[0].id,threads[0].subject||'Customer chat');
+ }));
+}
+async function openPlatformSettings(){
+ $('moduleStatus').textContent='Loading saved platform settings…';
+ const {data:rows,error}=await supabase.from('marketplace_settings').select('key,value,updated_at').in('key',['payment_methods','reseller_settings']);
+ if(error){$('moduleStatus').textContent='Could not load platform settings: '+error.message;$('moduleContent').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+ const map=Object.fromEntries((rows||[]).map(x=>[x.key,x]));
+ let methods=Array.isArray(map.payment_methods?.value)?map.payment_methods.value.map(x=>({...x})):[], reseller=map.reseller_settings?.value&&typeof map.reseller_settings.value==='object'?{...map.reseller_settings.value}:{resellerOn:true,resMax:30};
+ const draw=()=>{
+  const methodRows=methods.map((m,i)=>'<article class="tile" style="margin:10px 0"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"><label>Method name<input class="field" data-pm-name="'+i+'" maxlength="60" value="'+esc(m.name||'')+'"></label><label>Wallet address / payment details<input class="field" data-pm-details="'+i+'" maxlength="1000" value="'+esc(m.details||'')+'"></label><label>Instructions<textarea class="field" data-pm-instructions="'+i+'" maxlength="1000" rows="3">'+esc(m.instructions||'')+'</textarea></label></div><div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px"><label><input type="checkbox" data-pm-active="'+i+'" '+(m.active===false?'':'checked')+'> Enabled for customers</label><button class="secondary" data-pm-remove="'+i+'">Remove method</button></div></article>').join('');
+  $('moduleContent').innerHTML='<section class="tile"><h3>Deposit payment methods</h3><p class="count">These details appear in the customer deposit form. Keep each address and network instruction accurate.</p><div>'+ (methodRows||'<div class="empty">No payment methods configured yet.</div>') +'</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="secondary" id="addPaymentMethod" '+(methods.length>=10?'disabled':'')+'>Add payment method</button><button id="savePaymentMethods">Save payment methods</button></div></section><section class="tile" style="margin-top:14px"><h3>Reseller and referral markup</h3><p class="count">These controls affect referral markup applied during catalogue purchases.</p><label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="checkbox" id="resellerEnabled" '+(reseller.resellerOn===false?'':'checked')+'> Enable reseller/referral markup</label><label style="display:block;max-width:340px">Maximum reseller markup (%)<input class="field" id="resellerMax" type="number" min="0" max="100" step="0.1" value="'+esc(reseller.resMax??30)+'"></label><button id="saveResellerSettings" style="margin-top:12px">Save reseller settings</button></section><p class="count" style="margin-top:12px">Settings save directly to the MAIN production database. Sensitive server keys and Telegram bot tokens are intentionally not exposed in this page.</p>';
+  $('addPaymentMethod').onclick=()=>{if(methods.length>=10)return;methods.push({id:crypto.randomUUID(),name:'',details:'',instructions:'',active:true});draw()};
+  $('moduleContent').querySelectorAll('[data-pm-remove]').forEach(b=>b.onclick=()=>{methods.splice(Number(b.dataset.pmRemove),1);draw()});
+  $('savePaymentMethods').onclick=async()=>{const next=methods.map((m,i)=>({id:m.id||crypto.randomUUID(),name:$('moduleContent').querySelector('[data-pm-name="'+i+'"]').value.trim(),details:$('moduleContent').querySelector('[data-pm-details="'+i+'"]').value.trim(),instructions:$('moduleContent').querySelector('[data-pm-instructions="'+i+'"]').value.trim(),active:$('moduleContent').querySelector('[data-pm-active="'+i+'"]').checked}));if(next.some(x=>!x.name)){ $('moduleStatus').textContent='Every payment method needs a name.';return }const b=$('savePaymentMethods');b.disabled=true;try{await walletAction('save_payment_methods',{methods:next});methods=next;$('moduleStatus').textContent='Payment methods saved successfully.';draw()}catch(e){$('moduleStatus').textContent='Could not save payment methods: '+e.message;b.disabled=false}};
+  $('saveResellerSettings').onclick=async()=>{const max=Number($('resellerMax').value);if(!Number.isFinite(max)||max<0||max>100){$('moduleStatus').textContent='Maximum markup must be between 0 and 100.';return}const b=$('saveResellerSettings');b.disabled=true;try{const {data:{user}}=await supabase.auth.getUser();const value={...reseller,resellerOn:$('resellerEnabled').checked,resMax:max};const {error}=await supabase.from('marketplace_settings').upsert({key:'reseller_settings',value,updated_by:user?.id||null,updated_at:new Date().toISOString()},{onConflict:'key'});if(error)throw error;reseller=value;$('moduleStatus').textContent='Reseller settings saved successfully.'}catch(e){$('moduleStatus').textContent='Could not save reseller settings: '+e.message;b.disabled=false}};
+ };
+ draw();$('moduleStatus').textContent='Loaded '+methods.length+' payment methods and reseller settings.';
+}
+async function openModule(key){
+ const view=$('moduleView');view.classList.remove('hidden');$('moduleGrid').classList.add('hidden');
+ $('moduleTitle').textContent=key==='wallet'?'Wallet':modules[key]?.title||key;
+ $('moduleStatus').textContent='Loading records securely…';$('moduleContent').innerHTML='';
+ if(key==='notifications'){await openNotifications();return}
+ if(key==='settings'){await openPlatformSettings();return}
+ if(key==='customers')await markAdminEventsRead(['registration']);
+ if(key==='wallet')await markAdminEventsRead(['deposit','withdrawal']);
+ if(key==='wallet'){
+  let queue=null,queueError=null;
+  try{const response=await walletAction('get_admin_wallet_queue');queue=response?.data||{}}catch(e){queueError=e}
+  for(const name of ['deposits','withdrawals','transactions']){
+   const cfg=modules[name];let data=null,error=null;
+   if(name==='transactions'){
+    const result=await supabase.from(cfg.table).select(cfg.columns.join(',')).order('created_at',{ascending:false}).limit(50);
+    data=result.data;error=result.error;
+   }else if(queueError)error=queueError;
+   else data=queue?.[name]||[];
+   const heading=document.createElement('h3');heading.textContent=cfg.title;$('moduleContent').appendChild(heading);
+   const holder=document.createElement('div');
+   if(error)holder.innerHTML='<div class="empty">Could not load '+esc(cfg.title)+': '+esc(error.message)+'</div>';
+   else if(name==='deposits'){
+    holder.innerHTML='<input id="depositTxSearch" class="field" style="margin-bottom:10px" placeholder="Search deposit by Transaction ID (TXID), Deposit ID or Customer ID"><div id="depositTxHint" class="count" style="margin:0 0 10px">Showing '+(data||[]).length+' pending deposit requests</div><div id="depositRows"></div>';
+    $('moduleContent').appendChild(holder);
+    const drawDeposits=()=>{const q=($('depositTxSearch').value||'').trim().toLowerCase();const filtered=(data||[]).filter(row=>[row.payment_reference,row.id,row.user_id,row.username,row.display_name].some(v=>String(v||'').toLowerCase().includes(q)));$('depositTxHint').textContent='Showing '+filtered.length+' of '+(data||[]).length+' pending deposit requests';$('depositRows').innerHTML=renderWalletRows(filtered,cfg.columns,'deposit')};
+    $('depositTxSearch').addEventListener('input',drawDeposits);drawDeposits();
+   }else holder.innerHTML=name==='transactions'?renderRows(data,cfg.columns):renderWalletRows(data,cfg.columns,'withdrawal');
+   $('moduleContent').appendChild(holder);
+  }
+  $('moduleStatus').textContent='Deposit requests include customer notes and private screenshot links. Reviews use secure server-side approval functions.';return;
+ }
+ if(key==='support'){
+  const [{data:threads,error},{data:notices}]=await Promise.all([
+   supabase.from('support_threads').select('id,subject,status,created_at,updated_at,user_id').order('updated_at',{ascending:false}).limit(100),
+   supabase.from('admin_notifications').select('event_type,customer_id,read_at').in('event_type',['message']).is('read_at',null).limit(500)
+  ]);
+  if(error){$('moduleStatus').textContent='Could not load support conversations: '+error.message;$('moduleContent').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+  const rows=threads||[],ids=[...new Set([...rows.map(t=>t.user_id),...(notices||[]).map(n=>n.customer_id)].filter(Boolean))];
+  const {data:profiles}=ids.length?await supabase.from('profiles').select('id,display_name,username').in('id',ids):{data:[]};
+  const profileMap={};(profiles||[]).forEach(p=>profileMap[p.id]=p);
+  const counts={};(notices||[]).forEach(n=>{if(!n.customer_id)return;counts[n.customer_id]??={message:0};counts[n.customer_id].message=(counts[n.customer_id].message||0)+1});
+  const blueBadge=(n,label)=>n?'<span style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#e32636;color:white;font-size:12px;font-weight:800;margin-left:5px" title="'+label+'">'+(n>99?'99+':n)+'</span>':'';
+  $('moduleStatus').textContent=rows.length+' conversations · red badges show unread customer messages';
+  $('moduleContent').innerHTML=rows.length?'<div style="display:grid;gap:10px">'+rows.map(t=>{const p=profileMap[t.user_id]||{},name=p.display_name||p.username||('Customer '+String(t.user_id).slice(0,8)),c=counts[t.user_id]||{message:0};return '<article class="tile"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b>'+esc(name)+'</b><span>'+blueBadge(c.message,'Unread messages')+'</span></div><div class="count" style="margin-top:5px">'+esc(p.username?'@'+p.username:'')+' · '+esc(t.status)+' · '+esc(t.updated_at)+'</div><p style="margin:8px 0">'+esc(t.subject||'Support request')+'</p><button class="secondary" data-open-thread="'+esc(t.id)+'" data-subject="'+esc(name+' · '+(t.subject||'Support request'))+'">Open chat</button></article>'}).join('')+'</div>':'<div class="empty">No support conversations yet.</div>';
+  $('moduleContent').querySelectorAll('[data-open-thread]').forEach(b=>b.addEventListener('click',async()=>{const t=rows.find(x=>x.id===b.dataset.openThread);if(t)await supabase.from('admin_notifications').update({read_at:new Date().toISOString()}).eq('customer_id',t.user_id).eq('event_type','message').is('read_at',null);await openSupportThread(b.dataset.openThread,b.dataset.subject)}));return;
+ }
+ if(key==='catalogue'){await openCatalogue('categories');const toggle=document.createElement('div');toggle.style.marginTop='14px';toggle.innerHTML='<button class="secondary" id="showProducts">Manage products</button> <button class="secondary" id="showCategories">Manage categories</button>';$('moduleContent').prepend(toggle);$('showProducts').onclick=()=>openCatalogue('products');$('showCategories').onclick=()=>openCatalogue('categories');return}
+ const cfg=modules[key];if(!cfg){$('moduleStatus').textContent='Unknown module';return}
+ const {data,error}=await supabase.from(cfg.table).select(cfg.columns.join(',')).order('created_at',{ascending:false}).limit(key==='orders'?1000:100);
+ $('moduleStatus').textContent=error?'Could not load records.':('Showing up to 1000 records. '+(data?.length||0)+' returned.');
+ if(error){$('moduleContent').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
+ if(key==='orders'){
+  $('moduleContent').innerHTML='<input id="orderSearch" class="field" style="margin-bottom:12px" placeholder="Search by Customer ID, Order ID or Order Code"><div id="orderSearchHint" class="count" style="margin:0 0 10px">Showing latest '+(data||[]).length+' orders</div><div id="orderRows"></div>';
+  const drawOrders=()=>{const q=($('orderSearch').value||'').trim().toLowerCase();const filtered=(data||[]).filter(o=>[o.id,o.order_code,o.user_id].some(v=>String(v||'').toLowerCase().includes(q)));$('orderSearchHint').textContent='Showing '+filtered.length+' of '+(data||[]).length+' loaded orders';$('orderRows').innerHTML=filtered.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Order</th><th>Amount</th><th>Customer ID</th><th>Created</th><th>Status / action</th></tr></thead><tbody>'+filtered.map(o=>'<tr><td>'+esc(o.order_code||o.id)+unreadEventBadge('order',o.id)+unreadEventBadge('order_message',o.id,true)+'</td><td>'+esc(o.total)+' '+esc(o.currency)+'</td><td>'+esc(o.user_id)+'</td><td>'+esc(o.created_at)+'</td><td><select class="field" style="min-width:145px;padding:8px;margin:0" data-order-status="'+esc(o.id)+'">'+['pending','paid','processing','completed','cancelled','refunded','disputed'].map(st=>'<option value="'+st+'" '+(o.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select><button class="secondary" data-save-order="'+esc(o.id)+'" style="margin-top:6px">Save status</button><button class="secondary" data-open-order-chat="'+esc(o.id)+'" style="margin:6px 0 0 6px">Chat & files</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No matching orders found.</div>'};
+  $('orderSearch').addEventListener('input',drawOrders);drawOrders();
+ }else if(key==='customers'){
+  $('moduleContent').innerHTML='<input id="customerFilter" class="field" placeholder="Search username, name, Telegram ID or customer ID"><div id="customerRows"></div><div id="customerDetail" class="tile hidden" style="margin-top:18px"></div>';
+  const draw=()=>{const q=$('customerFilter').value.toLowerCase();const filtered=(data||[]).filter(x=>[x.username,x.display_name,x.telegram_id,x.id].some(v=>String(v||'').toLowerCase().includes(q)));$('customerRows').innerHTML=filtered.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Customer</th><th>Telegram ID</th><th>Joined</th><th></th></tr></thead><tbody>'+filtered.map(x=>'<tr><td>'+esc(x.display_name||x.username||x.id)+unreadEventBadge('registration',x.id)+'<div class="count">'+esc(x.username||'')+'</div></td><td>'+esc(x.telegram_id)+'</td><td>'+esc(x.created_at)+'</td><td><button class="secondary" data-customer="'+esc(x.id)+'">Manage</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No matching customers.</div>';};
+  $('customerFilter').addEventListener('input',draw);draw();
+  $('customerRows').addEventListener('click',async e=>{const b=e.target.closest('[data-customer]');if(!b)return;await openCustomer(b.dataset.customer)});
+ }else $('moduleContent').innerHTML=renderRows(data,cfg.columns);
+}
+$('moduleContent').addEventListener('click',async e=>{
+ const notice=e.target.closest('[data-mark-admin-event]');if(notice){const type=notice.dataset.markAdminEvent,id=notice.dataset.markAdminId;notice.remove();await markAdminEventsRead([type],null,id);return}
+ const proof=e.target.closest('[data-deposit-proof]');if(proof){const tab=window.open('about:blank','_blank');try{const result=await walletAction('get_deposit_proof_url',{deposit_id:proof.dataset.depositProof});if(!result?.data?.signed_url)throw new Error('Screenshot link unavailable');if(tab)tab.location.href=result.data.signed_url;else $('moduleStatus').textContent='Allow pop-ups to open the private screenshot.';}catch(err){if(tab)tab.close();$('moduleStatus').textContent='Could not open deposit screenshot: '+err.message;}return}
+ const w=e.target.closest('[data-wallet-kind]');if(w){await reviewWallet(w.dataset.walletKind,w.dataset.walletId,w.dataset.decision);return}
+ const chat=e.target.closest('[data-open-order-chat]');if(chat){await openOrderChat(chat.dataset.openOrderChat);return}
+ const o=e.target.closest('[data-save-order]');if(o){const sel=$('moduleContent').querySelector('[data-order-status="'+o.dataset.saveOrder+'"]');if(sel)await changeOrderStatus(o.dataset.saveOrder,sel.value)}
+});
+document.querySelectorAll('.module').forEach(card=>{
+ const open=()=>openModule(card.dataset.module);
+ card.addEventListener('click',open);
+ card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+});
+$('backModules').addEventListener('click',()=>{$('moduleView').classList.add('hidden');$('moduleGrid').classList.remove('hidden')});
+const {data:{session}}=await supabase.auth.getSession();
+if(session) await verifyAdmin(session);
+supabase.auth.onAuthStateChange((_event,session)=>{if(!session){$('dashboard').classList.add('hidden');$('login').classList.remove('hidden')}});
+if('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
