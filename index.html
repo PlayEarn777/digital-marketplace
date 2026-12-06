@@ -1549,7 +1549,7 @@ function spotHtml(p){
 function prodCard(p, idx){
   var tag = p["new"] ? "NEW" : (p.hot ? "\uD83D\uDD25 HOT" : "");
   var d = "0." + (idx % 8) + "s";
-  return '<div class="prod anim" style="animation-delay:' + d + '" onclick="go(\'product\',\'' + p.id + '\')">' +
+  return '<div class="prod anim" data-catalog-search="' + esc(catalogProductSearchText(p)) + '" style="animation-delay:' + d + '" onclick="go(\'product\',\'' + p.id + '\')">' +
     (tag ? '<span class="tag">' + tag + '</span>' : "") +
     media(p, "\uD83D\uDCE6", "") +
     '<div class="in"><b>' + esc(L(p.name)) + '</b>' +
@@ -1749,13 +1749,13 @@ function vCats(){
   var cats = API.cats(), prods = API.prods();
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("cats") + '</h2></div><div class="pad">';
   for (var i=0;i<cats.length;i++){
-    var c = cats[i], n = 0;
-    for (var p=0;p<prods.length;p++){ if (prods[p].cat === c.id) n++; }
+    var c = cats[i], n = 0, stockTotal = 0;
+    for (var p=0;p<prods.length;p++){ if (prods[p].cat === c.id){ n++; stockTotal += Math.max(0, Number(prods[p].stock)||0); } }
     var subs = (c.subs || []).length;
     h += '<div class="rc anim" style="animation-delay:0.' + (i%8) + 's" onclick="go(\'cat\',\'' + c.id + '\')">' +
       '<div class="ic">' + catImg(c) + '</div>' +
-      '<div class="g"><b>' + esc(L(c.name)) + '</b><small>' + n + ' ' + t("items") +
-      (subs ? ' \u00B7 ' + subs + ' ' + t("subcats") : "") + '</small></div><div class="chev">\u203A</div></div>';
+      '<div class="g"><b>' + esc(L(c.name)) + '</b><small>' + n + ' ' + t("items") + ' · ' + stockTotal.toLocaleString() + ' in stock' +
+      (subs ? ' · ' + subs + ' ' + t("subcats") : "") + '</small></div><div class="chev">\u203A</div></div>';
   }
   if (!cats.length) h += '<div class="empty">' + t("back2shop") + '</div>';
   h += '</div>';
@@ -1765,10 +1765,11 @@ var CUR_SUB = "";
 var CUR_CONT = "";
 function vCat(){
   var c = API.findCat(ROUTE.a) || {name:"-", icon:"\uD83D\uDCE6", subs:[]};
-  var prods = API.prods(), subs = c.subs || [], list = [];
-  var conts = c.conts || [];
+  var prods = API.prods(), subs = c.subs || [], list = [], categoryCount = 0, categoryStock = 0;
+  var conts = c.conts || [], query = String(CUR_CAT_QUERY || "").trim().toLowerCase();
   for (var i=0;i<prods.length;i++){
     if (prods[i].cat !== c.id) continue;
+    categoryCount++; categoryStock += Math.max(0, Number(prods[i].stock)||0);
     if (CUR_SUB && prods[i].sub !== CUR_SUB) continue;
     if (CUR_CONT){
       var mm = null;
@@ -1776,6 +1777,7 @@ function vCat(){
       var pc = prods[i].cont || (mm ? mm.cont : "");
       if (pc !== CUR_CONT) continue;
     }
+    if (query && !catalogProductSearchText(prods[i]).includes(query)) continue;
     list.push(prods[i]);
   }
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + esc(L(c.name)) + '</h2>' +
@@ -1807,11 +1809,39 @@ function vCat(){
     }
     h += '</div>';
   }
-  h += '<div class="prods" style="margin-top:12px">';
-  if (!list.length) h += '<div class="empty">' + t("outofstock") + '</div>';
+  h += '<div class="pad" style="margin-top:12px"><div class="card" style="padding:12px">' +
+    '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Search this category</div>' +
+    '<input id="categorySearch" type="search" value="' + esc(CUR_CAT_QUERY || "") + '" placeholder="Product name, country name or dial code (e.g. Nepal, +977)" oninput="filterCategoryProducts(this.value)" autocomplete="off">' +
+    '<div id="categorySearchCount" class="muted" style="margin-top:7px">' + list.length + ' of ' + categoryCount + ' products · ' + categoryStock.toLocaleString() + ' total stock</div></div></div>';
+  h += '<div class="prods" id="catProductGrid" style="margin-top:12px">';
+  if (!list.length) h += '<div class="empty">' + (query ? 'No products match your search.' : t("outofstock")) + '</div>';
   for (var k=0;k<list.length;k++) h += prodCard(list[k], k);
   h += '</div>';
   return h;
+}
+var CUR_CAT_QUERY = "";
+function catalogProductSearchText(p){
+  var values = [p.id, p.name && (p.name.en || p.name.zh), p.desc && (p.desc.en || p.desc.zh),
+    p.country, p.country_name, p.countryName, p.code, p.country_code, p.countryCode,
+    p.phone_code, p.phoneCode, p.dial_code, p.dialCode, p.cont, p.sub];
+  return values.join(" ").toLowerCase().replace(/\\s+/g," ").trim();
+}
+function filterCategoryProducts(value){
+  CUR_CAT_QUERY = String(value || "");
+  var q = CUR_CAT_QUERY.toLowerCase().trim(), grid = document.getElementById("catProductGrid");
+  if (!grid) return;
+  var cards = grid.querySelectorAll(".prod"), shown = 0;
+  cards.forEach(function(card){
+    var hay = (card.getAttribute("data-catalog-search") || "").toLowerCase();
+    var match = !q || hay.indexOf(q) >= 0;
+    card.style.display = match ? "" : "none";
+    if (match) shown++;
+  });
+  var count = document.getElementById("categorySearchCount");
+  if (count) count.textContent = shown + " matching products";
+  var empty = grid.querySelector(".category-search-empty");
+  if (!shown && !empty){ empty = document.createElement("div"); empty.className = "empty category-search-empty"; empty.textContent = "No products match your search."; grid.appendChild(empty); }
+  if (shown && empty) empty.remove();
 }
 function setSub(s){ CUR_SUB = s; CUR_CONT = ""; render(); buzz(); }
 function setCont(c){ CUR_CONT = c; render(); buzz(); }
