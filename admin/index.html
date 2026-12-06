@@ -383,9 +383,7 @@ async function openCatalogue(kind){
   return '<tr><td>'+esc(row.id)+'</td><td>'+esc(name)+'</td><td>'+(row.is_active?'Yes':'No')+'</td><td>'+esc(row.sort_order)+'</td><td><button class="secondary" data-edit-catalog="'+esc(row.id)+'" data-kind="'+kind+'">Edit</button>'+(isCat?' <button type="button" data-delete-category="'+esc(row.id)+'" style="background:#7f2938;color:#fff">Delete</button>':' <button type="button" data-archive-product="'+esc(row.id)+'" style="background:#7f2938;color:#fff">Delete</button>')+'</td></tr>';
  }).join('')+'</tbody></table></div><div id="catalogEditor" class="tile hidden" style="margin-top:16px"></div>':'<div class="empty">No catalogue records found.</div>');
  $('showProducts').onclick=()=>openCatalogue('products');$('showCategories').onclick=()=>openCatalogue('categories');
- if(!isCat){
-  
-if(isCat){
+ if(isCat){
  $('addCategoryBtn').onclick=async()=>{
   const name=$('newCategoryName').value.trim(),sort=Number($('newCategorySort').value);
   const id=name.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
@@ -397,7 +395,8 @@ if(isCat){
   $('moduleStatus').textContent='Category created successfully.';await openCatalogue('categories');
  };
 }
-$('downloadCatalogTemplate').onclick=()=>downloadCatalogTemplate(categoryRows);
+if(!isCat){
+  $('downloadCatalogTemplate').onclick=()=>downloadCatalogTemplate(categoryRows);
 let importRows=[];
 $('catalogImportCategory').addEventListener('change',()=>{const file=$('catalogCsvFile').files?.[0];if(file)$('catalogCsvFile').dispatchEvent(new Event('change'))});
 $('catalogCsvFile').addEventListener('change',async e=>{
