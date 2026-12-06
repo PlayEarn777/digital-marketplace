@@ -339,7 +339,6 @@ async function openOrderChat(orderId){
    host.querySelectorAll('[data-product-folder]').forEach(btn=>btn.onclick=()=>{selectedSubcategory=btn.dataset.productFolder;productSearch='';renderProductBrowser()});
    const search=$('productFolderSearch');if(search)search.oninput=e=>{productSearch=e.target.value;const pos=search.selectionStart;renderProductBrowser();const next=$('productFolderSearch');next.focus();next.setSelectionRange(pos,pos)};
   };
-  renderProductBrowser();
  }
  $('moduleContent').innerHTML='<button class="secondary" id="orderChatBack">Back to orders</button><div style="display:grid;gap:10px;margin:16px 0">'+(signed.length?signed.map(m=>'<article class="tile"><div class="count">'+esc(m.sender_type==='admin'?'ADMIN':'CUSTOMER')+' · '+esc(m.created_at)+'</div><p style="white-space:pre-wrap;color:var(--white);margin:8px 0">'+esc(m.body||'')+'</p>'+(m.attachment_name?'<div style="margin-top:8px;padding:10px;background:#0b1425;border-radius:10px"><b>📎 '+esc(m.attachment_name)+'</b><div class="count">'+esc(m.attachment_size?Math.ceil(m.attachment_size/1024)+' KB':'File attachment')+'</div>'+(m.downloadUrl?'<a href="'+esc(m.downloadUrl)+'" target="_blank" rel="noopener" download style="display:inline-block;margin-top:8px;color:#9fc0ff">Download attachment</a>':'<div class="count">Download unavailable: '+esc(m.linkError||'Could not create secure link')+'</div>')+'</div>':'')+'</article>').join(''):'<div class="empty">No messages or files on this order yet.</div>')+'</div><form id="orderReplyForm"><label>Reply to customer<textarea id="orderReplyText" class="field" rows="4" maxlength="4000" placeholder="Write a reply…"></textarea></label><label>Attach a file (ZIP supported)<input id="orderReplyFile" class="field" type="file" accept=".zip,application/zip,application/x-zip-compressed,*/*"></label><div id="orderReplyFileName" class="count"></div><button id="orderReplySend">Send reply / file</button><span id="orderReplyStatus" class="count"></span></form>';
   $('orderChatBack').addEventListener('click',()=>openModule('orders'));
@@ -413,6 +412,7 @@ async function openCatalogue(kind){
   const d=row.data||{},name=d.name?.en||d.name||d.title?.en||d.title||row.id;
   return '<tr><td>'+esc(row.id)+'</td><td>'+esc(name)+'</td><td>'+(row.is_active?'Yes':'No')+'</td><td>'+esc(row.sort_order)+'</td><td><button class="secondary" data-edit-catalog="'+esc(row.id)+'" data-kind="'+kind+'">Edit</button> <button type="button" data-delete-category="'+esc(row.id)+'" style="background:#7f2938;color:#fff">Delete</button></td></tr>';
  }).join('')+'</tbody></table></div><div id="catalogEditor" class="tile hidden" style="margin-top:16px"></div>':'<div class="empty">No catalogue records found.</div>'):'<div id="productFolderBrowser"></div><div id="catalogEditor" class="tile hidden" style="margin-top:16px"></div>');
+ if(!isCat)renderProductBrowser();
  $('showProducts').onclick=()=>openCatalogue('products');$('showCategories').onclick=()=>openCatalogue('categories');
  if(isCat){
  $('addCategoryBtn').onclick=async()=>{
