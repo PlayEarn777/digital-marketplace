@@ -27,10 +27,12 @@ function normalizeServerProfile(profile, authUser) {
 
   const balance = Number(profile.balance);
   const markup = Number(profile.reseller_markup);
+  const referralMarkup = Number(profile.referral_markup);
   const earned = Number(profile.earned_total);
 
   if (!Number.isFinite(balance) || balance < 0 ||
       !Number.isFinite(markup) || markup < 0 ||
+      !Number.isFinite(referralMarkup) || referralMarkup < 0 ||
       !Number.isFinite(earned) || earned < 0) {
     throw new Error("Trusted account values are invalid.");
   }
@@ -44,6 +46,7 @@ function normalizeServerProfile(profile, authUser) {
     perms: Object.freeze(permissions),
     balance,
     markup,
+    referralMarkup,
     earned,
     ref: String(profile.referral_code || ""),
     referredById: profile.referred_by ? String(profile.referred_by) : "",

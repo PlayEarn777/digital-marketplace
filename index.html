@@ -1352,8 +1352,8 @@ function referrerOf(u){
   return null;
 }
 function activeMarkup(){
-  var r = referrerOf(ME);
-  return r ? (Number(r.markup) || 0) : 0;
+  if (ME && ME.trustedProfile === true) return Number(ME.referralMarkup) || 0;
+  return 0;
 }
 function priceFor(p){
   var v = Number(p.price) || 0;
