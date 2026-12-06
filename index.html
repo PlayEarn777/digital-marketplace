@@ -131,7 +131,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
 .prog i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--a2),var(--a1),var(--a3));
  background-size:200% 100%;animation:slide 2.4s linear infinite}
 
-/* ---------- hero ---------- */
+.order-orbit{width:112px;height:112px;margin:0 auto;display:grid;place-items:center;border-radius:50%;position:relative;background:conic-gradient(from 0deg,rgba(0,224,255,.05),rgba(123,92,255,.65),rgba(255,77,210,.45),rgba(0,224,255,.05));animation:orderSpin 2.8s linear infinite;box-shadow:0 0 34px rgba(123,92,255,.25)}.order-orbit:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#100d25;border:1px solid rgba(255,255,255,.12)}.order-core{position:relative;font-size:42px;animation:orderPulse 1.8s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(0,224,255,.7))}@keyframes orderSpin{to{transform:rotate(360deg)}}@keyframes orderPulse{0%,100%{transform:scale(.92);opacity:.8}50%{transform:scale(1.12);opacity:1}}/* ---------- hero ---------- */
 .hero{margin:14px 14px 0;padding:20px;border-radius:24px;position:relative;overflow:hidden;
  background:linear-gradient(150deg,rgba(123,92,255,.28),rgba(0,224,255,.14) 45%,rgba(255,77,210,.2));
  border:1px solid rgba(255,255,255,.14);box-shadow:var(--sh)}
@@ -258,12 +258,18 @@ video,.vph{width:100%;border-radius:18px;border:1px solid var(--line);background
  display:grid;place-items:center;font-size:11px;font-weight:900;color:#06050d;
  background:linear-gradient(140deg,var(--a2),var(--a1))}
 .foot{text-align:center;color:var(--dim);font-size:10.5px;padding:24px 14px 8px;line-height:1.8}
-.chat{display:flex;margin-bottom:7px}
-.chat.me{justify-content:flex-end}
-.bub{max-width:82%;padding:10px 12px;border-radius:15px;font-size:12.5px;line-height:1.5}
-.chat.me .bub{background:linear-gradient(130deg,var(--a1),var(--a2));color:#06050d;font-weight:600}
-.chat.them .bub{background:rgba(255,255,255,.08);border:1px solid var(--line)}
-.bub .t{font-size:9px;opacity:.7;margin-top:4px}
+.chat{display:flex;flex-direction:column;margin:12px 0;max-width:100%}
+.chat.me{align-items:flex-end}.chat.them{align-items:flex-start}
+.chat .who{font-size:9px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;margin:0 8px 4px;color:var(--dim)}
+.bub{max-width:82%;padding:11px 13px;border-radius:16px;font-size:12.5px;line-height:1.5;box-shadow:0 5px 16px rgba(0,0,0,.16)}
+.chat.me .bub{background:linear-gradient(135deg,#7655ff,#a65cff);color:#fff;border:1px solid rgba(202,182,255,.35);border-bottom-right-radius:5px;font-weight:600}
+.chat.them .bub{background:linear-gradient(135deg,rgba(0,195,180,.18),rgba(0,224,255,.09));color:#eaffff;border:1px solid rgba(0,224,255,.32);border-bottom-left-radius:5px}
+.bub .t{font-size:9px;opacity:.72;margin-top:5px}
+.notify-dot{position:absolute;top:-3px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#ff4568;color:white;font-size:10px;font-weight:900;display:grid;place-items:center;border:2px solid #090716}
+.notif-row{display:flex;gap:11px;align-items:flex-start;padding:13px;margin:9px 0;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
+.notif-row.unread{border-color:rgba(0,224,255,.42);background:linear-gradient(110deg,rgba(0,224,255,.10),rgba(123,92,255,.08))}
+.notif-num{width:27px;height:27px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--a2),var(--a1));color:#070611;font-weight:900;font-size:11px}
+.notif-content{flex:1;min-width:0}.notif-content b{font-size:12.5px;display:block}.notif-content p{font-size:11.5px;color:var(--dim);margin:4px 0;line-height:1.5}
 .stat{padding:12px;border-radius:15px;text-align:center;background:var(--glass);border:1px solid var(--line)}
 .stat b{display:block;font-size:18px;font-weight:900;background:linear-gradient(100deg,var(--a2),var(--a1));
  -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -273,6 +279,62 @@ video,.vph{width:100%;border-radius:18px;border:1px solid var(--line);background
 .sw:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on:after{transform:translateX(19px)}
 .zoom{animation:pop .35s cubic-bezier(.2,.9,.2,1) both}
+</style>
+
+<style id="premium-marketplace-refresh">
+:root{--bg:#070b12;--ink:#eff8ff;--dim:#9aabc0;--a1:#8b5cf6;--a2:#35e0d0;--a3:#b28cff;--glass:rgba(16,28,43,.72);--glass2:rgba(31,49,69,.82);--line:rgba(148,190,220,.16);--sh:0 18px 48px rgba(0,0,0,.34)}
+body{background-color:var(--bg)}
+.bg{background:radial-gradient(1000px 650px at 90% -10%,rgba(139,92,246,.23),transparent 62%),radial-gradient(900px 620px at -12% 20%,rgba(53,224,208,.16),transparent 62%),radial-gradient(700px 500px at 50% 110%,rgba(178,140,255,.12),transparent 65%),#070b12}
+.bg:after{background-size:54px 54px;opacity:.72}
+#app{max-width:1180px}
+header{padding:13px 20px;background:linear-gradient(180deg,rgba(7,11,18,.96),rgba(7,11,18,.72))}
+.hero{border-color:rgba(105,231,221,.22);background:linear-gradient(125deg,rgba(139,92,246,.25),rgba(53,224,208,.13) 55%,rgba(178,140,255,.16));box-shadow:0 20px 55px rgba(0,0,0,.28)}
+.card{transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+.card:hover{transform:translateY(-4px);border-color:rgba(53,224,208,.38);box-shadow:0 20px 45px rgba(0,0,0,.38),0 0 26px rgba(53,224,208,.07)}
+.btn{background:linear-gradient(115deg,#8b5cf6,#35cfc5);box-shadow:0 12px 30px rgba(53,207,197,.16)}
+.btn:focus-visible,button:focus-visible{outline:2px solid #65f1e4;outline-offset:3px}
+.stat{backdrop-filter:blur(16px);transition:transform .2s,border-color .2s}
+.stat:hover{transform:translateY(-3px);border-color:rgba(53,224,208,.38)}
+nav{width:min(100%,1180px);left:50%;right:auto;transform:translateX(-50%);border:1px solid rgba(148,190,220,.12);border-bottom:0;border-radius:18px 18px 0 0}
+nav button.on{color:#78f5e8}
+@media(min-width:720px){
+ #app{padding-left:20px;padding-right:20px;padding-bottom:112px}
+ .prods{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-left:20px;padding-right:20px}
+ .grid2{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .grid3{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .hero{margin:22px 20px 0;padding:28px 32px}
+ .sec{margin-top:28px;padding-left:6px;padding-right:6px}
+}
+@media(min-width:1080px){.prods{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:520px){#app{max-width:580px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+
+<style id="aurora-arcade-theme">
+/* Aurora Arcade storefront — CSS only */
+:root{--bg:#070711;--ink:#F4F3FF;--dim:#A3A2C4;--a1:#8B5CF6;--a2:#22D3EE;--a3:#F472B6;--a4:#FBBF24;--ok:#34D399;--bad:#FB7185;--glass:rgba(18,18,38,.78);--glass2:rgba(30,29,58,.88);--line:rgba(166,164,255,.17);--r:18px;--sh:0 20px 55px rgba(0,0,0,.42)}
+html,body{background:#070711!important;color:#F4F3FF!important}body{font-family:Inter,"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.bg{background:radial-gradient(1000px 620px at 88% -10%,rgba(139,92,246,.25),transparent 62%),radial-gradient(850px 560px at -12% 18%,rgba(34,211,238,.15),transparent 62%),radial-gradient(760px 500px at 52% 110%,rgba(244,114,182,.12),transparent 65%),#070711!important}.bg i{opacity:.42;filter:blur(72px)}.bg:after{opacity:.42;background-size:58px 58px}
+#app{max-width:1320px!important}
+header{padding:14px clamp(16px,3vw,34px)!important;background:linear-gradient(180deg,rgba(7,7,17,.96),rgba(7,7,17,.78))!important;border-bottom:1px solid rgba(166,164,255,.12);box-shadow:0 10px 36px rgba(0,0,0,.16)}
+.logo{background:linear-gradient(135deg,#8B5CF6,#22D3EE)!important;box-shadow:0 0 26px rgba(139,92,246,.35)!important}.vtag{color:#67E8F9!important}.balchip{background:linear-gradient(120deg,rgba(52,211,153,.15),rgba(34,211,238,.12))!important;border-color:rgba(52,211,153,.28)!important;color:#A7F3D0!important}
+.ico{border:1px solid rgba(166,164,255,.18)!important;background:rgba(22,22,44,.76)!important;transition:transform .18s,border-color .18s,box-shadow .18s!important}.ico:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.5)!important;box-shadow:0 8px 24px rgba(34,211,238,.1)}
+.hero{border:1px solid rgba(139,92,246,.3)!important;background:radial-gradient(420px 240px at 90% 10%,rgba(34,211,238,.17),transparent 70%),linear-gradient(120deg,rgba(139,92,246,.22),rgba(17,17,39,.94) 55%,rgba(244,114,182,.12))!important;box-shadow:0 22px 65px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.07)!important}.hero:before{background:radial-gradient(circle,rgba(34,211,238,.48),transparent 68%)!important}.hero h1{letter-spacing:-.7px!important}.shine{background-image:linear-gradient(100deg,#fff,#A5F3FC 32%,#C4B5FD 62%,#FBCFE8)!important}
+.sec h2:before{background:linear-gradient(180deg,#22D3EE,#8B5CF6)!important;box-shadow:0 0 14px rgba(34,211,238,.38)!important}
+.card,.spot,.cat,.prod,.rc,.notif-row,.stat,.why .it{border-color:rgba(166,164,255,.16)!important;box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.prod,.cat,.rc,.stat,.notif-row{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease!important}.prod:hover,.cat:hover,.rc:hover,.notif-row:hover{transform:translateY(-4px);border-color:rgba(34,211,238,.4)!important;box-shadow:0 18px 42px rgba(0,0,0,.32),0 0 22px rgba(34,211,238,.055)}
+.prod .img,.mwrap{background-image:radial-gradient(150px 90px at 50% 40%,rgba(139,92,246,.27),transparent 75%),linear-gradient(140deg,rgba(34,211,238,.08),rgba(244,114,182,.07))!important}.prod .price,.stat b{background-image:linear-gradient(100deg,#67E8F9,#C4B5FD)!important}
+.btn{background:linear-gradient(112deg,#8B5CF6,#22D3EE)!important;box-shadow:0 12px 30px rgba(139,92,246,.22)!important;transition:transform .18s,filter .18s,box-shadow .18s!important}.btn:hover{filter:brightness(1.08);box-shadow:0 16px 34px rgba(34,211,238,.18)!important}.btn.alt{background:linear-gradient(112deg,#EC4899,#8B5CF6)!important}
+.chip.on,.tab.on{background:linear-gradient(112deg,#8B5CF6,#22D3EE)!important;color:#080817!important;box-shadow:0 8px 22px rgba(139,92,246,.2)!important}
+input,select,textarea{background:rgba(15,15,34,.9)!important;border-color:rgba(166,164,255,.2)!important;border-radius:12px!important}input:focus,select:focus,textarea:focus{border-color:#22D3EE!important;box-shadow:0 0 0 3px rgba(34,211,238,.13)!important}
+nav{background:linear-gradient(180deg,rgba(15,14,34,.88),rgba(7,7,17,.98))!important;border-top:1px solid rgba(166,164,255,.14)}nav button.on .e{filter:drop-shadow(0 0 9px rgba(34,211,238,.72))!important}nav button.on:after{background:linear-gradient(90deg,#22D3EE,#8B5CF6)!important;box-shadow:0 0 12px rgba(34,211,238,.45)!important}
+.sheet{background:linear-gradient(180deg,#191735,#090918)!important;border-color:rgba(166,164,255,.22)!important}.toast{background:rgba(19,18,43,.98)!important;border-color:rgba(139,92,246,.45)!important}
+.badge{background:rgba(139,92,246,.16)!important;color:#DDD6FE!important;border-color:rgba(139,92,246,.28)!important}.badge.ok{background:rgba(52,211,153,.12)!important;color:#A7F3D0!important;border-color:rgba(52,211,153,.25)!important}.badge.bad{background:rgba(251,113,133,.12)!important;color:#FECDD3!important;border-color:rgba(251,113,133,.25)!important}
+.anim{animation:auroraEnter .48s cubic-bezier(.2,.8,.2,1) both}@keyframes auroraEnter{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@media(min-width:720px){#app{padding-left:24px!important;padding-right:24px!important}.hero{margin:24px 20px 0!important;padding:34px 40px!important;border-radius:28px!important}.hero h1{font-size:clamp(28px,3vw,42px)!important}.prods{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px!important;padding:0 20px!important}.grid2{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:15px!important}.grid3{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}.cats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}.sec{margin:30px 20px 13px!important}nav{max-width:1320px!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;border:1px solid rgba(166,164,255,.14);border-bottom:0;border-radius:20px 20px 0 0}}
+@media(min-width:1120px){.prods{grid-template-columns:repeat(5,minmax(0,1fr))!important}.hero{min-height:250px}}@media(max-width:520px){#app{max-width:580px!important}.hero{border-radius:20px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -288,6 +350,7 @@ video,.vph{width:100%;border-radius:18px;border:1px solid var(--line);background
       </div>
     </div>
     <button class="balchip" onclick="go('wallet')">$<span id="balVal">0.00</span></button>
+    <button class="ico" id="notificationBell" onclick="go('notifications')" aria-label="Notifications" style="position:relative">🔔<span id="notificationCount" class="notify-dot" style="display:none">0</span></button>
     <button class="ico" id="langBtn" onclick="toggleLang()">EN</button>
   </header>
   <main id="view"></main>
@@ -1258,9 +1321,14 @@ function seed(){
 }
 
 /* ---------------- api ---------------- */
+var WM_REMOTE_CATALOG = {ready:false, categories:[], products:[], error:""};
+var WM_AUTH_BUSY = false;
+var WM_ACCOUNT_ACTIVITY = null;
+var WM_ACTIVITY_LOADING = false;
+var WM_ACTIVITY_ERROR = "";
 var API = {
-  cats: function(){ return DB.get("cats", []); },
-  prods: function(){ return DB.get("prods", []); },
+  cats: function(){ return WM_REMOTE_CATALOG.ready ? WM_REMOTE_CATALOG.categories : []; },
+  prods: function(){ return WM_REMOTE_CATALOG.ready ? WM_REMOTE_CATALOG.products : []; },
   users: function(){ return DB.get("users", []); },
   orders: function(){ return DB.get("orders", []); },
   deps: function(){ return DB.get("deps", []); },
@@ -1306,10 +1374,10 @@ function L(v){
 
 /* ---------------- roles ---------------- */
 var PERMKEYS = ["products","cats","users","orders","deposits","withdrawals","support","settings","team"];
-function isAdminRole(r){ return r === "main" || r === "equal" || r === "sub"; }
+function isAdminRole(r){ return r === "owner" || r === "main" || r === "equal" || r === "sub"; }
 function can(key){
   if (!ME) return false;
-  if (ME.role === "main" || ME.role === "equal") return true;
+  if (ME.role === "owner" || ME.role === "main" || ME.role === "equal") return true;
   if (ME.role === "sub"){
     var ps = ME.perms || [];
     for (var i=0;i<ps.length;i++){ if (ps[i] === key) return true; }
@@ -1326,47 +1394,16 @@ function canEnterAdmin(){
 /* ---------------- session ---------------- */
 var ME = null;
 function refresh(){
-  ME = API.me();
+  if (ME && ME.trustedProfile !== true) ME = null;
   var b = document.getElementById("balVal");
   if (b) b.textContent = ME ? (Math.round(ME.balance*100)/100).toFixed(2) : "0.00";
 }
-function login(user, pass){
-  var all = API.users();
-  for (var i=0;i<all.length;i++){
-    var u = all[i];
-    if (String(u.username).toLowerCase() === String(user).toLowerCase() && u.password === pass){
-      localStorage.setItem("wm_session", u.id); refresh(); return true;
-    }
-  }
-  return false;
+function login(){ toast("Use secure email sign-in."); return false; }
+function signup(){ toast("Use secure account registration."); return false; }
+async function logout(){
+  try{ await window.WMServerSession.signOut(); ME = null; refresh(); go("home"); toast("Signed out."); }
+  catch(e){ toast(e.message || "Sign out failed."); }
 }
-function signup(user, email, pass){
-  if (!user || !pass){ toast(t("fillall")); return false; }
-  var all = API.users();
-  for (var i=0;i<all.length;i++){
-    if (String(all[i].username).toLowerCase() === String(user).toLowerCase()){
-      toast(t("taken")); return false;
-    }
-  }
-  var hasMain = false;
-  for (var j=0;j<all.length;j++){ if (all[j].role === "main" || all[j].role === "equal") hasMain = true; }
-  var u = {
-    id: "u" + now(),
-    username: user, email: email, password: pass,
-    balance: 0,
-    role: hasMain ? "user" : "main",
-    perms: hasMain ? [] : PERMKEYS.slice(),
-    ref: String(user).toUpperCase().slice(0,5) + (Math.floor(Math.random()*900)+100),
-    refBy: localStorage.getItem("wm_ref") || "",
-    markup: 0, tg: (tgUser && tgUser.id) ? String(tgUser.id) : "",
-    created: now()
-  };
-  all.push(u); DB.set("users", all);
-  localStorage.setItem("wm_session", u.id); refresh();
-  if (u.role === "main") toast(t("adminUnlocked"));
-  return true;
-}
-function logout(){ localStorage.removeItem("wm_session"); ME = null; refresh(); go("home"); }
 
 /* ---------------- pricing ---------------- */
 /* the price a visitor sees: the official price, plus the markup of the
@@ -1378,8 +1415,8 @@ function referrerOf(u){
   return null;
 }
 function activeMarkup(){
-  var r = referrerOf(ME);
-  return r ? (Number(r.markup) || 0) : 0;
+  if (ME && ME.trustedProfile === true) return Number(ME.referralMarkup) || 0;
+  return 0;
 }
 function priceFor(p){
   var v = Number(p.price) || 0;
@@ -1402,9 +1439,11 @@ function closeSheet(){
 var ROUTE = {n:"home", a:null};
 var ATAB = "products";
 var HISTORY = [];
-var TABVIEWS = {home:1, cats:1, orders:1, wallet:1, me:1, referral:1, admin:1};
+var TABVIEWS = {home:1, cats:1, orders:1, wallet:1, me:1, referral:1};
 
 function go(n, a){
+  // The customer app must never expose the separate administrator workspace.
+  if (n === "admin"){ toast("Administrator workspace is separate."); return; }
   // remember where we came from so the back button can return there
   if (ROUTE.n !== n || ROUTE.a !== a){
     HISTORY.push({n:ROUTE.n, a:ROUTE.a});
@@ -1441,13 +1480,16 @@ function showBack(){
 function render(){
   var map = {
     home: vHome, cats: vCats, cat: vCat, product: vProduct, orders: vOrders,
-    wallet: vWallet, me: vMe, referral: vReferral, inbox: vInbox, admin: vAdmin,
+    wallet: vWallet, me: vMe, referral: vReferral, inbox: vInbox, notifications: vNotifications,
     datagen: vDataGen
   };
   var fn = map[ROUTE.n] || vHome;
   $("#view").innerHTML = '<div class="anim">' + fn() + '</div>';
   paintNav(); refresh(); showBack();
   if (ROUTE.n === "home") startSpot();
+  if (ROUTE.n === "inbox") loadCustomerSupport(false);
+  if (ME) refreshNotificationCount();
+  if (ROUTE.n === "notifications") loadNotifications();
 }
 function paintNav(){
   var items = [
@@ -1457,8 +1499,7 @@ function paintNav(){
     {k:"wallet", e:"\uD83D\uDCB3", r:"wallet"},
     {k:"me", e:"\uD83D\uDC64", r:"me"}
   ];
-  if (isAdminRole(ME ? ME.role : "")) items.splice(4, 0, {k:"admin", e:"\u2699\uFE0F", r:"admin"});
-  else items.splice(4, 0, {k:"navrefer", e:"\uD83C\uDF81", r:"referral"});
+  items.splice(4, 0, {k:"navrefer", e:"\uD83C\uDF81", r:"referral"});
   var h = "";
   for (var i=0;i<items.length;i++){
     var x = items[i];
@@ -1657,17 +1698,6 @@ function vHome(){
   }
   h += '<div id="spotBox">' + spotHtml(live[spotI % Math.max(live.length,1)]) + '</div>';
 
-  if (isAdminRole(ME ? ME.role : "")){
-    h += '<div class="pad" style="margin-top:12px"><div class="card" style="padding:11px">' +
-      '<div class="row" style="justify-content:space-between"><b style="font-size:12.5px">\u2699\uFE0F ' + t("panel") + '</b>' +
-      '<button class="btn xs" onclick="go(\'admin\')">' + t("edit") + '</button></div>' +
-      '<div class="grid3" style="margin-top:9px">' +
-      '<div class="stat"><b>' + API.users().length + '</b><span>' + t("users") + '</span></div>' +
-      '<div class="stat"><b>' + API.orders().length + '</b><span>' + t("orders") + '</span></div>' +
-      '<div class="stat"><b>' + prods.length + '</b><span>' + t("products") + '</span></div>' +
-      '</div></div></div>';
-  }
-
   h += '<div class="sec pad"><h2>' + t("cats") + '</h2><span class="more" onclick="go(\'cats\')">' + t("viewall") + '</span></div><div class="cats">';
   for (var c=0;c<Math.min(cats.length,6);c++){
     var cat = cats[c], n = 0;
@@ -1714,6 +1744,8 @@ function vHome(){
 
 /* ---------------- categories ---------------- */
 function vCats(){
+  if (!WM_REMOTE_CATALOG.ready) return '<div class="pad"><div class="card" style="padding:16px">Loading secure catalogue…</div></div>';
+  if (WM_REMOTE_CATALOG.error) return '<div class="pad"><div class="card" style="padding:16px">Catalogue unavailable: ' + esc(WM_REMOTE_CATALOG.error) + '</div></div>';
   var cats = API.cats(), prods = API.prods();
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("cats") + '</h2></div><div class="pad">';
   for (var i=0;i<cats.length;i++){
@@ -1819,198 +1851,146 @@ function qty(d){
   if (tt) tt.textContent = money(priceFor(p) * QTY);
   buzz();
 }
-function buy(pid){
+function newPurchaseRequestKey(){
+  if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+  var b = new Uint8Array(16); window.crypto.getRandomValues(b);
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  var h = Array.from(b, function(x){ return x.toString(16).padStart(2,"0"); }).join("");
+  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+async function buy(pid){
   var p = API.findProd(pid); if (!p) return;
   if (!ME){ AUTHMODE = "login"; go("me"); toast(t("signin")); return; }
-  var total = Math.round(priceFor(p) * QTY * 100) / 100;
-  if ((ME.balance || 0) < total){ toast(t("nobal")); go("wallet"); return; }
-  if ((p.stock || 0) < QTY){ toast(t("nostock")); return; }
-  ME.balance = Math.round((ME.balance - total) * 100) / 100;
-  API.putUser(ME);
-  var paid = priceFor(p);
-  var base = officialPrice(p);
-  var profit = Math.round((paid - base) * QTY * 100) / 100;
-  if (profit < 0) profit = 0;
-  var ref = referrerOf(ME);
-  var order = {id:oid(), uid:ME.id, uname:ME.username, pid:p.id, pname:p.name,
-    qty:QTY, price:paid, total:total, official:Math.round(base * QTY * 100) / 100,
-    profit:profit, refBy:(ref ? ref.ref : ""), refTo:(ref ? ref.id : ""),
-    status:"processing", created:now()};
-  var os = API.orders(); os.unshift(order); DB.set("orders", os);
-  // the referrer earns the markup difference on every sale made through their link
-  if (ref && profit > 0){
-    ref.balance = Math.round(((Number(ref.balance) || 0) + profit) * 100) / 100;
-    ref.earned = Math.round(((Number(ref.earned) || 0) + profit) * 100) / 100;
-    API.putUser(ref);
-  }
-  var all = API.prods();
-  for (var i=0;i<all.length;i++){
-    if (all[i].id === p.id){ all[i].stock = (all[i].stock||0) - QTY; all[i].sold = (all[i].sold||0) + QTY; }
-  }
-  DB.set("prods", all);
-  refresh(); buzz("ok");
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\u2705 ' + t("orderplaced") + '</h2>' +
-    '<div class="field" style="margin-top:8px"><label>' + t("orderid") + '</label>' +
-    '<div class="copy"><span>' + order.id + '</span>' +
-    '<button class="btn xs" onclick="copyTxt(\'' + order.id + '\')">' + t("copy") + '</button></div></div>' +
-    '<div class="card" style="padding:12px;margin:12px 0"><b style="font-size:13px">' + esc(L(p.name)) + '</b>' +
-    '<div class="muted">' + QTY + ' \u00D7 ' + money(order.price) + ' = ' + money(order.total) + '</div>' +
-    '<div class="prog" style="margin-top:8px"><i style="width:45%"></i></div>' +
-    '<div class="muted" style="margin-top:6px">' + t("status_processing") + '</div></div>' +
-    '<p class="muted">' + t("slow") + '</p>' +
-    '<button class="btn ghost" onclick="closeSheet();go(\'inbox\')">\uD83D\uDCAC ' + t("support") + '</button>' +
-    '<button class="btn" style="margin-top:9px" onclick="closeSheet();go(\'orders\')">\uD83D\uDCE6 ' + t("orders") + '</button>');
-  go("product", pid);
+  if (WM_AUTH_BUSY) return;
+  var quantity = QTY;
+  if ((p.stock || 0) < quantity){ toast(t("nostock")); return; }
+  WM_AUTH_BUSY = true;
+  try{
+    var result = await window.WMAuth.buyCatalogItem(pid, quantity, newPurchaseRequestKey());
+    var code = result.order_code || result.order_id;
+    // The purchase RPC has committed the order and wallet debit. Never report a
+    // later profile/catalog refresh problem as a failed purchase.
+    WM_ORDER_OPEN = {id:result.order_id,order_code:code,status:result.status||"processing",total:result.total,currency:"USD"};
+    WM_ORDER_MESSAGES = [];
+    renderOrderWorkspace();
+    window.WMAuth.getOrderMessages(result.order_id).then(function(messages){if(WM_ORDER_OPEN&&WM_ORDER_OPEN.id===result.order_id){WM_ORDER_MESSAGES=messages;renderOrderWorkspace();}}).catch(function(e){console.warn("Order chat is temporarily unavailable:",e);});
+    buzz("ok");
+    try{
+      ME = await window.WMServerSession.refresh();
+      WM_ACCOUNT_ACTIVITY = await window.WMServerSession.getActivity(50);
+      WM_ACTIVITY_ERROR = "";
+      var catalog = await window.WMAuth.getCatalog();
+      WM_REMOTE_CATALOG.categories = catalog.categories || [];
+      WM_REMOTE_CATALOG.products = catalog.products || [];
+      render();
+    }catch(refreshError){
+      console.warn("Post-purchase refresh failed; order was already placed:",refreshError);
+      WM_ACTIVITY_ERROR = "Your order was placed. Some wallet or catalogue details could not refresh; please reload the page.";
+    }
+  }catch(e){ toast(e.message || "Purchase could not be completed."); }
+  finally{ WM_AUTH_BUSY = false; }
 }
 
 /* ---------------- orders ---------------- */
+async function loadAccountActivity(){
+  if (WM_ACTIVITY_LOADING || !ME) return;
+  WM_ACTIVITY_LOADING = true; WM_ACTIVITY_ERROR = ""; render();
+  try{
+    WM_ACCOUNT_ACTIVITY = await window.WMServerSession.getActivity(50);
+    if (!WM_ACCOUNT_ACTIVITY) WM_ACCOUNT_ACTIVITY = {orders:[],deposits:[],withdrawals:[],transactions:[]};
+  }catch(e){ WM_ACTIVITY_ERROR = e.message || "Could not load account activity."; }
+  finally{ WM_ACTIVITY_LOADING = false; render(); }
+}
 function vOrders(){
   if (!ME) return authBlock();
-  var all = API.orders(), h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("orders") + '</h2></div><div class="pad">';
-  var n = 0;
-  for (var i=0;i<all.length;i++){
-    var o = all[i];
-    if (o.uid !== ME.id) continue;
-    n++;
-    var tone = o.status === "delivered" ? "ok" : (o.status === "refunded" ? "bad" : "warn");
-    h += '<div class="card anim" style="padding:13px;margin-bottom:10px">' +
-      '<div class="row" style="justify-content:space-between"><b style="font-size:13px">' + esc(L(o.pname)) + '</b>' +
-      '<span class="badge ' + tone + '">' + esc(t(o.status) || o.status) + '</span></div>' +
-      '<div class="muted" style="margin:6px 0 8px">' + o.qty + ' \u00D7 ' + money(o.price) + ' \u00B7 ' +
-      money(o.total) + ' \u00B7 ' + dt(o.created) + '</div>' +
-      '<div class="copy"><span>' + o.id + '</span>' +
-      '<button class="btn xs" onclick="copyTxt(\'' + o.id + '\')">' + t("copy") + '</button></div>' +
-      '<button class="btn ghost sm" style="margin-top:9px;width:100%" onclick="go(\'inbox\',\'' + o.id + '\')">\uD83D\uDCAC ' + t("contactsupport") + ' \u00B7 ' + t("slow") + '</button>' +
-      '</div>';
+  var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("orders") + '</h2></div><div class="pad">';
+  if (!WM_ACCOUNT_ACTIVITY && !WM_ACTIVITY_LOADING){
+    h += '<div class="card" style="padding:16px"><p class="muted">Order history is securely stored on the server.</p><button class="btn" onclick="loadAccountActivity()">Load my orders</button></div>';
+    return h + '</div>';
   }
-  if (!n) h += '<div class="empty">' + t("orders") + '</div>';
+  if (WM_ACTIVITY_LOADING) return h + '<div class="card" style="padding:16px">Loading your orders…</div></div>';
+  if (WM_ACTIVITY_ERROR) return h + '<div class="card" style="padding:16px">' + esc(WM_ACTIVITY_ERROR) + '<button class="btn" onclick="loadAccountActivity()">Retry</button></div></div>';
+  var all = (WM_ACCOUNT_ACTIVITY && WM_ACCOUNT_ACTIVITY.orders) || [];
+  if (!all.length) h += '<div class="empty">' + t("orders") + '</div>';
+  for (var i=0;i<all.length;i++){
+    var o = all[i], items = Array.isArray(o.items) ? o.items : [], label = "Marketplace order", unreadDelivery = WM_NOTIFICATIONS.filter(function(n){return n.type==="order_delivery" && n.entity_id===o.id && !n.read_at;}).length;
+    if (items.length && items[0].name) label = L(items[0].name);
+    h += '<div class="card anim" style="padding:13px;margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>' + esc(label) + '</b><span style="display:flex;align-items:center;gap:6px"><span data-order-delivery-badge="'+esc(o.id)+'" style="display:'+(unreadDelivery?'inline-flex':'none')+';align-items:center;padding:4px 8px;border-radius:99px;background:#e32636;color:#fff;font-size:10px;font-weight:900">NEW DELIVERY</span><span class="badge warn">' + esc(o.status || "processing") + '</span></span></div>' +
+      '<div class="muted" style="margin:7px 0">' + esc(o.order_code || o.id || "") + ' · ' + money(o.total) + ' · ' + esc(o.currency || "USD") + '</div>' +
+      '<div class="muted">' + esc(o.created_at ? new Date(o.created_at).toLocaleString() : "") + '</div><button class="btn sm" style="margin-top:10px" onclick="openOrderWorkspace(\''+esc(o.id)+'\')">Open delivery & chat</button></div>';
+  }
+  h += '<button class="btn ghost" onclick="loadAccountActivity()">Refresh history</button>';
   return h + '</div>';
 }
 
 /* ---------------- wallet ---------------- */
 function vWallet(){
   if (!ME) return authBlock();
-  var st = API.set(), deps = API.deps(), wds = API.wds();
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("wallet") + '</h2></div><div class="pad">';
-  h += '<div class="card anim" style="padding:20px;text-align:center">' +
-    '<div class="muted">' + t("balance") + '</div>' +
-    '<div style="font-size:36px;font-weight:900;letter-spacing:-1px;margin:6px 0 15px;' +
-    'background:linear-gradient(100deg,var(--a2),var(--a1),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent">' +
-    money(ME.balance) + '</div>' +
-    '<div class="row"><button class="btn" onclick="depSheet()">\uFF0B ' + t("addfunds") + '</button>' +
-    '<button class="btn alt" onclick="wdSheet()">\u2191 ' + t("withdraw") + '</button></div></div>';
-
-  h += '<div class="sec"><h2>' + t("methods") + '</h2></div>';
-  var ml = methods();
-  if (!ml.length) h += '<div class="empty">' + t("methodsEmpty") + '</div>';
-  for (var mi=0;mi<ml.length;mi++){
-    var mm = ml[mi];
-    h += '<div class="rc" onclick="depSheet()"><div class="ic">\uD83E\uDE99</div>' +
-      '<div class="g"><b>' + esc(L(mm.name)) + '</b>' +
-      '<small>' + esc(String(mm.details || "").slice(0,26)) + '\u2026</small></div>' +
-      '<div class="chev">\u203A</div></div>';
-  }
-
-  h += '<div class="sec"><h2>' + t("history") + '</h2></div>';
-  var hist = [];
-  for (var i=0;i<deps.length;i++){ if (deps[i].uid === ME.id) hist.push({t:"d", x:deps[i]}); }
-  for (var j=0;j<wds.length;j++){ if (wds[j].uid === ME.id) hist.push({t:"w", x:wds[j]}); }
-  hist.sort(function(a,b){ return b.x.created - a.x.created; });
-  if (!hist.length) h += '<div class="empty">' + t("history") + '</div>';
-  for (var k=0;k<Math.min(hist.length,14);k++){
-    var d = hist[k].x, tt = hist[k].t;
-    var tone = (d.status === "approved" || d.status === "paid") ? "ok" : (d.status === "rejected" ? "bad" : "warn");
-    h += '<div class="rc"><div class="ic">' + (tt === "d" ? "\u2193" : "\u2191") + '</div>' +
-      '<div class="g"><b>' + (tt === "d" ? t("deposit") : t("withdraw")) + ' \u00B7 ' + money(d.amount) + '</b>' +
-      '<small>' + dt(d.created) + ' \u00B7 ' + esc(d.method || "") + '</small></div>' +
-      '<span class="badge ' + tone + '">' + esc(t(d.status) || d.status) + '</span></div>';
+  h += '<div class="card anim" style="padding:20px;text-align:center"><div class="muted">' + t("balance") + '</div>' +
+    '<div style="font-size:36px;font-weight:900;margin:6px 0 15px">' + money(ME.balance) + '</div>' +
+    '<p class="muted">Deposits stay pending until reviewed. Withdrawals reserve funds on the server.</p></div>' +
+    '<div class="row" style="gap:9px;margin-top:12px"><button class="btn" style="flex:1" onclick="depSheet()">＋ Deposit</button><button class="btn secondary" style="flex:1" onclick="wdSheet()">↑ Withdraw</button></div>';
+  if (!WM_ACCOUNT_ACTIVITY && !WM_ACTIVITY_LOADING) h += '<button class="btn" style="margin-top:12px" onclick="loadAccountActivity()">Load wallet history</button>';
+  if (WM_ACTIVITY_LOADING) h += '<div class="card" style="padding:14px;margin-top:12px">Loading wallet history…</div>';
+  if (WM_ACTIVITY_ERROR) h += '<div class="card" style="padding:14px;margin-top:12px">' + esc(WM_ACTIVITY_ERROR) + '<button class="btn" onclick="loadAccountActivity()">Retry</button></div>';
+  if (WM_ACCOUNT_ACTIVITY){
+    var tx = WM_ACCOUNT_ACTIVITY.transactions || [];
+    h += '<div class="sec"><h2>' + t("history") + '</h2></div>';
+    if (!tx.length) h += '<div class="empty">' + t("history") + '</div>';
+    for (var i=0;i<tx.length;i++){
+      var x = tx[i], amount = Number(x.amount) || 0;
+      h += '<div class="rc"><div class="ic">' + (amount < 0 ? '↗' : '↙') + '</div><div class="g"><b>' + esc(x.description || x.transaction_type || "Wallet transaction") + '</b><small>' + esc(x.created_at ? new Date(x.created_at).toLocaleString() : "") + '</small></div><b>' + money(amount) + '</b></div>';
+    }
+    var deps = WM_ACCOUNT_ACTIVITY.deposits || [], wds = WM_ACCOUNT_ACTIVITY.withdrawals || [];
+    h += '<div class="sec"><h2>Deposit requests</h2></div>';
+    if(!deps.length)h+='<div class="empty">No deposit requests yet.</div>';
+    for(var d=0;d<deps.length;d++){var dp=deps[d];h+='<div class="card" style="padding:12px;margin:8px 0"><div class="row" style="justify-content:space-between"><b>'+esc(dp.payment_method||"Deposit")+'</b><span class="badge '+(dp.status==="approved"?"success":dp.status==="rejected"?"danger":"warn")+'">'+esc(dp.status||"pending")+'</span></div><div style="font-size:18px;font-weight:800;margin-top:5px">'+money(dp.amount)+' '+esc(dp.currency||"USD")+'</div>'+(dp.payment_reference?'<div class="muted">Reference: '+esc(dp.payment_reference)+'</div>':'')+'<small class="muted">'+esc(dp.created_at?new Date(dp.created_at).toLocaleString():"")+'</small>'+(dp.reviewed_at?'<div class="muted">Reviewed: '+esc(new Date(dp.reviewed_at).toLocaleString())+'</div>':'')+'</div>';}
+    h += '<div class="sec"><h2>Withdrawal requests</h2></div>';
+    if(!wds.length)h+='<div class="empty">No withdrawal requests yet.</div>';
+    for(var w=0;w<wds.length;w++){var wd=wds[w];h+='<div class="card" style="padding:12px;margin:8px 0"><div class="row" style="justify-content:space-between"><b>'+esc(wd.payment_method||"Withdrawal")+'</b><span class="badge '+(wd.status==="paid"?"success":wd.status==="rejected"?"danger":"warn")+'">'+esc(wd.status||"pending")+'</span></div><div style="font-size:18px;font-weight:800;margin-top:5px">'+money(wd.amount)+' '+esc(wd.currency||"USD")+'</div><div class="muted" style="overflow-wrap:anywhere">Destination: '+esc(wd.destination||"")+'</div><small class="muted">'+esc(wd.created_at?new Date(wd.created_at).toLocaleString():"")+'</small>'+(wd.reviewed_at?'<div class="muted">Reviewed: '+esc(new Date(wd.reviewed_at).toLocaleString())+'</div>':'')+'</div>';}
   }
   return h + '</div>';
 }
-function methods(){ var st = API.set(); return st.methods || []; }
-var DEPI = 0;
-function depSheet(){
-  var ms = methods(), st = API.set();
-  DEPI = 0;
-  var chips = "";
-  for (var i=0;i<ms.length;i++){
-    chips += '<button class="chip ' + (i === 0 ? "on" : "") + '" id="dm_' + i + '" onclick="pickDep(' + i + ')">' +
-      esc(L(ms[i].name)) + '</button>';
-  }
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uFF0B ' + t("addfunds") + '</h2>' +
-    (ms.length
-      ? '<div class="chips" style="margin:0 0 10px;padding:0">' + chips + '</div><div id="depBox"></div>'
-      : '<div class="card" style="padding:13px"><div class="muted">' + t("methodsEmpty") + '</div></div>') +
-    '<div class="field" style="margin-top:11px"><label>' + t("amount") + ' (USD)</label>' +
-    '<input id="dAmt" type="number" min="1" step="0.01" placeholder="' + (st.minDep || 5) + '"></div>' +
-    '<div class="field"><label>' + t("proof") + '</label><input id="dProof" type="file" accept="image/*"></div>' +
-    '<button class="btn" onclick="subDep()">' + t("send") + '</button>');
-  renderDepBox();
+var WM_PENDING_DEPOSIT_KEY=null,WM_PENDING_DEPOSIT_PROOF_PATH=null,WM_PENDING_WITHDRAWAL_KEY=null;
+function newWalletRequestKey(){if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();throw new Error("Update your browser to submit wallet requests securely.");}
+async function depSheet(){
+ WM_PENDING_DEPOSIT_KEY=newWalletRequestKey();WM_PENDING_DEPOSIT_PROOF_PATH=null;
+ try{var ms=await WMAuth.getPaymentMethods();ms=Array.isArray(ms)?ms.filter(function(x){return x&&x.active===true;}):[];if(!ms.length){openSheet('<h2>Deposit</h2><div class="card" style="padding:14px">No payment methods are configured yet. Please contact the administrator.</div>');return;}
+ window.WM_DEPOSIT_METHODS=ms;var opts=ms.map(function(m,i){return '<option value="'+i+'">'+esc(m.name)+'</option>';}).join("");
+ openSheet('<h2>Deposit</h2><div class="field"><label>Payment method</label><select id="dMethod" onchange="showDepositMethodInfo()">'+opts+'</select></div><div id="dMethodInfo" class="card" style="padding:12px"></div><div class="field"><label>Amount (USD)</label><input id="dAmt" type="number" min="0.01" step="0.01"></div><div class="field"><label>Payment reference / TXID (optional)</label><input id="dReference" maxlength="180" placeholder="Enter transaction ID"></div><div class="field"><label>Message to admin (optional)</label><textarea id="dMessage" rows="3" maxlength="1000" placeholder="Add any details about this payment…"></textarea></div><div class="field"><label>Proof screenshot (optional)</label><input id="dProof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain"></div><div class="muted">Private upload; maximum 10 MB.</div><button class="btn" onclick="subDep()">Submit deposit request</button>');showDepositMethodInfo();
+ }catch(e){toast(e.message||"Could not load payment methods.");}
 }
-function pickDep(i){
-  DEPI = i;
-  var ms = methods();
-  for (var k=0;k<ms.length;k++){
-    var el = document.getElementById("dm_" + k);
-    if (el) el.className = "chip" + (k === i ? " on" : "");
-  }
-  renderDepBox(); buzz();
-}
-function renderDepBox(){
-  var box = document.getElementById("depBox"), ms = methods();
-  if (!box || !ms.length) return;
-  var m = ms[DEPI] || ms[0];
-  var det = String(m.details || "").replace(/'/g, "");
-  box.innerHTML = '<div class="card" style="padding:13px">' +
-    '<b style="font-size:13px">' + esc(L(m.name)) + '</b>' +
-    '<div class="copy" style="margin-top:8px"><span style="font-size:10.5px">' + esc(det) + '</span>' +
-    '<button class="btn xs" onclick="copyTxt(\'' + esc(det) + '\')">' + t("copy") + '</button></div>' +
-    '<div class="muted" style="margin-top:8px">' + t("proofNote") + '</div></div>';
-}
-function subDep(){
-  if (!ME) return;
-  var ms = methods();
-  if (!ms.length){ toast(t("methodsEmpty")); return; }
-  var m = ms[DEPI] || ms[0];
-  var amt = Number($("#dAmt").value || 0);
-  if (amt <= 0){ toast(t("fillall")); return; }
-  var f = $("#dProof").files[0];
-  var save = function(proof){
-    var ds = API.deps();
-    ds.unshift({id:"D"+now(), uid:ME.id, uname:ME.username, amount:amt,
-      method:L(m.name), proof:proof || "", status:"pending", created:now()});
-    DB.set("deps", ds); closeSheet(); toast(t("send")); buzz("ok"); go("wallet");
-  };
-  if (f && f.size < 900000){
-    var r = new FileReader();
-    r.onload = function(e){ save(e.target.result); };
-    r.readAsDataURL(f);
-  } else save("");
+function copyDepositAddress(){var sel=document.getElementById("dMethod"),m=sel&&(window.WM_DEPOSIT_METHODS||[])[Number(sel.value)];if(!m||!m.details)return;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(String(m.details)).then(function(){toast("Wallet address copied.");}).catch(function(){toast("Copy failed. Please select and copy the address.");});}else{toast("Copy is unavailable in this browser. Please select and copy the address.");}}
+function showDepositMethodInfo(){var el=document.getElementById("dMethodInfo"),sel=document.getElementById("dMethod");if(!el||!sel)return;var m=(window.WM_DEPOSIT_METHODS||[])[Number(sel.value)];el.innerHTML=m?'<b>'+esc(m.name)+'</b><div style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px">'+esc(m.details||"")+'</div>'+(m.details?'<button type="button" class="btn sm ghost" style="margin-top:8px" onclick="copyDepositAddress()">Copy wallet address</button>':"")+'<div class="muted" style="white-space:pre-wrap;margin-top:8px">'+esc(m.instructions||"")+'</div>':"";}
+async function subDep(){
+ if(!ME||!window.WMAuth)return;var btn=document.querySelector("#sheetBody .btn");if(btn)btn.disabled=true;
+ try{var amount=Number($("#dAmt").value||0),selected=(window.WM_DEPOSIT_METHODS||[])[Number($("#dMethod").value)],method=selected?String(selected.name):"",reference=$("#dReference").value.trim(),customerMessage=$("#dMessage").value.trim(),file=$("#dProof").files[0]||null;
+ if(amount<=0||!method){toast("Enter the amount and payment method.");if(btn)btn.disabled=false;return;}
+ if(file&&!WM_PENDING_DEPOSIT_PROOF_PATH)WM_PENDING_DEPOSIT_PROOF_PATH=await window.WMAuth.uploadDepositProof(file,WM_PENDING_DEPOSIT_KEY);
+ await window.WMAuth.createDeposit({amount:amount,paymentMethod:method,paymentReference:reference,proofPath:WM_PENDING_DEPOSIT_PROOF_PATH,customerMessage:customerMessage,requestKey:WM_PENDING_DEPOSIT_KEY});
+ WM_PENDING_DEPOSIT_KEY=null;WM_PENDING_DEPOSIT_PROOF_PATH=null;closeSheet();
+ toast("Deposit request submitted successfully. It is pending admin review.");buzz("ok");
+ try{ME=await window.WMServerSession.refresh();}catch(refreshError){console.warn("Profile refresh after deposit failed:",refreshError);}
+ try{WM_ACCOUNT_ACTIVITY=await window.WMServerSession.getActivity(50);WM_ACTIVITY_ERROR="";}catch(activityError){WM_ACTIVITY_ERROR="Request saved. Wallet history could not refresh; tap Retry.";console.warn("Wallet history refresh after deposit failed:",activityError);}
+ render();
+ }catch(e){toast(e.message||"Deposit request failed.");if(btn)btn.disabled=false;}
 }
 function wdSheet(){
-  var ms = methods(), o = "";
-  for (var i=0;i<ms.length;i++) o += '<option value="' + i + '">' + esc(L(ms[i].name)) + '</option>';
-  if (!o) o = '<option value="0">-</option>';
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\u2191 ' + t("withdraw") + '</h2>' +
-    '<div class="field"><label>' + t("pickMethod") + '</label><select id="wM">' + o + '</select></div>' +
-    '<div class="field"><label>' + t("address") + '</label>' +
-    '<textarea id="wA" rows="2" placeholder="T\u2026 / IBAN / email / wallet"></textarea></div>' +
-    '<div class="field"><label>' + t("amount") + ' (USD)</label><input id="wAmt" type="number" min="1" step="0.01"></div>' +
-    '<div class="field"><label>' + t("balance") + '</label><div class="muted">' + money(ME ? ME.balance : 0) + '</div></div>' +
-    '<button class="btn" onclick="subWd()">' + t("send") + '</button>');
+ WM_PENDING_WITHDRAWAL_KEY=newWalletRequestKey();
+ openSheet('<h2 style="margin:6px 0 10px;font-size:17px">↑ Withdraw</h2><div class="field"><label>Payment method</label><input id="wM" maxlength="60" placeholder="e.g. Bank transfer"></div><div class="field"><label>Destination details</label><textarea id="wA" rows="2" maxlength="500" placeholder="Bank account / wallet / email"></textarea></div><div class="field"><label>Amount (USD)</label><input id="wAmt" type="number" min="0.01" step="0.01"></div><div class="field"><label>Available balance</label><div class="muted">'+money(ME?ME.balance:0)+'</div></div><div class="muted">The server reserves funds when accepted. Rejected requests are refunded.</div><button class="btn" style="margin-top:12px" onclick="subWd()">Submit withdrawal request</button>');
 }
-function subWd(){
-  var ms = methods();
-  var amt = Number($("#wAmt").value || 0), addr = $("#wA").value.trim();
-  var idx = Number($("#wM").value || 0);
-  var m = ms[idx] ? L(ms[idx].name) : "-";
-  if (amt <= 0 || !addr){ toast(t("fillall")); return; }
-  if (!ME || amt > ME.balance){ toast(t("nobal")); return; }
-  ME.balance = Math.round((ME.balance - amt) * 100) / 100; API.putUser(ME); refresh();
-  var ws = API.wds();
-  ws.unshift({id:"W"+now(), uid:ME.id, uname:ME.username, amount:amt, method:m,
-    address:addr, status:"pending", created:now()});
-  DB.set("wds", ws); closeSheet(); toast(t("send")); go("wallet");
+async function subWd(){
+ if(!ME||!window.WMAuth)return;var btn=document.querySelector("#sheetBody .btn");if(btn)btn.disabled=true;
+ try{var amount=Number($("#wAmt").value||0),method=$("#wM").value.trim(),destination=$("#wA").value.trim();
+ if(amount<=0||!method||!destination){toast("Complete all withdrawal fields.");if(btn)btn.disabled=false;return;}
+ await window.WMAuth.createWithdrawal({amount:amount,paymentMethod:method,destination:destination,requestKey:WM_PENDING_WITHDRAWAL_KEY});
+ WM_PENDING_WITHDRAWAL_KEY=null;closeSheet();
+ toast("Withdrawal request submitted successfully.");buzz("ok");
+ try{ME=await window.WMServerSession.refresh();}catch(refreshError){console.warn("Profile refresh after withdrawal failed:",refreshError);}
+ try{WM_ACCOUNT_ACTIVITY=await window.WMServerSession.getActivity(50);WM_ACTIVITY_ERROR="";}catch(activityError){WM_ACTIVITY_ERROR="Request saved. Wallet history could not refresh; tap Retry.";console.warn("Wallet history refresh after withdrawal failed:",activityError);}
+ render();
+ }catch(e){toast(e.message||"Withdrawal request failed.");if(btn)btn.disabled=false;}
 }
 
 /* ---------------- auth block ---------------- */
@@ -2031,9 +2011,10 @@ function vMe(){
       '<button class="tab ' + (AUTHMODE === "signup" ? "on" : "") + '" onclick="AUTHMODE=\'signup\';render()">' +
       t("signup") + '</button></div>';
     h2 += '<div class="card anim" style="padding:16px">' +
-      '<div class="field"><label>' + t("username") + '</label><input id="aU" autocomplete="username"></div>';
-    if (AUTHMODE === "signup") h2 += '<div class="field"><label>' + t("email") + '</label><input id="aE" type="email"></div>';
-    h2 += '<div class="field"><label>' + t("password") + '</label><input id="aP" type="password"></div>';
+      (AUTHMODE === "signup" ? '<div class="field"><label>' + t("username") + '</label><input id="aU" autocomplete="username"></div>' : '') +
+      '<div class="field"><label>' + t("email") + '</label><input id="aE" type="email" autocomplete="email"></div>';
+    h2 += '<div class="field"><label>' + t("password") + '</label><input id="aP" type="password" autocomplete="current-password"></div>';
+    if (AUTHMODE === "signup") h2 += '<div class="field"><label>Referral code (optional)</label><input id="aR" autocomplete="off" value="' + esc(localStorage.getItem("wm_ref") || "") + '" placeholder="Referral code"></div>';
     h2 += '<button class="btn" onclick="' + (AUTHMODE === "login" ? "doLogin()" : "doSignup()") + '">' +
       (AUTHMODE === "login" ? t("signin") : t("signup")) + '</button>';
     if (AUTHMODE === "login") h2 += '<button class="btn ghost" style="margin-top:9px" onclick="forgotSheet()">' +
@@ -2041,8 +2022,7 @@ function vMe(){
     return h2 + '</div></div>';
   }
   var st = API.set();
-  var rl = ME.role === "main" ? t("mainadmin") : (ME.role === "equal" ? t("equal") :
-    (ME.role === "sub" ? t("subadmin") : (ME.role === "reseller" ? t("resellerrole") : t("userrole"))));
+  var rl = t("userrole");
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("me") + '</h2></div><div class="pad">';
   h += '<div class="card anim" style="padding:17px;text-align:center">' +
     '<div class="zoom" style="width:66px;height:66px;border-radius:22px;margin:0 auto 10px;display:grid;' +
@@ -2061,76 +2041,60 @@ function vMe(){
   h += '<div class="rc" onclick="chgPass()"><div class="ic">\uD83D\uDD11</div><div class="g"><b>' + t("chgpass") + '</b></div><div class="chev">\u203A</div></div>';
   h += '<div class="rc" onclick="toggleLang()"><div class="ic">\uD83C\uDF10</div><div class="g"><b>' + t("lang") + '</b>' +
     '<small>' + (LANG === "en" ? "English" : "\u4E2D\u6587") + '</small></div><div class="chev">\u203A</div></div>';
-  if (isAdminRole(ME.role)) h += '<div class="rc" onclick="go(\'admin\')" style="border-color:rgba(0,224,255,.45)">' +
-    '<div class="ic">\u2699\uFE0F</div><div class="g"><b>' + t("panel") + '</b></div><div class="chev">\u203A</div></div>';
   h += '<button class="btn dark" style="margin-top:13px" onclick="logout()">' + t("logout") + '</button>';
+  h += '<div class="card" style="padding:14px;margin-top:12px"><b>Telegram account</b><div class="muted" id="wmTelegramStatus">Not connected to marketplace account</div><button class="btn secondary" style="margin-top:10px" onclick="linkTelegramAccount()">Connect Telegram</button></div>';
   h += '<div class="foot">Telegram: ' + (ME.tg ? esc(ME.tg) : (tgUser ? esc(tgUser.id) : "-")) + '</div></div>';
   return h;
 }
-function doLogin(){
-  if (login($("#aU").value.trim(), $("#aP").value)){ toast(t("welcome")); buzz("ok"); go("home"); }
-  else { toast(t("wrong")); buzz("err"); }
+async function doLogin(){
+  if (WM_AUTH_BUSY) return;
+  var email = $("#aE") ? $("#aE").value.trim() : "", password = $("#aP") ? $("#aP").value : "";
+  if (!email || !password){ toast(t("fillall")); return; }
+  WM_AUTH_BUSY = true;
+  try{ ME = await window.WMServerSession.signIn({email:email,password:password}); toast(t("welcome")); buzz("ok"); go("home"); }
+  catch(e){ toast(e.message || t("wrong")); buzz("err"); }
+  finally{ WM_AUTH_BUSY = false; }
 }
-function doSignup(){
-  if (signup($("#aU").value.trim(), $("#aE") ? $("#aE").value.trim() : "", $("#aP").value)){
-    toast(t("created")); buzz("ok"); go("home");
-  }
+async function doSignup(){
+  if (WM_AUTH_BUSY) return;
+  var username = $("#aU") ? $("#aU").value.trim() : "", email = $("#aE") ? $("#aE").value.trim() : "";
+  var password = $("#aP") ? $("#aP").value : "", referralCode = $("#aR") ? $("#aR").value.trim() : (localStorage.getItem("wm_ref") || "");
+  if (!username || !email || !password){ toast(t("fillall")); return; }
+  WM_AUTH_BUSY = true;
+  try{ ME = await window.WMServerSession.signUp({email:email,password:password,username:username,displayName:username,referralCode:referralCode}); toast(t("created")); buzz("ok"); go("home"); }
+  catch(e){ toast(e.message || "Registration failed."); buzz("err"); }
+  finally{ WM_AUTH_BUSY = false; }
 }
 function chgPass(){
   openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uD83D\uDD11 ' + t("chgpass") + '</h2>' +
-    '<div class="field"><label>' + t("curpass") + '</label><input id="cpO" type="password"></div>' +
-    '<div class="field"><label>' + t("newpass") + '</label><input id="cpN" type="password"></div>' +
+    '<div class="field"><label>' + t("newpass") + '</label><input id="cpN" type="password" autocomplete="new-password"></div>' +
     '<button class="btn" onclick="savePass()">' + t("send") + '</button>');
 }
-function savePass(){
-  var o = $("#cpO").value, n = $("#cpN").value;
-  if (o !== ME.password){ toast(t("wrong")); return; }
-  if (!n || n.length < 4){ toast(t("fillall")); return; }
-  ME.password = n; API.putUser(ME); closeSheet(); toast(t("save")); buzz("ok");
+async function savePass(){
+  var n = $("#cpN") ? $("#cpN").value : "";
+  if (!n || n.length < 8){ toast("Password must be at least 8 characters."); return; }
+  try{ await window.WMAuth.updatePassword(n); closeSheet(); toast("Password updated."); buzz("ok"); }
+  catch(e){ toast(e.message || "Password update failed."); }
 }
 
 /* ---------------- forgot password + OTP ---------------- */
 function forgotSheet(){
   openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uD83D\uDD13 ' + t("forgot") + '</h2>' +
-    '<p class="muted">' + t("email") + ' / ' + t("username") + '</p>' +
-    '<div class="field"><label>' + t("email") + '</label><input id="fgM" type="email"></div>' +
-    '<div class="field"><label>' + t("username") + '</label><input id="fgU"></div>' +
-    '<button class="btn" onclick="genOtp()">' + t("sendcode") + '</button>');
+    '<p class="muted">Enter your account email. A reset link will be requested from the secure account service.</p>' +
+    '<div class="field"><label>' + t("email") + '</label><input id="fgM" type="email" autocomplete="email"></div>' +
+    '<button class="btn" onclick="genOtp()">Send reset link</button>');
 }
-function genOtp(){
-  var mail = ($("#fgM") ? $("#fgM").value.trim() : "").toLowerCase();
-  var user = ($("#fgU") ? $("#fgU").value.trim() : "");
-  if (!mail && !user){ toast(t("fillall")); return; }
-  var all = API.users(), target = null;
-  for (var i=0;i<all.length;i++){
-    var u = all[i];
-    if (mail && u.email && String(u.email).toLowerCase() === mail) target = u;
-    if (!target && user && String(u.username).toLowerCase() === user.toLowerCase()) target = u;
-  }
-  var code = String(Math.floor(100000 + Math.random() * 900000));
-  if (target){
-    target.otp = code;
-    target.otpAt = now();
-    API.putUser(target);
-  }
-  var to = target ? (target.email || target.username) : (mail || user);
-  var subj = "Wholesale Market - recovery code";
-  var body = t("otp") + ": " + code;
-  var mailto = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
-  var tg = "https://t.me/" + BOT + "?start=otp-" + code;
-
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uD83D\uDD10 ' + t("otp") + '</h2>' +
-    '<p class="muted">' + t("codeSent") + '</p>' +
-    '<div class="copy"><span id="otpBox">' + code + '</span>' +
-    '<button class="btn xs" onclick="copyTxt(\'' + code + '\')">' + t("copy") + '</button></div>' +
-    '<button class="btn ghost" style="margin-top:10px" onclick="window.location.href=\'' + mailto + '\'">' +
-      '\u2709\uFE0F ' + t("emailme") + '</button>' +
-    '<button class="btn ghost" style="margin-top:8px" onclick="openTg(\'' + tg + '\')">' +
-      '\u2708\uFE0F ' + t("tgme") + '</button>' +
-    '<div class="field" style="margin-top:13px"><label>' + t("enterotp") + '</label><input id="rsC" inputmode="numeric"></div>' +
-    '<div class="field"><label>' + t("newpass") + '</label><input id="rsP" type="password"></div>' +
-    '<button class="btn" onclick="resetPass(\'' + code + '\',\'' + (target ? target.id : "") + '\')">' +
-      t("resetpw") + '</button>');
+async function genOtp(){
+  var mail = $("#fgM") ? $("#fgM").value.trim() : "";
+  if (!mail){ toast(t("fillall")); return; }
+  try{ await window.WMAuth.requestPasswordReset(mail); closeSheet(); toast("Reset requested. Check your email; delivery requires configured email service."); }
+  catch(e){ toast(e.message || "Reset request failed."); }
+}
+async function resetPass(){
+  var n = $("#rsP") ? $("#rsP").value : "";
+  if (!n || n.length < 8){ toast("Password must be at least 8 characters."); return; }
+  try{ await window.WMAuth.updatePassword(n); closeSheet(); toast("Password updated."); }
+  catch(e){ toast(e.message || "Password update failed."); }
 }
 function openTg(url){
   try{
@@ -2183,6 +2147,7 @@ function maxMarkup(){
 }
 function vReferral(){
   if (!ME) return authBlock();
+  return '<div class="pad"><div class="card" style="padding:16px"><b>Secure referral features are being connected.</b><p class="muted">Referral rewards and reseller markup will come from trusted server records.</p></div></div>';
   var st = API.set();
   var link = refLink(ME);
   var buyers = myBuyers();
@@ -2271,33 +2236,12 @@ function saveMarkup(){
 }
 
 /* ---------------- inbox / support ---------------- */
-function vInbox(){
-  var st = API.set();
-  var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("support") + '</h2></div><div class="pad">';
-  h += '<div class="card" style="padding:13px;margin-bottom:11px"><b style="font-size:13px">' +
-    esc(st.supportName || "") + '</b><div class="muted" style="margin-top:4px">' +
-    esc(st.supportNote || "") + '</div></div>';
-  if (!ME) return h + authBlock() + '</div>';
-  var ms = API.msgs(), shown = [];
-  for (var i=0;i<ms.length;i++){
-    if (ms[i].uid === ME.id || ms[i].uid === "*") shown.push(ms[i]);
-  }
-  shown.sort(function(a,b){ return a.created - b.created; });
-  h += '<div style="max-height:44vh;overflow-y:auto;padding-right:2px">';
-  if (!shown.length) h += '<div class="empty">' + t("noreply") + '</div>';
-  for (var k=Math.max(0, shown.length-40);k<shown.length;k++){
-    var m = shown[k], mine = (m.from === ME.id);
-    h += '<div class="chat ' + (mine ? "me" : "them") + '"><div class="bub">' + esc(m.text) +
-      fileBubble(m) + '<div class="t">' + dt(m.created) + '</div></div></div>';
-  }
-  h += '</div>';
-  h += '<div class="field" style="margin-top:12px"><label>' + t("send") + '</label>' +
-    '<textarea id="msgT" rows="3" placeholder="' + t("orderid") + '...">' + esc(ROUTE.a || "") + '</textarea></div>' +
-    '<div class="field"><label>' + t("sendfile") + '</label>' +
-    '<input id="msgF" type="file" accept="image/*,.txt,.csv,.json,.zip,.pdf"></div>' +
-    '<button class="btn" onclick="sendMsg()">' + t("send") + '</button>';
-  return h + '</div>';
-}
+function vInbox(){var st=API.set(),h='<div class="sec pad"><h2>'+t("support")+'</h2></div><div class="pad"><div class="card" style="padding:13px"><b>'+esc(st.supportName||"")+'</b><div class="muted">'+esc(st.supportNote||"")+'</div></div>';if(!ME)return h+authBlock()+'</div>';return h+'<div id="wmCustomerSupportMessages"><div class="empty">Loading conversation…</div></div><div class="field"><label>Message support</label><textarea id="msgT" rows="3" maxlength="4000" placeholder="Type your message…"></textarea><input id="wmSupportFile" type="file" accept="*/*" style="margin-top:8px"></div><button class="btn" onclick="sendMsg()">Send message</button><button class="btn ghost" style="margin-top:8px" onclick="loadCustomerSupport(true)">Refresh</button></div>';}
+var WM_SUPPORT_THREAD=null,WM_SUPPORT_MESSAGES=[],WM_SUPPORT_LOADING=false,WM_SUPPORT_ERROR="";
+function supportDate(v){try{return new Date(v).toLocaleString();}catch(e){return "";}}
+function renderCustomerSupportMessages(){var b=document.getElementById("wmCustomerSupportMessages");if(!b)return;if(WM_SUPPORT_ERROR){b.innerHTML='<div class="card" style="padding:12px">'+esc(WM_SUPPORT_ERROR)+'</div>';return;}if(!WM_SUPPORT_MESSAGES.length){b.innerHTML='<div class="empty">No messages yet.</div>';return;}var h='<div style="max-height:52vh;overflow:auto;padding:5px 2px">';WM_SUPPORT_MESSAGES.forEach(function(m){var own=(m.sender_type||"customer")!=="admin";h+='<div class="chat '+(own?'me':'them')+'"><div class="who">'+(own?'You · Sent':'Support · Received')+'</div><div class="bub">'+esc(m.body||'')+supportAttachmentHtml(m)+'<div class="t">'+supportDate(m.created_at)+'</div></div></div>';});b.innerHTML=h+'</div>';}
+async function loadCustomerSupport(force){if(!ME||WM_SUPPORT_LOADING||(!force&&WM_SUPPORT_THREAD&&WM_SUPPORT_MESSAGES.length))return;WM_SUPPORT_LOADING=true;WM_SUPPORT_ERROR="";try{WM_SUPPORT_THREAD=await WMAuth.getSupportThread();WM_SUPPORT_MESSAGES=await WMAuth.getSupportMessages(WM_SUPPORT_THREAD.id);}catch(e){WM_SUPPORT_ERROR=e.message||"Could not load support.";}finally{WM_SUPPORT_LOADING=false;renderCustomerSupportMessages();}}
+async function sendMsg(){var el=$("#msgT"),fi=$("#wmSupportFile"),v=el?el.value.trim():"",file=fi&&fi.files?fi.files[0]:null;if(!v&&!file){toast("Write a message or attach a file.");return;}try{if(!WM_SUPPORT_THREAD)await loadCustomerSupport(true);if(!WM_SUPPORT_THREAD)throw new Error(WM_SUPPORT_ERROR||"Support unavailable.");await WMAuth.sendSupportMessage(WM_SUPPORT_THREAD.id,v,file);$("#msgT").value="";if(fi)fi.value="";await loadCustomerSupport(true);toast("Message sent to support.");}catch(e){toast(e.message||"Send failed.");}}
 function fileToData(f, cb){
   if (!f){ cb(null); return; }
   if (f.size > 900000){ toast("File too large (max 900 KB)"); cb(false); return; }
@@ -2315,7 +2259,7 @@ function fileBubble(m){
   return '<a class="btn xs ghost" style="margin-top:7px;display:inline-flex" href="' + m.file.data +
     '" download="' + esc(m.file.name || "file") + '">\uD83D\uDCCE ' + esc(m.file.name || t("gotfile")) + '</a>';
 }
-function sendMsg(){
+function sendMsgLegacy(){
   var txt = ($("#msgT") ? $("#msgT").value.trim() : "");
   var f = ($("#msgF") ? $("#msgF").files[0] : null);
   if (!txt && !f){ toast(t("fillall")); return; }
@@ -2351,34 +2295,81 @@ function adminTabs(){
   return out;
 }
 function vAdmin(){
-  if (!ME || !canEnterAdmin()) return '<div class="empty">' + t("onlyadmin") + '</div>';
-  var tabs = adminTabs();
-  if (!tabs.length) return '<div class="empty">' + t("nosection") + '</div>';
-  var ok = false;
-  for (var i=0;i<tabs.length;i++){ if (tabs[i][0] === ATAB) ok = true; }
-  if (!ok) ATAB = tabs[0][0];
-  var h = '<div class="sec pad" style="margin-top:14px"><h2>' + t("panel") + '</h2>' +
-    '<span class="badge">' + (ME.role === "main" ? t("mainadmin") : (ME.role === "equal" ? t("equal") : t("subadmin"))) + '</span></div>';
-  h += '<div class="pad"><div class="tabs">';
-  for (var j=0;j<tabs.length;j++){
-    h += '<button class="tab ' + (ATAB === tabs[j][0] ? "on" : "") + '" onclick="ATAB=\'' + tabs[j][0] + '\';render()">' +
-      tabs[j][1] + '</button>';
-  }
-  h += '</div>';
-  if (ATAB === "products") h += aProducts();
-  if (ATAB === "cats") h += aCats();
-  if (ATAB === "users" || ATAB === "team") h += aUsers();
-  if (ATAB === "orders") h += aOrders();
-  if (ATAB === "deps") h += aDeps();
-  if (ATAB === "wds") h += aWds();
-  if (ATAB === "msgs") h += aMsgs();
-  if (ATAB === "meth") h += aMethods();
-  if (ATAB === "set") h += aSet();
-  if (ATAB === "data") h += aData();
-  if (ATAB === "ref") h += vReferral();
-  return h + '</div>';
+ if(!ME||!(ME.role==="owner"||ME.role==="main"||ME.role==="equal"))return '<div class="pad"><div class="card" style="padding:16px">Administrator access required.</div></div>';
+ var h='<div class="sec pad"><h2>Secure wallet administration</h2></div><div class="pad"><button class="btn secondary" onclick="setupTelegramWebhook()">Configure Telegram bot webhook</button><div class="tabs"><button class="tab" onclick="loadAdminWalletQueue(\'deposits\')">Deposits</button><button class="tab" onclick="loadAdminWalletQueue(\'withdrawals\')">Withdrawals</button><button class="tab" onclick="loadPaymentMethods()">Payment methods</button><button class="tab" onclick="openManualCredit()">Manual balance</button></div>';
+ if(WM_ADMIN_ERROR)h+='<div class="card" style="padding:12px">'+esc(WM_ADMIN_ERROR)+'</div>';
+ if(WM_ADMIN_TAB==="manual-credit"){
+  h+='<div class="card" style="padding:14px;margin:10px 0"><h3>Manually credit customer wallet</h3><p class="muted">Owner/admin only. Credits are recorded in wallet transaction history.</p><div class="field"><label>Find customer by username or display name</label><input id="wmCreditSearch" maxlength="80" placeholder="Enter at least 2 characters" value="'+esc(WM_CREDIT_QUERY)+'" onkeydown="if(event.key===\'Enter\')searchManualCreditUsers()"></div><button class="btn secondary" onclick="searchManualCreditUsers()">Search customers</button>';
+  if(WM_CREDIT_ERROR)h+='<p class="muted">'+esc(WM_CREDIT_ERROR)+'</p>';
+  if(WM_CREDIT_USERS.length)h+='<div style="margin-top:12px"><b>Search results</b>'+WM_CREDIT_USERS.map(function(u){return '<button type="button" class="card" style="display:block;width:100%;text-align:left;padding:10px;margin-top:7px" onclick="selectManualCreditUser(\''+esc(u.user_id)+'\')"><b>'+esc(u.display_name||u.username||"Customer")+'</b><div class="muted">@'+esc(u.username||"")+' · Current balance: '+money(Number(u.balance)||0)+'</div></button>';}).join("")+'</div>';
+  if(WM_CREDIT_SELECTED){h+='<div class="card" style="padding:12px;margin-top:12px"><b>Selected customer: '+esc(WM_CREDIT_SELECTED.display_name||WM_CREDIT_SELECTED.username)+'</b><div class="muted">@'+esc(WM_CREDIT_SELECTED.username||"")+' · Current balance: '+money(Number(WM_CREDIT_SELECTED.balance)||0)+'</div><div class="field"><label>Amount to add</label><input id="wmCreditAmount" type="number" min="0.01" max="1000000" step="0.01" placeholder="e.g. 100"></div><div class="field"><label>Reason</label><input id="wmCreditReason" maxlength="200" placeholder="TEST purchase balance"></div><button class="btn" onclick="submitManualCredit()">Add balance</button><button class="btn ghost" onclick="clearManualCreditSelection()">Cancel</button></div>';}
+  h+='</div>';
+ }else if(WM_ADMIN_TAB==="methods"){var ms=WM_PAYMENT_METHODS||[];h+='<p class="muted">These details are displayed to signed-in customers.</p>';
+ for(var i=0;i<ms.length;i++){var m=ms[i];h+='<div class="card" style="padding:12px;margin:10px 0"><div class="field"><label>Method name</label><input id="pmn'+i+'" maxlength="60" value="'+esc(m.name||"")+'"></div><div class="field"><label>Receiving details</label><textarea id="pmd'+i+'" maxlength="1000">'+esc(m.details||"")+'</textarea></div><div class="field"><label>Instructions</label><textarea id="pmi'+i+'" maxlength="1000">'+esc(m.instructions||"")+'</textarea></div><label><input id="pma'+i+'" type="checkbox" '+(m.active===false?"":"checked")+'> Active</label><button class="btn ghost sm" onclick="removePaymentMethod('+i+')">Remove</button></div>';}
+ h+='<button class="btn secondary" onclick="addPaymentMethod()">＋ Add method</button><button class="btn" style="margin-top:10px" onclick="savePaymentMethodsFromForm()">Save payment methods</button>';if(!ms.length)h+='<p class="muted">No methods configured yet.</p>';
+ }else if(WM_ADMIN_LOADING)h+='<div class="card" style="padding:14px">Loading requests…</div>';else if(!WM_ADMIN_QUEUE)h+='<button class="btn" onclick="loadAdminWalletQueue(\'deposits\')">Load pending requests</button>';else{
+ var rows=WM_ADMIN_TAB==="deposits"?(WM_ADMIN_QUEUE.deposits||[]):(WM_ADMIN_QUEUE.withdrawals||[]);if(!rows.length)h+='<div class="empty">No requests in this queue.</div>';
+ for(var j=0;j<rows.length;j++){var x=rows[j],st=esc(x.status||"pending");h+='<div class="card" style="padding:12px;margin:10px 0"><b>'+esc(x.display_name||x.username||x.user_id)+'</b><div style="font-size:20px;font-weight:800">'+money(Number(x.amount)||0)+'</div><div class="muted">'+esc(x.payment_method||"")+' · '+dt(x.created_at)+'</div>';
+ if(WM_ADMIN_TAB==="deposits"){if(x.payment_reference)h+='<div class="muted">Reference: '+esc(x.payment_reference)+'</div>';if(x.proof_path)h+='<button class="btn ghost sm" onclick="viewDepositProof(\''+esc(x.id)+'\')">View proof</button>';if(st==="pending")h+='<div class="row"><button class="btn sm" onclick="reviewWalletRequest(\'deposit\',\''+esc(x.id)+'\',\'approve\')">Approve</button><button class="btn ghost sm" onclick="reviewWalletRequest(\'deposit\',\''+esc(x.id)+'\',\'reject\')">Reject</button></div>';}
+ else{h+='<div class="muted" style="word-break:break-word">Destination: '+esc(x.destination||"")+'</div>';if(st==="pending")h+='<div class="row"><button class="btn sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'approve\')">Approve</button><button class="btn ghost sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'reject\')">Reject / refund</button></div>';if(st==="approved")h+='<button class="btn sm" onclick="reviewWalletRequest(\'withdrawal\',\''+esc(x.id)+'\',\'paid\')">Mark paid</button>';}h+='</div>';}
+ h+='<button class="btn secondary" onclick="loadAdminWalletQueue(WM_ADMIN_TAB)">Refresh</button>';}
+ h+='<div class="sec" style="margin-top:24px"><h2>Order delivery & customer chat</h2><button class="btn xs ghost" onclick="loadAdminOrders(true)">Refresh orders</button></div><div id="wmAdminOrderList"><div class="empty">Loading orders…</div></div>';
+ h+='<div class="sec" style="margin-top:24px"><h2>Customer support inbox</h2><button class="btn xs ghost" onclick="loadAdminSupport(true)">Refresh</button></div><div id="wmAdminSupportInbox"><div class="empty">Loading conversations…</div></div>';
+ return h+'</div>';
 }
-
+async function claimMarketplaceOwner(){
+ var el=document.getElementById("wmOwnerSecret"),secret=el?el.value:"";
+ if(el)el.value="";
+ if(!secret){toast("Enter the owner setup secret.");return;}
+ if(!confirm("Claim the one-time initial marketplace owner role for this account?"))return;
+ try{await WMAuth.claimInitialOwner(secret);toast("Owner setup completed. Sign out and sign in again to refresh permissions.");await WMServerSession.signOut();ME=null;render();}
+ catch(e){toast(e.message||"Owner setup failed.");}
+}
+var WM_TG_LINK_BUSY=false;
+async function linkTelegramAccount(){
+ if(WM_TG_LINK_BUSY)return;
+ WM_TG_LINK_BUSY=true;
+ try{
+  var state=await WMAuth.getTelegramLinkStatus();
+  if(state&&state.linked){
+   openSheet('<h2>Telegram connected</h2><p>This marketplace account is linked to Telegram '+esc(state.telegram_username?"@"+state.telegram_username:"account")+'.</p>');
+   return;
+  }
+  var r=await WMAuth.createTelegramLink();
+  if(!r||!r.token)throw new Error("The server did not return a Telegram connection link. Please try again.");
+  var link="https://t.me/marketplacesellbot?start="+encodeURIComponent(r.token);
+  openSheet('<h2>Connect Telegram</h2><p>Open the bot using this one-time link. It expires in 10 minutes.</p><a class="btn" target="_blank" rel="noopener" href="'+esc(link)+'">Open Telegram bot</a><p class="muted">After the bot confirms linking, return to your profile and tap this button again to check the connection.</p>');
+ }catch(e){toast(e.message||"Could not create Telegram link.");}
+ finally{WM_TG_LINK_BUSY=false;}
+}
+async function setupTelegramWebhook(){if(!confirm("Configure the Telegram bot webhook now?"))return;try{await WMAuth.setupTelegramWebhook();toast("Telegram webhook configured.");}catch(e){toast(e.message||"Webhook setup failed. Check TELEGRAM_WEBHOOK_SECRET.");}}
+var WM_ORDER_ROWS=[],WM_ORDER_LOADING=false,WM_ORDER_ERROR="",WM_ORDER_OPEN=null,WM_ORDER_MESSAGES=[],WM_ORDER_BUSY=false;
+function orderAttachmentHtml(m){if(!m||!m.attachment_url)return "";var n=esc(m.attachment_name||"Download file"),u=esc(m.attachment_url),d=esc(m.attachment_download_url||m.attachment_url),ty=String(m.attachment_type||"");if(ty.indexOf("image/")===0)return '<a href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" style="display:block;max-width:240px;max-height:220px;object-fit:contain;border-radius:12px;margin-top:7px"></a><a href="'+d+'" target="_blank" rel="noopener" style="display:block;margin-top:6px;color:inherit">⬇ Download '+n+'</a>';if(ty.indexOf("video/")===0)return '<video controls playsinline src="'+u+'" style="display:block;max-width:240px;max-height:220px;margin-top:7px"></video><a href="'+d+'" target="_blank" rel="noopener" style="display:block;margin-top:6px;color:inherit">⬇ Download '+n+'</a>';return '<a href="'+d+'" target="_blank" rel="noopener" style="display:block;margin-top:7px;color:inherit">📎 '+n+' · Download</a>';}
+function renderOrderWorkspace(){var o=WM_ORDER_OPEN;if(!o)return;var admin=isAdminRole(ME&&ME.role||"");var h='<div class="card anim" style="padding:16px;margin:8px 0"><div style="text-align:center;padding:12px 4px 18px"><div class="order-orbit"><div class="order-core">📦</div></div><div class="badge warn" style="margin-top:12px">'+esc(o.status||"processing")+'</div><h2 style="margin:9px 0 5px">'+(o.status==="delivered"?"Your order is delivered":"Your order is being processed")+'</h2><p class="muted">'+(o.status==="delivered"?"Your delivery files and messages are below.":"Please wait while our team prepares your product. If delivery is taking longer than expected, message the team below.")+'</p><div class="prog" style="margin:12px 0"><i style="width:'+(o.status==="delivered"?"100%":"72%")+'"></i></div><small class="muted">'+esc(o.order_code||o.id)+'</small></div><div class="sec"><h3 style="margin:0">Order chat & delivery</h3><button class="btn xs ghost" onclick="refreshOrderWorkspace()">Refresh</button></div><div id="wmOrderChat" style="min-height:70px">';
+WM_ORDER_MESSAGES.forEach(function(m){var own=(m.sender_type||"customer")===(admin?"admin":"customer");h+='<div class="chat '+(own?'me':'them')+'"><div class="who">'+(m.sender_type==="admin"?"Marketplace team":"Customer")+'</div><div class="bub">'+esc(m.body||"")+orderAttachmentHtml(m)+'<div class="t">'+supportDate(m.created_at)+'</div></div></div>';});
+h+='</div><div class="field"><textarea id="wmOrderText" rows="2" maxlength="4000" placeholder="'+(admin?"Write delivery instructions or a message…":"Message the marketplace team if your order is delayed…")+'"></textarea><input id="wmOrderFile" type="file" accept="*/*" style="margin-top:8px"></div><button class="btn" onclick="sendOrderWorkspaceMessage()">'+(admin?"Send message / delivery file":"Send message")+'</button>';
+if(admin)h+='<div class="field" style="margin-top:14px"><label>Order status</label><select id="wmOrderStatus"><option value="processing" '+(o.status==="processing"?"selected":"")+'>Processing</option><option value="delivered" '+(o.status==="delivered"?"selected":"")+'>Delivered</option><option value="cancelled" '+(o.status==="cancelled"?"selected":"")+'>Cancelled</option></select></div><button class="btn ghost" onclick="saveOrderWorkspaceStatus()">Update order status</button>';
+h+='<button class="btn ghost" style="margin-top:10px" onclick="closeOrderWorkspace()">Close</button></div>';openSheet(h);}
+async function openOrderWorkspace(id){try{if(!isAdminRole(ME&&ME.role||"")){await WMAuth.markOrderDeliveryRead(id);await refreshNotificationCount();}var all=(WM_ACCOUNT_ACTIVITY&&WM_ACCOUNT_ACTIVITY.orders)||[];var o=all.find(function(x){return x.id===id;});if(!o&&isAdminRole(ME&&ME.role||""))o=WM_ORDER_ROWS.find(function(x){return x.id===id;});if(!o)throw new Error("Order not found. Refresh your order list.");WM_ORDER_OPEN=o;WM_ORDER_MESSAGES=await WMAuth.getOrderMessages(id);renderOrderWorkspace();}catch(e){toast(e.message||"Could not open order.");}}
+async function refreshOrderWorkspace(){if(!WM_ORDER_OPEN)return;try{WM_ORDER_MESSAGES=await WMAuth.getOrderMessages(WM_ORDER_OPEN.id);renderOrderWorkspace();}catch(e){toast(e.message||"Refresh failed.");}}
+async function sendOrderWorkspaceMessage(){if(WM_ORDER_BUSY||!WM_ORDER_OPEN)return;var el=document.getElementById("wmOrderText"),fi=document.getElementById("wmOrderFile"),body=el?el.value.trim():"",file=fi&&fi.files?fi.files[0]:null;if(!body&&!file){toast("Write a message or attach a file.");return;}WM_ORDER_BUSY=true;try{await WMAuth.sendOrderMessage(WM_ORDER_OPEN.id,body,file,isAdminRole(ME&&ME.role||"")?"admin":"customer");await refreshOrderWorkspace();toast("Message sent.");}catch(e){toast(e.message||"Message failed.");}finally{WM_ORDER_BUSY=false;}}
+async function saveOrderWorkspaceStatus(){if(!WM_ORDER_OPEN)return;var el=document.getElementById("wmOrderStatus");try{await WMAuth.updateOrderStatus(WM_ORDER_OPEN.id,el?el.value:"processing");WM_ORDER_OPEN.status=el?el.value:"processing";toast("Order status updated.");await refreshOrderWorkspace();}catch(e){toast(e.message||"Could not update status.");}}
+function closeOrderWorkspace(){WM_ORDER_OPEN=null;WM_ORDER_MESSAGES=[];closeSheet();}
+async function loadAdminOrders(force){if(WM_ORDER_LOADING||(!force&&WM_ORDER_ROWS.length))return;WM_ORDER_LOADING=true;WM_ORDER_ERROR="";try{WM_ORDER_ROWS=await WMAuth.getAdminOrders();}catch(e){WM_ORDER_ERROR=e.message||"Could not load orders.";}finally{WM_ORDER_LOADING=false;renderAdminOrderList();}}
+function renderAdminOrderList(){var b=document.getElementById("wmAdminOrderList");if(!b)return;if(WM_ORDER_ERROR){b.innerHTML='<div class="card" style="padding:12px">'+esc(WM_ORDER_ERROR)+'</div>';return;}if(!WM_ORDER_ROWS.length){b.innerHTML='<div class="empty">No orders found.</div>';return;}b.innerHTML=WM_ORDER_ROWS.map(function(o){var it=Array.isArray(o.items)?o.items:[];var label=it.length?(it[0].name||"Marketplace order"):"Marketplace order";return '<div class="card" style="padding:12px;margin:9px 0"><div class="row" style="justify-content:space-between"><b>'+esc(label)+'</b><span class="badge warn">'+esc(o.status||"processing")+'</span></div><div class="muted">'+esc(o.order_code||o.id)+' · '+money(o.total)+' '+esc(o.currency||"USD")+'</div><div class="muted">Customer ID: '+esc(String(o.user_id).slice(0,8))+' · '+dt(o.created_at)+'</div><button class="btn sm" style="margin-top:8px" onclick="openOrderWorkspace(\''+esc(o.id)+'\')">Open order chat & delivery</button></div>';}).join("");}
+var WM_ADMIN_TAB="deposits",WM_ADMIN_QUEUE=null,WM_ADMIN_LOADING=false,WM_ADMIN_ERROR="",WM_PAYMENT_METHODS=[],WM_PENDING_DEPOSIT_KEY=null,WM_PENDING_DEPOSIT_PROOF_PATH=null,WM_PENDING_WITHDRAWAL_KEY=null,WM_CREDIT_QUERY="",WM_CREDIT_USERS=[],WM_CREDIT_SELECTED=null,WM_CREDIT_ERROR="";
+function loadAdminWalletQueue(tab){WM_ADMIN_TAB=tab||"deposits";WM_ADMIN_LOADING=true;WM_ADMIN_ERROR="";render();WMAuth.getAdminWalletQueue().then(function(x){WM_ADMIN_QUEUE=x||{deposits:[],withdrawals:[]};}).catch(function(e){WM_ADMIN_ERROR=e.message;}).finally(function(){WM_ADMIN_LOADING=false;render();});}
+function openManualCredit(){WM_ADMIN_TAB="manual-credit";WM_CREDIT_QUERY="";WM_CREDIT_USERS=[];WM_CREDIT_SELECTED=null;WM_CREDIT_ERROR="";render();}
+async function searchManualCreditUsers(){var el=document.getElementById("wmCreditSearch");WM_CREDIT_QUERY=el?el.value.trim():WM_CREDIT_QUERY;if(WM_CREDIT_QUERY.length<2){WM_CREDIT_ERROR="Enter at least 2 characters.";render();return;}WM_CREDIT_ERROR="Searching…";render();try{WM_CREDIT_USERS=await WMAuth.searchWalletUsers(WM_CREDIT_QUERY)||[];WM_CREDIT_ERROR=WM_CREDIT_USERS.length?"":"No matching customers found.";}catch(e){WM_CREDIT_ERROR=e.message||"Search failed.";WM_CREDIT_USERS=[];}render();}
+function selectManualCreditUser(id){WM_CREDIT_SELECTED=WM_CREDIT_USERS.find(function(u){return u.user_id===id;})||null;render();}
+function clearManualCreditSelection(){WM_CREDIT_SELECTED=null;render();}
+async function submitManualCredit(){if(!WM_CREDIT_SELECTED)return;var amount=Number(document.getElementById("wmCreditAmount").value),reason=document.getElementById("wmCreditReason").value.trim();if(!Number.isFinite(amount)||amount<=0||amount>1000000||Math.round(amount*100)!==amount*100){toast("Enter a valid amount.");return;}if(!reason){toast("Enter a reason.");return;}if(!confirm("Add "+money(amount)+" to @"+WM_CREDIT_SELECTED.username+" wallet? This cannot be automatically reversed."))return;try{var r=await WMAuth.adminCreditWallet(WM_CREDIT_SELECTED.user_id,amount,reason);toast("Balance added. New balance: "+money(Number(r.balance)||0));WM_CREDIT_SELECTED.balance=r.balance;WM_CREDIT_USERS=await WMAuth.searchWalletUsers(WM_CREDIT_QUERY)||[];WM_CREDIT_SELECTED=WM_CREDIT_USERS.find(function(u){return u.user_id===r.user_id;})||null;render();}catch(e){toast(e.message||"Could not add balance.");}}
+function loadPaymentMethods(){WM_ADMIN_TAB="methods";WM_ADMIN_ERROR="";render();WMAuth.getPaymentMethods().then(function(x){WM_PAYMENT_METHODS=Array.isArray(x)?x:[];}).catch(function(e){WM_ADMIN_ERROR=e.message;}).finally(render);}
+function addPaymentMethod(){if(WM_PAYMENT_METHODS.length>=10){toast("Maximum 10 methods.");return;}WM_PAYMENT_METHODS.push({id:crypto.randomUUID(),name:"",details:"",instructions:"",active:true});render();}
+function removePaymentMethod(i){WM_PAYMENT_METHODS.splice(i,1);render();}
+async function savePaymentMethodsFromForm(){var next=WM_PAYMENT_METHODS.map(function(m,i){return{id:m.id||crypto.randomUUID(),name:document.getElementById("pmn"+i).value.trim(),details:document.getElementById("pmd"+i).value.trim(),instructions:document.getElementById("pmi"+i).value.trim(),active:document.getElementById("pma"+i).checked};});try{WM_PAYMENT_METHODS=await WMAuth.savePaymentMethods(next);toast("Payment methods saved.");render();}catch(e){toast(e.message||"Save failed.");}}
+async function reviewWalletRequest(kind,id,decision){if(!confirm("Confirm "+decision+" this "+kind+" request?"))return;try{if(kind==="deposit")await WMAuth.reviewDeposit(id,decision);else await WMAuth.reviewWithdrawal(id,decision);WM_ADMIN_QUEUE=null;ME=await WMServerSession.refresh();WM_ACCOUNT_ACTIVITY=null;toast("Request updated.");loadAdminWalletQueue(WM_ADMIN_TAB);}catch(e){toast(e.message||"Review failed.");}}
+async function viewDepositProof(id){try{var u=await WMAuth.getDepositProofUrl(id);if(!u)throw new Error("No proof file attached.");openSheet('<h3>Private deposit proof</h3><p class="muted">Temporary link expires shortly.</p><a class="btn" target="_blank" rel="noopener" href="'+esc(u)+'">Open proof</a>');}catch(e){toast(e.message||"Could not open proof.");}}
 /* products */
 function aProducts(){
   var all = API.prods(), ps = [];
@@ -3179,6 +3170,20 @@ function migrate(){
   if (uc) DB.set("users", us);
 }
 
+var WM_NOTIFICATIONS=[],WM_NOTIFICATIONS_LOADING=false;
+function vNotifications(){return '<div class="sec pad"><h2>Notifications</h2><button class="btn xs ghost" onclick="markAllNotifications()">Mark all read</button></div><div class="pad"><div id="wmNotifications"><div class="empty">Loading notifications…</div></div></div>';}
+async function refreshNotificationCount(){try{var a=await WMAuth.getNotifications();WM_NOTIFICATIONS=a;var n=a.filter(function(x){return !x.read_at;}).length;var b=document.getElementById("notificationCount");if(b){b.textContent=n>99?"99+":String(n);b.style.display=n?"grid":"none";}document.querySelectorAll("[data-order-delivery-badge]").forEach(function(el){var id=el.getAttribute("data-order-delivery-badge"),unread=a.some(function(x){return x.type==="order_delivery"&&x.entity_id===id&&!x.read_at;});el.style.display=unread?"inline-flex":"none";});}catch(e){}}
+async function loadNotifications(){var b=document.getElementById("wmNotifications");if(!b||WM_NOTIFICATIONS_LOADING)return;WM_NOTIFICATIONS_LOADING=true;try{WM_NOTIFICATIONS=await WMAuth.getNotifications();var h="";if(!WM_NOTIFICATIONS.length)h='<div class="empty">You are all caught up. No notifications yet.</div>';WM_NOTIFICATIONS.forEach(function(n,i){h+='<div class="notif-row '+(!n.read_at?'unread':'')+'"><div class="notif-num">'+(i+1)+'</div><div class="notif-content"><b>'+esc(n.title)+'</b><p>'+esc(n.body||"")+'</p><div class="muted">'+supportDate(n.created_at)+' · '+(!n.read_at?'Unread':'Read')+'</div>'+(n.link==='inbox'?'<button class="btn xs ghost" style="margin-top:8px" onclick="openNotification(\''+esc(n.id)+'\',\'inbox\')">Open support chat</button>':n.link==='admin'?'<button class="btn xs ghost" style="margin-top:8px" onclick="openNotification(\''+esc(n.id)+'\',\'admin\')">Open admin inbox</button>':'')+'</div></div>';});b.innerHTML=h;refreshNotificationCount();}catch(e){b.innerHTML='<div class="card" style="padding:12px">'+esc(e.message||"Could not load notifications.")+'</div>';}finally{WM_NOTIFICATIONS_LOADING=false;}}
+async function openNotification(id,route){try{await WMAuth.markNotificationRead(id);await refreshNotificationCount();go(route);}catch(e){toast(e.message||"Could not open notification.");}}
+async function markAllNotifications(){try{await WMAuth.markAllNotificationsRead();await loadNotifications();await refreshNotificationCount();toast("All notifications marked as read.");}catch(e){toast(e.message||"Could not update notifications.");}}
+setInterval(function(){if(!ME)return;refreshNotificationCount();if(ROUTE.n==="inbox")loadCustomerSupport(true);if(ROUTE.n==="admin")loadAdminSupport(true);},15000);
+
+var WM_ADMIN_SUPPORT=[],WM_ADMIN_SUPPORT_LOADING=false,WM_ADMIN_SUPPORT_ERROR="";
+function supportAttachmentHtml(m){if(!m||!m.attachment_url)return "";var n=esc(m.attachment_name||"Download attachment"),u=esc(m.attachment_url),d=esc(m.attachment_download_url||m.attachment_url),ty=String(m.attachment_type||"");if(ty.indexOf("image/")===0)return '<a href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" alt="'+n+'" style="display:block;max-width:220px;max-height:220px;object-fit:contain;border-radius:12px;margin-top:7px"></a><a href="'+d+'" target="_blank" rel="noopener" style="display:block;margin-top:6px;color:inherit">⬇ Download '+n+'</a>';return '<a href="'+d+'" target="_blank" rel="noopener" style="display:block;margin-top:7px;color:inherit">📎 '+n+' · Download</a>';}
+function renderAdminSupport(){var b=document.getElementById("wmAdminSupportInbox");if(!b)return;if(WM_ADMIN_SUPPORT_ERROR){b.innerHTML='<div class="card" style="padding:12px">'+esc(WM_ADMIN_SUPPORT_ERROR)+'</div>';return;}if(!WM_ADMIN_SUPPORT.length){b.innerHTML='<div class="empty">No customer messages yet.</div>';return;}var h='';WM_ADMIN_SUPPORT.forEach(function(t){h+='<div class="card" style="padding:12px;margin:10px 0"><b>Customer · '+esc(t.user_id.slice(0,8))+'</b><div class="muted">'+esc(t.status)+' · '+supportDate(t.updated_at)+'</div>';(t.messages||[]).forEach(function(m){var fromCustomer=(m.sender_type||"customer")!=="admin";h+='<div class="chat '+(fromCustomer?'me':'them')+'"><div class="who">'+(fromCustomer?'Customer · Sent':'Admin · Sent')+'</div><div class="bub">'+esc(m.body||'')+supportAttachmentHtml(m)+'<div class="t">'+supportDate(m.created_at)+'</div></div></div>';});h+='<div class="field"><textarea id="wmReply_'+esc(t.id)+'" rows="2" maxlength="4000" placeholder="Reply…"></textarea><input id="wmReplyFile_'+esc(t.id)+'" type="file" accept="*/*" style="margin-top:8px"></div><button class="btn sm" onclick="sendAdminSupportReply(\''+esc(t.id)+'\')">Send reply</button></div>';});b.innerHTML=h;}
+async function loadAdminSupport(force){if(WM_ADMIN_SUPPORT_LOADING||(!force&&WM_ADMIN_SUPPORT.length))return;WM_ADMIN_SUPPORT_LOADING=true;WM_ADMIN_SUPPORT_ERROR="";try{WM_ADMIN_SUPPORT=await WMAuth.getAdminSupportInbox();}catch(e){WM_ADMIN_SUPPORT_ERROR=e.message||"Could not load inbox.";}finally{WM_ADMIN_SUPPORT_LOADING=false;renderAdminSupport();}}
+async function sendAdminSupportReply(id){var el=document.getElementById("wmReply_"+id),fi=document.getElementById("wmReplyFile_"+id),v=el?el.value.trim():"",file=fi&&fi.files?fi.files[0]:null;if(!v&&!file){toast("Write a reply or attach a file.");return;}try{await WMAuth.adminReplySupport(id,v,file);toast("Reply sent.");await loadAdminSupport(true);}catch(e){toast(e.message||"Reply failed.");}}
+
 /* ---------------- boot ---------------- */
 (function boot(){
   try{ seed(); }catch(e){}
@@ -3194,6 +3199,47 @@ function migrate(){
   if (lb) lb.textContent = (LANG === "en") ? "EN" : "\u4E2D";
   go("home");
 })();
+
+window.wmInitializeSupabase = async function(){
+  try{
+    if (!window.WMAuth || !window.WMServerSession) throw new Error("Secure account modules did not load.");
+    const catalog = await window.WMAuth.getCatalog();
+    WM_REMOTE_CATALOG.categories = catalog.categories || [];
+    WM_REMOTE_CATALOG.products = catalog.products || [];
+    WM_REMOTE_CATALOG.ready = true;
+    ME = await window.WMServerSession.get();
+    refresh(); render();
+    window.WMAuth.onAuthStateChange(async function(event){
+      if (event === "SIGNED_OUT"){ ME = null; refresh(); render(); return; }
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED"){
+        try{ ME = await window.WMServerSession.get(); }catch(e){ ME = null; }
+        refresh(); render();
+      }
+      if (event === "PASSWORD_RECOVERY"){
+        go("me");
+        openSheet('<h2>Reset password</h2><div class="field"><label>New password</label><input id="rsP" type="password" autocomplete="new-password"></div><button class="btn" onclick="resetPass()">Update password</button>');
+      }
+    });
+  }catch(e){
+    WM_REMOTE_CATALOG.ready = true;
+    WM_REMOTE_CATALOG.error = e.message || "Secure catalogue unavailable.";
+    render();
+  }
+};
+window.wmSupabaseLoadFailed = function(error){
+  WM_REMOTE_CATALOG.ready = true;
+  WM_REMOTE_CATALOG.error = (error && error.message) ? error.message : "Secure account modules could not load.";
+  render();
+};
+</script>
+<script type="module">
+try {
+  await import("./supabase/frontend/auth-client.js");
+  await import("./supabase/frontend/session-adapter.js");
+  if (window.wmInitializeSupabase) await window.wmInitializeSupabase();
+} catch (error) {
+  if (window.wmSupabaseLoadFailed) window.wmSupabaseLoadFailed(error);
+}
 </script>
 </body>
 </html>
