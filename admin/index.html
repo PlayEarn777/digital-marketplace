@@ -91,6 +91,12 @@ button{background:linear-gradient(112deg,#8B5CF6,#22D3EE)!important;color:#08081
 <section id="login" class="panel login">
 <div class="pill">PRIVATE ADMIN ACCESS</div><h1>Welcome back</h1><p>Sign in with your existing administrator account. Access is verified by the backend.</p>
 <form id="loginForm"><label>Email<input id="email" class="field" type="email" autocomplete="username" required></label><label>Password<input id="password" class="field" type="password" autocomplete="current-password" required></label><button id="loginBtn" class="wide">Sign in securely</button></form>
+<div class="panel" style="margin-top:16px">
+<strong>First-time MAIN owner setup</strong>
+<p class="small">After creating your account on the customer website, sign in above. If this is the first owner account, enter the one-time OWNER_BOOTSTRAP_SECRET configured in MAIN Supabase. Ownership can only be claimed once.</p>
+<label>Owner setup secret<input id="ownerBootstrapSecret" class="field" type="password" autocomplete="off" placeholder="Enter the MAIN owner setup secret"></label>
+<button id="claimOwnerBtn" class="secondary wide" type="button">Claim initial owner access</button>
+</div>
 <div id="loginMsg" class="notice" role="status">Connect to the production MAIN environment.</div>
 </section>
 <section id="dashboard" class="hidden">
@@ -159,7 +165,7 @@ async function verifyAdmin(session){
  const {data,error}=await supabase.functions.invoke('wallet-operations',{body:{action:'get_admin_wallet_queue'}});
  if(error||!data||data.error){
   $('connection').textContent='Admin permission check failed. '+(error?.message||data?.error||'Access was not confirmed.');
-  await supabase.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('Your account could not be verified as an administrator. Please check the account or contact the project owner.');return;
+  $('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('This account is signed in but is not an administrator yet. If it is the first MAIN owner account, use the one-time owner setup below.');return;
  }
  $('connection').textContent='Connected to MAIN production backend. Administrator permission confirmed.';
  updatePushStatus();
@@ -171,6 +177,19 @@ $('loginForm').addEventListener('submit',async e=>{
  $('loginBtn').disabled=false;
  if(error){message(error.message);return}
  await verifyAdmin(data.session);
+});
+$('claimOwnerBtn').addEventListener('click',async()=>{
+ const secret=$('ownerBootstrapSecret').value.trim();
+ if(!secret){message('Enter the one-time OWNER_BOOTSTRAP_SECRET from MAIN Supabase.');return}
+ $('claimOwnerBtn').disabled=true;message('Verifying the one-time MAIN owner setup…');
+ try{
+  const {data,error}=await supabase.functions.invoke('owner-bootstrap',{body:{bootstrap_secret:secret}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||'Owner setup could not be completed.');
+  $('ownerBootstrapSecret').value='';
+  await supabase.auth.signOut();
+  message(data?.message||'Initial owner access claimed. Sign in again to open the admin panel.');
+ }catch(e){message(e.message||String(e))}
+ finally{$('claimOwnerBtn').disabled=false}
 });
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('You have signed out.')});
 const modules={
