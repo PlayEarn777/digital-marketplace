@@ -5,6 +5,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tMI1eO5SGgRL8pWt8GJpzQ_ne3k4Lsy
 const PROFILE_SETUP_URL = SUPABASE_URL + "/functions/v1/profile-setup";
 const CURRENT_PROFILE_URL = SUPABASE_URL + "/functions/v1/current-profile";
 const ACCOUNT_ACTIVITY_URL = SUPABASE_URL + "/functions/v1/account-activity";
+const CATALOG_PURCHASE_URL = SUPABASE_URL + "/functions/v1/catalog-purchase";
 const REDIRECT_URL = "https://playearn777.github.io/digital-marketplace/";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -157,6 +158,20 @@ export const WMAuth = {
       .filter(row => activeCategoryIds.has(row.category_id))
       .map(row => ({ ...(row.data || {}), id: row.id, cat: row.category_id }));
     return { categories, products };
+  },
+
+  async buyCatalogItem(productId, quantity, requestKey) {
+    const session = await currentSession();
+    if (!session?.access_token) throw new Error("Sign in before purchasing.");
+    if (typeof productId !== "string" || !productId.trim() || productId.length > 180) throw new Error("Invalid product.");
+    const qty = Number(quantity);
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > 1000) throw new Error("Quantity must be between 1 and 1000.");
+    if (typeof requestKey !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) throw new Error("Invalid purchase request key.");
+    const result = await postWithToken(CATALOG_PURCHASE_URL, session.access_token, {
+      action: "buy_catalog_item", product_id: productId, quantity: qty, request_key: requestKey
+    });
+    if (!result.data || !result.data.order_id) throw new Error("Purchase confirmation was incomplete.");
+    return result.data;
   },
 
   async getAccountActivity(limit = 50) {

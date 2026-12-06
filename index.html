@@ -1792,50 +1792,36 @@ function qty(d){
   if (tt) tt.textContent = money(priceFor(p) * QTY);
   buzz();
 }
-function buy(pid){
-  toast("Secure checkout is not connected yet. No local wallet or order changes were made.");
-  return;
+function newPurchaseRequestKey(){
+  if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+  var b = new Uint8Array(16); window.crypto.getRandomValues(b);
+  b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+  var h = Array.from(b, function(x){ return x.toString(16).padStart(2,"0"); }).join("");
+  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+async function buy(pid){
   var p = API.findProd(pid); if (!p) return;
   if (!ME){ AUTHMODE = "login"; go("me"); toast(t("signin")); return; }
-  var total = Math.round(priceFor(p) * QTY * 100) / 100;
-  if ((ME.balance || 0) < total){ toast(t("nobal")); go("wallet"); return; }
-  if ((p.stock || 0) < QTY){ toast(t("nostock")); return; }
-  ME.balance = Math.round((ME.balance - total) * 100) / 100;
-  API.putUser(ME);
-  var paid = priceFor(p);
-  var base = officialPrice(p);
-  var profit = Math.round((paid - base) * QTY * 100) / 100;
-  if (profit < 0) profit = 0;
-  var ref = referrerOf(ME);
-  var order = {id:oid(), uid:ME.id, uname:ME.username, pid:p.id, pname:p.name,
-    qty:QTY, price:paid, total:total, official:Math.round(base * QTY * 100) / 100,
-    profit:profit, refBy:(ref ? ref.ref : ""), refTo:(ref ? ref.id : ""),
-    status:"processing", created:now()};
-  var os = API.orders(); os.unshift(order); DB.set("orders", os);
-  // the referrer earns the markup difference on every sale made through their link
-  if (ref && profit > 0){
-    ref.balance = Math.round(((Number(ref.balance) || 0) + profit) * 100) / 100;
-    ref.earned = Math.round(((Number(ref.earned) || 0) + profit) * 100) / 100;
-    API.putUser(ref);
-  }
-  var all = API.prods();
-  for (var i=0;i<all.length;i++){
-    if (all[i].id === p.id){ all[i].stock = (all[i].stock||0) - QTY; all[i].sold = (all[i].sold||0) + QTY; }
-  }
-  DB.set("prods", all);
-  refresh(); buzz("ok");
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\u2705 ' + t("orderplaced") + '</h2>' +
-    '<div class="field" style="margin-top:8px"><label>' + t("orderid") + '</label>' +
-    '<div class="copy"><span>' + order.id + '</span>' +
-    '<button class="btn xs" onclick="copyTxt(\'' + order.id + '\')">' + t("copy") + '</button></div></div>' +
-    '<div class="card" style="padding:12px;margin:12px 0"><b style="font-size:13px">' + esc(L(p.name)) + '</b>' +
-    '<div class="muted">' + QTY + ' \u00D7 ' + money(order.price) + ' = ' + money(order.total) + '</div>' +
-    '<div class="prog" style="margin-top:8px"><i style="width:45%"></i></div>' +
-    '<div class="muted" style="margin-top:6px">' + t("status_processing") + '</div></div>' +
-    '<p class="muted">' + t("slow") + '</p>' +
-    '<button class="btn ghost" onclick="closeSheet();go(\'inbox\')">\uD83D\uDCAC ' + t("support") + '</button>' +
-    '<button class="btn" style="margin-top:9px" onclick="closeSheet();go(\'orders\')">\uD83D\uDCE6 ' + t("orders") + '</button>');
-  go("product", pid);
+  if (WM_AUTH_BUSY) return;
+  var quantity = QTY;
+  if ((p.stock || 0) < quantity){ toast(t("nostock")); return; }
+  WM_AUTH_BUSY = true;
+  try{
+    var result = await window.WMAuth.buyCatalogItem(pid, quantity, newPurchaseRequestKey());
+    ME = await window.WMServerSession.refresh();
+    var catalog = await window.WMAuth.getCatalog();
+    WM_REMOTE_CATALOG.categories = catalog.categories || [];
+    WM_REMOTE_CATALOG.products = catalog.products || [];
+    render();
+    var code = result.order_code || result.order_id;
+    openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\u2705 '+t("orderplaced")+'</h2>'+
+      '<div class="field"><label>'+t("orderid")+'</label><div class="copy"><span>'+esc(code)+'</span>'+
+      '<button class="btn xs" onclick="copyTxt(\''+esc(code)+'\')">'+t("copy")+'</button></div></div>'+
+      '<div class="card" style="padding:12px;margin:12px 0"><b>'+esc(L(p.name))+'</b><div class="muted">'+quantity+' × '+money(result.unit_price)+' = '+money(result.total)+'</div>'+
+      '<span class="badge warn">'+esc(result.status || "processing")+'</span></div>'+
+      '<button class="btn" onclick="closeSheet();go(\'home\')">OK</button>');
+  }catch(e){ toast(e.message || "Purchase could not be completed."); }
+  finally{ WM_AUTH_BUSY = false; }
 }
 
 /* ---------------- orders ---------------- */
