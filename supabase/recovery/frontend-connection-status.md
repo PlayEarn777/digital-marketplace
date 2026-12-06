@@ -53,3 +53,16 @@ Updated: 2026-12-06
 - No localStorage role or balance is used for administrative authorization.
 - No real deposit, withdrawal, approval, or payout was performed. Payment methods remain unconfigured until a trusted administrator saves them.
 - Integration branch only; live website remains unchanged.
+
+
+## Telegram account linking (2026-12-06)
+
+- Added one-time Telegram link challenges. Tokens are generated server-side, stored only as SHA-256 hashes, expire after 10 minutes, and are limited to three creations per user per ten-minute window.
+- Telegram identity is bound using Telegram's numeric sender ID from a webhook update, never a username supplied by the user.
+- The webhook verifies Telegram's X-Telegram-Bot-Api-Secret-Token header before processing messages.
+- Added authenticated Edge Function to create and check link challenges, public Telegram webhook handler with JWT verification disabled (Telegram authenticates by secret header), and authenticated owner/admin-only webhook setup endpoint.
+- Marketplace profile includes a Connect Telegram flow. Admin screen includes Configure Telegram bot webhook.
+- Bot token and webhook secret remain server-side in Supabase secrets; no token is committed to GitHub or frontend code.
+- Requires TELEGRAM_WEBHOOK_SECRET to be added privately to Supabase Edge Function Secrets before the admin can configure the Telegram webhook.
+- No Telegram webhook was registered and no real Telegram account was linked during this code change.
+- Integration branch only; live website remains unchanged.

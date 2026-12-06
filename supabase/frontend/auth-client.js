@@ -7,6 +7,8 @@ const CURRENT_PROFILE_URL = SUPABASE_URL + "/functions/v1/current-profile";
 const ACCOUNT_ACTIVITY_URL = SUPABASE_URL + "/functions/v1/account-activity";
 const CATALOG_PURCHASE_URL = SUPABASE_URL + "/functions/v1/catalog-purchase";
 const WALLET_OPERATIONS_URL = SUPABASE_URL + "/functions/v1/wallet-operations";
+const TELEGRAM_ACCOUNT_URL = SUPABASE_URL + "/functions/v1/telegram-account";
+const TELEGRAM_WEBHOOK_SETUP_URL = SUPABASE_URL + "/functions/v1/telegram-webhook-setup";
 const REDIRECT_URL = "https://playearn777.github.io/digital-marketplace/";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -197,6 +199,10 @@ export const WMAuth = {
   async reviewWithdrawal(id,decision) { return this.walletAction({action:"review_withdrawal",withdrawal_id:id,decision}); },
   async savePaymentMethods(methods) { return this.walletAction({action:"save_payment_methods",methods}); },
   async getDepositProofUrl(id) { const x=await this.walletAction({action:"get_deposit_proof_url",deposit_id:id}); return x?.signed_url||""; },
+
+  async createTelegramLink() { const session=await currentSession(); if(!session?.access_token)throw new Error("Sign in required."); const r=await postWithToken(TELEGRAM_ACCOUNT_URL,session.access_token,{action:"create_link"}); return r.data; },
+  async getTelegramLinkStatus() { const session=await currentSession(); if(!session?.access_token)return {linked:false}; const r=await postWithToken(TELEGRAM_ACCOUNT_URL,session.access_token,{action:"status"}); return r.data||{linked:false}; },
+  async setupTelegramWebhook() { const session=await currentSession(); if(!session?.access_token)throw new Error("Sign in required."); return postWithToken(TELEGRAM_WEBHOOK_SETUP_URL,session.access_token,{}); },
   async createDeposit({ amount, paymentMethod, paymentReference, proofPath, requestKey }) {
     const session = await currentSession();
     if (!session?.access_token || !session.user?.id) throw new Error("Sign in before requesting a deposit.");
