@@ -102,6 +102,7 @@ button{background:linear-gradient(112deg,#8B5CF6,#22D3EE)!important;color:#08081
 <section id="dashboard" class="hidden">
 <div class="top"><div><div class="status">● SECURE SESSION</div><h1>Control center</h1><p>Manage your marketplace from one independent panel.</p></div><button id="logout" class="secondary">Sign out</button></div>
 <div class="panel"><strong>Backend connection</strong><p id="connection">Checking administrator permissions…</p></div>
+<div class="panel" id="telegramPanel"><strong>Telegram bot connection</strong><p id="telegramStatus">The Telegram bot can serve only one active webhook. When you are ready to move it from TEST to MAIN, use this one-time switch.</p><button id="configureTelegram" class="secondary" type="button">Switch Telegram webhook to MAIN</button></div>
 <div class="panel" id="pushPanel"><strong>Android & PC push alerts</strong><p id="pushStatus">Enable notifications separately on each device (Android phone and PC) to receive new orders, customer messages and wallet alerts even when the admin panel is closed.</p><button id="enablePush" class="secondary" type="button">Enable push on this device</button></div>
 <h2 class="section-title">Management modules</h2>
 <div class="grid" id="moduleGrid">
@@ -134,7 +135,7 @@ async function updatePushStatus(){
  const button=$('enablePush'),status=$('pushStatus');if(!button||!status)return;
  if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){button.disabled=true;status.textContent='Push notifications are not supported by this browser. Use Chrome on Android or a supported desktop browser.';return}
  const {data,error}=await supabase.functions.invoke('admin-push',{body:{action:'status'}});
- if(error){status.textContent='Push setup is not ready yet. '+error.message;return}
+ if(error){button.disabled=true;status.textContent='Background push setup is pending MAIN VAPID credentials. In-panel alerts still work while this admin panel is open.';return}
  const sub=await (await navigator.serviceWorker.ready).pushManager.getSubscription();
  const enabled=!!sub&&!!data?.enabled;
  button.textContent=enabled?'Disable push on this device':'Enable push on this device';
@@ -160,6 +161,16 @@ async function togglePush(){
  }catch(e){status.textContent=e.message||String(e)}finally{button.disabled=false}
 }
 $('enablePush')?.addEventListener('click',togglePush);
+$('configureTelegram').addEventListener('click',async()=>{
+ if(!confirm('Switch the shared Telegram bot webhook from TEST to MAIN? Telegram webhook-based testing on TEST will stop. Continue?'))return;
+ const button=$('configureTelegram'),status=$('telegramStatus');button.disabled=true;status.textContent='Registering the MAIN webhook with Telegram…';
+ try{
+  const {data,error}=await supabase.functions.invoke('telegram-webhook-setup',{body:{}});
+  if(error||data?.error)throw new Error(data?.error||error?.message||'Telegram webhook setup failed.');
+  status.textContent='Telegram webhook is now connected to MAIN.';
+ }catch(e){status.textContent='Could not switch Telegram webhook: '+(e.message||String(e))}
+ finally{button.disabled=false}
+});
 async function verifyAdmin(session){
  $('login').classList.add('hidden');$('dashboard').classList.remove('hidden');$('connection').textContent='Verifying administrator permissions…';
  const {data,error}=await supabase.functions.invoke('wallet-operations',{body:{action:'get_admin_wallet_queue'}});
