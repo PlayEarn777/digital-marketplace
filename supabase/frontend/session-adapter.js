@@ -79,8 +79,13 @@ export const WMServerSession = Object.freeze({
     return null;
   },
 
+  async getActivity(limit = 50) {
+    if (!window.WMAuth) throw new Error("Authentication client is not loaded.");
+    return window.WMAuth.getAccountActivity(limit);
+  },
+
   async refresh() {
-    return this.get();
+    return window.WMServerSession.get();
   }
 });
 

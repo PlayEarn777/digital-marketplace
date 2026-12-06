@@ -4,6 +4,7 @@ const SUPABASE_URL = "https://svnhtntphdbmcyshrcgk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tMI1eO5SGgRL8pWt8GJpzQ_ne3k4Lsy";
 const PROFILE_SETUP_URL = SUPABASE_URL + "/functions/v1/profile-setup";
 const CURRENT_PROFILE_URL = SUPABASE_URL + "/functions/v1/current-profile";
+const ACCOUNT_ACTIVITY_URL = SUPABASE_URL + "/functions/v1/account-activity";
 const REDIRECT_URL = "https://playearn777.github.io/digital-marketplace/";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -125,6 +126,17 @@ export const WMAuth = {
     if (!session?.access_token) return null;
     const profile = await loadCurrentProfile(session.access_token);
     return { user: session.user, session, profile };
+  },
+
+  async getAccountActivity(limit = 50) {
+    const session = await currentSession();
+    if (!session?.access_token) return null;
+    const safeLimit = Number(limit);
+    if (!Number.isInteger(safeLimit) || safeLimit < 1 || safeLimit > 100) {
+      throw new Error("Activity limit must be between 1 and 100.");
+    }
+    const result = await postWithToken(ACCOUNT_ACTIVITY_URL, session.access_token, { limit: safeLimit });
+    return result.activity;
   },
 
   async requestPasswordReset(email) {
