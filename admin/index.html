@@ -384,7 +384,7 @@ async function openCatalogue(kind){
    const host=$('productFolderBrowser');if(!host)return;
    const chosen=categoryRows.find(x=>x.id===selectedCategoryId);
    if(!chosen){
-    const categoryButtons=categoryRows.map(x=>{const count=rows.filter(r=>String(r.category_id)===String(x.id)).length;return '<button type="button" class="secondary" data-product-category="'+esc(x.id)+'" style="text-align:left;padding:12px;min-width:190px">'+esc(x.data?.name?.en||x.data?.name||x.id)+' <span class="count">('+count+' products)</span></button>'}).join('');
+    const categoryButtons=[...categoryRows].map(x=>({x,count:rows.filter(r=>String(r.category_id)===String(x.id)).length})).sort((a,b)=>b.count-a.count).map(({x,count})=>'<button type="button" class="secondary" data-product-category="'+esc(x.id)+'" style="text-align:left;padding:12px;min-width:190px">'+esc(x.data?.name?.en||x.data?.name||x.id)+' <span class="count">('+count+' products)</span></button>').join('');
     host.innerHTML='<div class="tile"><h3>Choose a category</h3><p class="small">Select a category below to open its subcategory folders and products.</p><div style="display:flex;gap:9px;flex-wrap:wrap">'+categoryButtons+'</div></div>';
     host.querySelectorAll('[data-product-category]').forEach(btn=>btn.onclick=()=>{selectedCategoryId=btn.dataset.productCategory;selectedSubcategory=null;productSearch='';renderProductBrowser()});
     return;
