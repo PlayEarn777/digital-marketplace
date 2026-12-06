@@ -1258,9 +1258,11 @@ function seed(){
 }
 
 /* ---------------- api ---------------- */
+var WM_REMOTE_CATALOG = {ready:false, categories:[], products:[], error:""};
+var WM_AUTH_BUSY = false;
 var API = {
-  cats: function(){ return DB.get("cats", []); },
-  prods: function(){ return DB.get("prods", []); },
+  cats: function(){ return WM_REMOTE_CATALOG.ready ? WM_REMOTE_CATALOG.categories : []; },
+  prods: function(){ return WM_REMOTE_CATALOG.ready ? WM_REMOTE_CATALOG.products : []; },
   users: function(){ return DB.get("users", []); },
   orders: function(){ return DB.get("orders", []); },
   deps: function(){ return DB.get("deps", []); },
@@ -1326,47 +1328,16 @@ function canEnterAdmin(){
 /* ---------------- session ---------------- */
 var ME = null;
 function refresh(){
-  ME = API.me();
+  if (ME && ME.trustedProfile !== true) ME = null;
   var b = document.getElementById("balVal");
   if (b) b.textContent = ME ? (Math.round(ME.balance*100)/100).toFixed(2) : "0.00";
 }
-function login(user, pass){
-  var all = API.users();
-  for (var i=0;i<all.length;i++){
-    var u = all[i];
-    if (String(u.username).toLowerCase() === String(user).toLowerCase() && u.password === pass){
-      localStorage.setItem("wm_session", u.id); refresh(); return true;
-    }
-  }
-  return false;
+function login(){ toast("Use secure email sign-in."); return false; }
+function signup(){ toast("Use secure account registration."); return false; }
+async function logout(){
+  try{ await window.WMServerSession.signOut(); ME = null; refresh(); go("home"); toast("Signed out."); }
+  catch(e){ toast(e.message || "Sign out failed."); }
 }
-function signup(user, email, pass){
-  if (!user || !pass){ toast(t("fillall")); return false; }
-  var all = API.users();
-  for (var i=0;i<all.length;i++){
-    if (String(all[i].username).toLowerCase() === String(user).toLowerCase()){
-      toast(t("taken")); return false;
-    }
-  }
-  var hasMain = false;
-  for (var j=0;j<all.length;j++){ if (all[j].role === "main" || all[j].role === "equal") hasMain = true; }
-  var u = {
-    id: "u" + now(),
-    username: user, email: email, password: pass,
-    balance: 0,
-    role: hasMain ? "user" : "main",
-    perms: hasMain ? [] : PERMKEYS.slice(),
-    ref: String(user).toUpperCase().slice(0,5) + (Math.floor(Math.random()*900)+100),
-    refBy: localStorage.getItem("wm_ref") || "",
-    markup: 0, tg: (tgUser && tgUser.id) ? String(tgUser.id) : "",
-    created: now()
-  };
-  all.push(u); DB.set("users", all);
-  localStorage.setItem("wm_session", u.id); refresh();
-  if (u.role === "main") toast(t("adminUnlocked"));
-  return true;
-}
-function logout(){ localStorage.removeItem("wm_session"); ME = null; refresh(); go("home"); }
 
 /* ---------------- pricing ---------------- */
 /* the price a visitor sees: the official price, plus the markup of the
@@ -1714,6 +1685,8 @@ function vHome(){
 
 /* ---------------- categories ---------------- */
 function vCats(){
+  if (!WM_REMOTE_CATALOG.ready) return '<div class="pad"><div class="card" style="padding:16px">Loading secure catalogue…</div></div>';
+  if (WM_REMOTE_CATALOG.error) return '<div class="pad"><div class="card" style="padding:16px">Catalogue unavailable: ' + esc(WM_REMOTE_CATALOG.error) + '</div></div>';
   var cats = API.cats(), prods = API.prods();
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("cats") + '</h2></div><div class="pad">';
   for (var i=0;i<cats.length;i++){
@@ -1820,6 +1793,8 @@ function qty(d){
   buzz();
 }
 function buy(pid){
+  toast("Secure checkout is not connected yet. No local wallet or order changes were made.");
+  return;
   var p = API.findProd(pid); if (!p) return;
   if (!ME){ AUTHMODE = "login"; go("me"); toast(t("signin")); return; }
   var total = Math.round(priceFor(p) * QTY * 100) / 100;
@@ -1866,6 +1841,7 @@ function buy(pid){
 /* ---------------- orders ---------------- */
 function vOrders(){
   if (!ME) return authBlock();
+  return '<div class="pad"><div class="card" style="padding:16px"><b>Order history is being connected.</b><p class="muted">Local order records are not treated as verified purchases.</p></div></div>';
   var all = API.orders(), h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("orders") + '</h2></div><div class="pad">';
   var n = 0;
   for (var i=0;i<all.length;i++){
@@ -1890,6 +1866,7 @@ function vOrders(){
 /* ---------------- wallet ---------------- */
 function vWallet(){
   if (!ME) return authBlock();
+  return '<div class="pad"><div class="card" style="padding:16px"><b>Secure wallet connection in progress.</b><p class="muted">Deposits, withdrawals and balance changes are temporarily unavailable until the server workflows are connected.</p></div></div>';
   var st = API.set(), deps = API.deps(), wds = API.wds();
   var h = '<div class="sec pad" style="margin-top:16px"><h2>' + t("wallet") + '</h2></div><div class="pad">';
   h += '<div class="card anim" style="padding:20px;text-align:center">' +
@@ -2031,9 +2008,10 @@ function vMe(){
       '<button class="tab ' + (AUTHMODE === "signup" ? "on" : "") + '" onclick="AUTHMODE=\'signup\';render()">' +
       t("signup") + '</button></div>';
     h2 += '<div class="card anim" style="padding:16px">' +
-      '<div class="field"><label>' + t("username") + '</label><input id="aU" autocomplete="username"></div>';
-    if (AUTHMODE === "signup") h2 += '<div class="field"><label>' + t("email") + '</label><input id="aE" type="email"></div>';
-    h2 += '<div class="field"><label>' + t("password") + '</label><input id="aP" type="password"></div>';
+      (AUTHMODE === "signup" ? '<div class="field"><label>' + t("username") + '</label><input id="aU" autocomplete="username"></div>' : '') +
+      '<div class="field"><label>' + t("email") + '</label><input id="aE" type="email" autocomplete="email"></div>';
+    h2 += '<div class="field"><label>' + t("password") + '</label><input id="aP" type="password" autocomplete="current-password"></div>';
+    if (AUTHMODE === "signup") h2 += '<div class="field"><label>Referral code (optional)</label><input id="aR" autocomplete="off" value="' + esc(localStorage.getItem("wm_ref") || "") + '" placeholder="Referral code"></div>';
     h2 += '<button class="btn" onclick="' + (AUTHMODE === "login" ? "doLogin()" : "doSignup()") + '">' +
       (AUTHMODE === "login" ? t("signin") : t("signup")) + '</button>';
     if (AUTHMODE === "login") h2 += '<button class="btn ghost" style="margin-top:9px" onclick="forgotSheet()">' +
@@ -2067,70 +2045,55 @@ function vMe(){
   h += '<div class="foot">Telegram: ' + (ME.tg ? esc(ME.tg) : (tgUser ? esc(tgUser.id) : "-")) + '</div></div>';
   return h;
 }
-function doLogin(){
-  if (login($("#aU").value.trim(), $("#aP").value)){ toast(t("welcome")); buzz("ok"); go("home"); }
-  else { toast(t("wrong")); buzz("err"); }
+async function doLogin(){
+  if (WM_AUTH_BUSY) return;
+  var email = $("#aE") ? $("#aE").value.trim() : "", password = $("#aP") ? $("#aP").value : "";
+  if (!email || !password){ toast(t("fillall")); return; }
+  WM_AUTH_BUSY = true;
+  try{ ME = await window.WMServerSession.signIn({email:email,password:password}); toast(t("welcome")); buzz("ok"); go("home"); }
+  catch(e){ toast(e.message || t("wrong")); buzz("err"); }
+  finally{ WM_AUTH_BUSY = false; }
 }
-function doSignup(){
-  if (signup($("#aU").value.trim(), $("#aE") ? $("#aE").value.trim() : "", $("#aP").value)){
-    toast(t("created")); buzz("ok"); go("home");
-  }
+async function doSignup(){
+  if (WM_AUTH_BUSY) return;
+  var username = $("#aU") ? $("#aU").value.trim() : "", email = $("#aE") ? $("#aE").value.trim() : "";
+  var password = $("#aP") ? $("#aP").value : "", referralCode = $("#aR") ? $("#aR").value.trim() : (localStorage.getItem("wm_ref") || "");
+  if (!username || !email || !password){ toast(t("fillall")); return; }
+  WM_AUTH_BUSY = true;
+  try{ ME = await window.WMServerSession.signUp({email:email,password:password,username:username,displayName:username,referralCode:referralCode}); toast(t("created")); buzz("ok"); go("home"); }
+  catch(e){ toast(e.message || "Registration failed."); buzz("err"); }
+  finally{ WM_AUTH_BUSY = false; }
 }
 function chgPass(){
   openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uD83D\uDD11 ' + t("chgpass") + '</h2>' +
-    '<div class="field"><label>' + t("curpass") + '</label><input id="cpO" type="password"></div>' +
-    '<div class="field"><label>' + t("newpass") + '</label><input id="cpN" type="password"></div>' +
+    '<div class="field"><label>' + t("newpass") + '</label><input id="cpN" type="password" autocomplete="new-password"></div>' +
     '<button class="btn" onclick="savePass()">' + t("send") + '</button>');
 }
-function savePass(){
-  var o = $("#cpO").value, n = $("#cpN").value;
-  if (o !== ME.password){ toast(t("wrong")); return; }
-  if (!n || n.length < 4){ toast(t("fillall")); return; }
-  ME.password = n; API.putUser(ME); closeSheet(); toast(t("save")); buzz("ok");
+async function savePass(){
+  var n = $("#cpN") ? $("#cpN").value : "";
+  if (!n || n.length < 8){ toast("Password must be at least 8 characters."); return; }
+  try{ await window.WMAuth.updatePassword(n); closeSheet(); toast("Password updated."); buzz("ok"); }
+  catch(e){ toast(e.message || "Password update failed."); }
 }
 
 /* ---------------- forgot password + OTP ---------------- */
 function forgotSheet(){
   openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uD83D\uDD13 ' + t("forgot") + '</h2>' +
-    '<p class="muted">' + t("email") + ' / ' + t("username") + '</p>' +
-    '<div class="field"><label>' + t("email") + '</label><input id="fgM" type="email"></div>' +
-    '<div class="field"><label>' + t("username") + '</label><input id="fgU"></div>' +
-    '<button class="btn" onclick="genOtp()">' + t("sendcode") + '</button>');
+    '<p class="muted">Enter your account email. A reset link will be requested from the secure account service.</p>' +
+    '<div class="field"><label>' + t("email") + '</label><input id="fgM" type="email" autocomplete="email"></div>' +
+    '<button class="btn" onclick="genOtp()">Send reset link</button>');
 }
-function genOtp(){
-  var mail = ($("#fgM") ? $("#fgM").value.trim() : "").toLowerCase();
-  var user = ($("#fgU") ? $("#fgU").value.trim() : "");
-  if (!mail && !user){ toast(t("fillall")); return; }
-  var all = API.users(), target = null;
-  for (var i=0;i<all.length;i++){
-    var u = all[i];
-    if (mail && u.email && String(u.email).toLowerCase() === mail) target = u;
-    if (!target && user && String(u.username).toLowerCase() === user.toLowerCase()) target = u;
-  }
-  var code = String(Math.floor(100000 + Math.random() * 900000));
-  if (target){
-    target.otp = code;
-    target.otpAt = now();
-    API.putUser(target);
-  }
-  var to = target ? (target.email || target.username) : (mail || user);
-  var subj = "Wholesale Market - recovery code";
-  var body = t("otp") + ": " + code;
-  var mailto = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(subj) + "&body=" + encodeURIComponent(body);
-  var tg = "https://t.me/" + BOT + "?start=otp-" + code;
-
-  openSheet('<h2 style="margin:6px 0 10px;font-size:17px">\uD83D\uDD10 ' + t("otp") + '</h2>' +
-    '<p class="muted">' + t("codeSent") + '</p>' +
-    '<div class="copy"><span id="otpBox">' + code + '</span>' +
-    '<button class="btn xs" onclick="copyTxt(\'' + code + '\')">' + t("copy") + '</button></div>' +
-    '<button class="btn ghost" style="margin-top:10px" onclick="window.location.href=\'' + mailto + '\'">' +
-      '\u2709\uFE0F ' + t("emailme") + '</button>' +
-    '<button class="btn ghost" style="margin-top:8px" onclick="openTg(\'' + tg + '\')">' +
-      '\u2708\uFE0F ' + t("tgme") + '</button>' +
-    '<div class="field" style="margin-top:13px"><label>' + t("enterotp") + '</label><input id="rsC" inputmode="numeric"></div>' +
-    '<div class="field"><label>' + t("newpass") + '</label><input id="rsP" type="password"></div>' +
-    '<button class="btn" onclick="resetPass(\'' + code + '\',\'' + (target ? target.id : "") + '\')">' +
-      t("resetpw") + '</button>');
+async function genOtp(){
+  var mail = $("#fgM") ? $("#fgM").value.trim() : "";
+  if (!mail){ toast(t("fillall")); return; }
+  try{ await window.WMAuth.requestPasswordReset(mail); closeSheet(); toast("Reset requested. Check your email; delivery requires configured email service."); }
+  catch(e){ toast(e.message || "Reset request failed."); }
+}
+async function resetPass(){
+  var n = $("#rsP") ? $("#rsP").value : "";
+  if (!n || n.length < 8){ toast("Password must be at least 8 characters."); return; }
+  try{ await window.WMAuth.updatePassword(n); closeSheet(); toast("Password updated."); }
+  catch(e){ toast(e.message || "Password update failed."); }
 }
 function openTg(url){
   try{
@@ -2183,6 +2146,7 @@ function maxMarkup(){
 }
 function vReferral(){
   if (!ME) return authBlock();
+  return '<div class="pad"><div class="card" style="padding:16px"><b>Secure referral features are being connected.</b><p class="muted">Referral rewards and reseller markup will come from trusted server records.</p></div></div>';
   var st = API.set();
   var link = refLink(ME);
   var buyers = myBuyers();
@@ -2351,6 +2315,7 @@ function adminTabs(){
   return out;
 }
 function vAdmin(){
+  return '<div class="pad"><div class="card" style="padding:16px"><b>Secure administration is not connected yet.</b><p class="muted">The legacy local admin panel is disabled so browser-stored roles cannot grant admin access.</p></div></div>';
   if (!ME || !canEnterAdmin()) return '<div class="empty">' + t("onlyadmin") + '</div>';
   var tabs = adminTabs();
   if (!tabs.length) return '<div class="empty">' + t("nosection") + '</div>';
@@ -3194,6 +3159,38 @@ function migrate(){
   if (lb) lb.textContent = (LANG === "en") ? "EN" : "\u4E2D";
   go("home");
 })();
+
+window.wmInitializeSupabase = async function(){
+  try{
+    if (!window.WMAuth || !window.WMServerSession) throw new Error("Secure account modules did not load.");
+    const catalog = await window.WMAuth.getCatalog();
+    WM_REMOTE_CATALOG.categories = catalog.categories || [];
+    WM_REMOTE_CATALOG.products = catalog.products || [];
+    WM_REMOTE_CATALOG.ready = true;
+    ME = await window.WMServerSession.get();
+    refresh(); render();
+    window.WMAuth.onAuthStateChange(async function(event){
+      if (event === "SIGNED_OUT"){ ME = null; refresh(); render(); return; }
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED"){
+        try{ ME = await window.WMServerSession.get(); }catch(e){ ME = null; }
+        refresh(); render();
+      }
+      if (event === "PASSWORD_RECOVERY"){
+        go("me");
+        openSheet('<h2>Reset password</h2><div class="field"><label>New password</label><input id="rsP" type="password" autocomplete="new-password"></div><button class="btn" onclick="resetPass()">Update password</button>');
+      }
+    });
+  }catch(e){
+    WM_REMOTE_CATALOG.ready = true;
+    WM_REMOTE_CATALOG.error = e.message || "Secure catalogue unavailable.";
+    render();
+  }
+};
+</script>
+<script type="module">
+import "./supabase/frontend/auth-client.js";
+import "./supabase/frontend/session-adapter.js";
+if (window.wmInitializeSupabase) window.wmInitializeSupabase();
 </script>
 </body>
 </html>
