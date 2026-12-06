@@ -63,6 +63,24 @@ async function currentSession() {
   return data.session;
 }
 
+
+async function readActiveCatalogRows(table, columns) {
+  const pageSize = 500;
+  const rows = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(columns)
+      .eq("is_active", true)
+      .order("sort_order", { ascending: true })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw new Error(cleanError(error));
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+  }
+  return rows;
+}
+
 export const WMAuth = {
   async signUp({ email, password, username, displayName, referralCode }) {
     const cleanEmail = String(email || "").trim().toLowerCase();
@@ -126,6 +144,19 @@ export const WMAuth = {
     if (!session?.access_token) return null;
     const profile = await loadCurrentProfile(session.access_token);
     return { user: session.user, session, profile };
+  },
+
+  async getCatalog() {
+    const [categoryRows, productRows] = await Promise.all([
+      readActiveCatalogRows("catalog_categories", "id,data,sort_order"),
+      readActiveCatalogRows("catalog_products", "id,category_id,data,sort_order")
+    ]);
+    const categories = categoryRows.map(row => ({ ...(row.data || {}), id: row.id }));
+    const activeCategoryIds = new Set(categories.map(category => category.id));
+    const products = productRows
+      .filter(row => activeCategoryIds.has(row.category_id))
+      .map(row => ({ ...(row.data || {}), id: row.id, cat: row.category_id }));
+    return { categories, products };
   },
 
   async getAccountActivity(limit = 50) {
