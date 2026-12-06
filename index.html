@@ -1824,7 +1824,7 @@ function catalogProductSearchText(p){
   var values = [p.id, p.name && (p.name.en || p.name.zh), p.desc && (p.desc.en || p.desc.zh),
     p.country, p.country_name, p.countryName, p.code, p.country_code, p.countryCode,
     p.phone_code, p.phoneCode, p.dial_code, p.dialCode, p.cont, p.sub];
-  return values.join(" ").toLowerCase().replace(/\\s+/g," ").trim();
+  return values.join(" ").toLowerCase().replace(/\s+/g," ").trim();
 }
 function filterCategoryProducts(value){
   CUR_CAT_QUERY = String(value || "");
