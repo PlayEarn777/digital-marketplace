@@ -3165,11 +3165,20 @@ window.wmInitializeSupabase = async function(){
     render();
   }
 };
+window.wmSupabaseLoadFailed = function(error){
+  WM_REMOTE_CATALOG.ready = true;
+  WM_REMOTE_CATALOG.error = (error && error.message) ? error.message : "Secure account modules could not load.";
+  render();
+};
 </script>
 <script type="module">
-import "./supabase/frontend/auth-client.js";
-import "./supabase/frontend/session-adapter.js";
-if (window.wmInitializeSupabase) window.wmInitializeSupabase();
+try {
+  await import("./supabase/frontend/auth-client.js");
+  await import("./supabase/frontend/session-adapter.js");
+  if (window.wmInitializeSupabase) await window.wmInitializeSupabase();
+} catch (error) {
+  if (window.wmSupabaseLoadFailed) window.wmSupabaseLoadFailed(error);
+}
 </script>
 </body>
 </html>

@@ -31,6 +31,7 @@ async function postWithToken(url, accessToken, body) {
     method: "POST",
     headers: {
       "Authorization": "Bearer " + accessToken,
+      "apikey": SUPABASE_PUBLISHABLE_KEY,
       "Content-Type": "application/json"
     },
     body: JSON.stringify(body || {})
