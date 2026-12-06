@@ -5,7 +5,8 @@ Updated: 2026-12-06
 ## Database access tightened and verified
 
 - Both `public.catalog_categories` and `public.catalog_products` have RLS enabled.
-- Public read policies expose only active rows to `anon` and `authenticated`; admin users can also read inactive rows under the existing policy.
+- Separate read policies now allow `anon` to read active rows only; `authenticated` can read active rows plus inactive rows when the existing server-side admin check passes.
+- Split policies are important: the admin-check function is not executable by `anon`, so combining anon and authenticated in one policy caused anonymous reads to fail.
 - Removed unnecessary table privileges from `anon` and `authenticated`; they now have SELECT only on these two catalogue tables.
 - Verified grants after change: no public INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, or TRIGGER privileges remain.
 - Catalogue counts at time of inspection: 0 categories and 0 products.
