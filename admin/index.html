@@ -350,14 +350,46 @@ async function openSupportThread(id,subject){
 async function openCatalogue(kind){
  const isCat=kind==='categories',cfg=modules[kind];
  $('moduleStatus').textContent='Loading catalogue…';
- const selection=isCat?'id,sort_order,is_active,data':'id,category_id,sort_order,is_active,data';const {data,error}=await supabase.from(cfg.table).select(selection).order('sort_order',{ascending:true}).limit(250);
+ const selection=isCat?'id,sort_order,is_active,data':'id,category_id,sort_order,is_active,data';
+ const {data,error}=await supabase.from(cfg.table).select(selection).order('sort_order',{ascending:true}).limit(500);
  if(error){$('moduleStatus').textContent='Catalogue load failed: '+error.message;return}
- const rows=data||[];$('moduleStatus').textContent=rows.length+' '+(isCat?'categories':'products')+' · edits save directly under administrator RLS';
- $('moduleContent').innerHTML='<div style="margin-bottom:14px"><button class="secondary" id="showProducts">Manage products</button> <button class="secondary" id="showCategories">Manage categories</button></div>'+(rows.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Active</th><th>Sort</th><th>Edit</th></tr></thead><tbody>'+rows.map(row=>{
+ const rows=data||[];
+ let categoryRows=[];
+ if(!isCat){
+  const cats=await supabase.from('catalog_categories').select('id,data').eq('is_active',true).order('sort_order',{ascending:true});
+  if(cats.error){$('moduleStatus').textContent='Could not load categories: '+cats.error.message;return}
+  categoryRows=cats.data||[];
+ }
+ $('moduleStatus').textContent=rows.length+' '+(isCat?'categories':'products')+' · edits save directly under administrator access';
+ const addForm=!isCat?'<div class="tile" style="margin-bottom:16px"><h3>Add a new product</h3><p class="small">Create a live catalogue listing. New products are active immediately after saving.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:10px 0"><label>Product ID (optional)<input id="newProductId" class="field" placeholder="auto-generated from name"></label><label>Category<select id="newProductCategory" class="field">'+categoryRows.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.data?.name?.en||c.data?.name||c.id)+'</option>').join('')+'</select></label><label>Product name<input id="newProductName" class="field" maxlength="120" required placeholder="e.g. Premium account — 1 month"></label><label>Price (USD)<input id="newProductPrice" class="field" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>Stock quantity<input id="newProductStock" class="field" type="number" min="0" step="1" value="1" required></label><label>Subcategory ID (optional)<input id="newProductSub" class="field" maxlength="80" placeholder="e.g. ai-chat"></label><label>Delivery time<input id="newProductDelivery" class="field" maxlength="100" value="Under 30 minutes"></label><label>Product image URL (optional)<input id="newProductImage" class="field" type="url" placeholder="https://…"></label></div><label>Description<textarea id="newProductDescription" class="field" rows="3" maxlength="2000" placeholder="Describe what the customer receives"></textarea></label><button id="addProductBtn">Add product to MAIN catalogue</button> <span id="addProductStatus" class="count"></span></div>':'';
+ $('moduleContent').innerHTML='<div style="margin-bottom:14px"><button class="secondary" id="showProducts">Manage products</button> <button class="secondary" id="showCategories">Manage categories</button></div>'+addForm+(rows.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Name</th><th>Active</th><th>Sort</th><th>Edit</th></tr></thead><tbody>'+rows.map(row=>{
   const d=row.data||{},name=d.name?.en||d.name||d.title?.en||d.title||row.id;
-  return '<tr><td>'+esc(row.id)+'</td><td>'+esc(name)+'</td><td>'+ (row.is_active?'Yes':'No')+'</td><td>'+esc(row.sort_order)+'</td><td><button class="secondary" data-edit-catalog="'+esc(row.id)+'" data-kind="'+kind+'">Edit</button></td></tr>';
- }).join('')+'</tbody></table></div><div id="catalogEditor" class="tile hidden" style="margin-top:16px"></div>' :'<div class="empty">No catalogue records found.</div>');
+  return '<tr><td>'+esc(row.id)+'</td><td>'+esc(name)+'</td><td>'+(row.is_active?'Yes':'No')+'</td><td>'+esc(row.sort_order)+'</td><td><button class="secondary" data-edit-catalog="'+esc(row.id)+'" data-kind="'+kind+'">Edit</button></td></tr>';
+ }).join('')+'</tbody></table></div><div id="catalogEditor" class="tile hidden" style="margin-top:16px"></div>':'<div class="empty">No catalogue records found.</div>');
  $('showProducts').onclick=()=>openCatalogue('products');$('showCategories').onclick=()=>openCatalogue('categories');
+ if(!isCat){
+  $('addProductBtn').addEventListener('click',async()=>{
+   const name=$('newProductName').value.trim(),categoryId=$('newProductCategory').value;
+   const price=Number($('newProductPrice').value),stock=Number($('newProductStock').value);
+   const desc=$('newProductDescription').value.trim(),delivery=$('newProductDelivery').value.trim()||'Under 30 minutes';
+   const sub=$('newProductSub').value.trim(),image=$('newProductImage').value.trim();
+   let id=$('newProductId').value.trim().toLowerCase();
+   if(!name||!categoryId||!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0){$('addProductStatus').textContent='Enter a name, category, valid price and whole-number stock.';return}
+   if(!id)id=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,55);
+   if(!/^[a-z0-9][a-z0-9_-]{1,63}$/.test(id)){$('addProductStatus').textContent='Product ID must be 2–64 lowercase letters, numbers, hyphens or underscores.';return}
+   if(image&&!/^https:\/\//i.test(image)){$('addProductStatus').textContent='Image URL must start with https://';return}
+   const existing=categoryRows.find(c=>c.id===categoryId);
+   const productData={id,cat:categoryId,sub,hot:false,new:true,age:'',img:image,code:'',cont:'',desc:{en:desc,zh:desc},flag:'',icon:'',name:{en:name,zh:name},sold:0,price,stock,country:'',delivery};
+   const nextSort=rows.reduce((m,r)=>Math.max(m,Number(r.sort_order)||0),-1)+1;
+   $('addProductBtn').disabled=true;$('addProductStatus').textContent='Saving product to MAIN…';
+   try{
+    const {error:saveError}=await supabase.from('catalog_products').insert({id,category_id:categoryId,data:productData,sort_order:nextSort,is_active:true});
+    if(saveError)throw saveError;
+    $('addProductStatus').textContent='Product added successfully. Refreshing catalogue…';
+    await openCatalogue('products');
+   }catch(e){$('addProductStatus').textContent='Could not add product: '+(e.message||String(e));$('addProductBtn').disabled=false}
+  });
+ }
  $('moduleContent').querySelectorAll('[data-edit-catalog]').forEach(btn=>btn.addEventListener('click',()=>{
   const row=rows.find(x=>x.id===btn.dataset.editCatalog),ed=$('catalogEditor');ed.classList.remove('hidden');
   ed.innerHTML='<h3>Edit '+esc(row.id)+'</h3><label>Active <select id="catActive" class="field"><option value="true" '+(row.is_active?'selected':'')+'>Yes</option><option value="false" '+(!row.is_active?'selected':'')+'>No</option></select></label><label>Sort order<input id="catSort" class="field" type="number" value="'+esc(row.sort_order)+'"></label>'+(isCat?'':'<label>Category ID<input id="catParent" class="field" value="'+esc(row.category_id||'')+'"></label>')+'<label>Data (JSON)<textarea id="catData" class="field" rows="10"></textarea></label><button id="catSave">Save changes</button><span id="catMsg" class="count"></span>';
@@ -365,7 +397,7 @@ async function openCatalogue(kind){
   $('catSave').addEventListener('click',async()=>{
    let parsed;try{parsed=JSON.parse($('catData').value)}catch(e){$('catMsg').textContent='Invalid JSON';return}
    const patch={is_active:$('catActive').value==='true',sort_order:Number($('catSort').value),data:parsed,updated_at:new Date().toISOString()};
-   if(!Number.isInteger(patch.sort_order)){ $('catMsg').textContent='Sort order must be a whole number';return}
+   if(!Number.isInteger(patch.sort_order)){$('catMsg').textContent='Sort order must be a whole number';return}
    if(!isCat)patch.category_id=$('catParent').value.trim()||null;
    const {error:saveError}=await supabase.from(cfg.table).update(patch).eq('id',row.id);
    if(saveError){$('catMsg').textContent='Save failed: '+saveError.message;return}
