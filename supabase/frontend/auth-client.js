@@ -1,8 +1,9 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 
 const SUPABASE_URL = "https://svnhtntphdbmcyshrcgk.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tMI1eO5SGgRL8pWt8GJpzQ_ne3k4Lsy";
 const PROFILE_SETUP_URL = SUPABASE_URL + "/functions/v1/profile-setup";
+const CURRENT_PROFILE_URL = SUPABASE_URL + "/functions/v1/current-profile";
 const REDIRECT_URL = "https://playearn777.github.io/digital-marketplace/";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -23,25 +24,42 @@ function cleanError(error) {
   return message;
 }
 
-async function setupProfile(accessToken, profile) {
-  const response = await fetch(PROFILE_SETUP_URL, {
+async function postWithToken(url, accessToken, body) {
+  const response = await fetch(url, {
     method: "POST",
     headers: {
       "Authorization": "Bearer " + accessToken,
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      username: profile.username,
-      display_name: profile.displayName || profile.username,
-      referral_code: profile.referralCode || null
-    })
+    body: JSON.stringify(body || {})
   });
-
   const result = await response.json().catch(() => ({}));
   if (!response.ok || result.error) {
-    throw new Error(cleanError(result.error || "Profile setup failed"));
+    throw new Error(cleanError(result.error || "Request failed"));
   }
   return result;
+}
+
+async function setupProfile(accessToken, profile) {
+  return postWithToken(PROFILE_SETUP_URL, accessToken, {
+    username: profile.username,
+    display_name: profile.displayName || profile.username,
+    referral_code: profile.referralCode || null
+  });
+}
+
+async function loadCurrentProfile(accessToken) {
+  const result = await postWithToken(CURRENT_PROFILE_URL, accessToken, {});
+  if (!result.profile || !result.profile.id) {
+    throw new Error("The account profile could not be loaded.");
+  }
+  return result.profile;
+}
+
+async function currentSession() {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw new Error(cleanError(error));
+  return data.session;
 }
 
 export const WMAuth = {
@@ -68,12 +86,12 @@ export const WMAuth = {
       throw new Error("Registration was created, but no active session was returned. Sign in after completing any required verification.");
     }
 
-    const profile = await setupProfile(data.session.access_token, {
+    await setupProfile(data.session.access_token, {
       username: cleanUsername,
       displayName,
       referralCode
     });
-
+    const profile = await loadCurrentProfile(data.session.access_token);
     return { user: data.user, session: data.session, profile };
   },
 
@@ -83,7 +101,8 @@ export const WMAuth = {
       password
     });
     if (error) throw new Error(cleanError(error));
-    return data;
+    const profile = await loadCurrentProfile(data.session.access_token);
+    return { ...data, profile };
   },
 
   async signOut() {
@@ -92,9 +111,20 @@ export const WMAuth = {
   },
 
   async getSession() {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) throw new Error(cleanError(error));
-    return data.session;
+    return currentSession();
+  },
+
+  async getCurrentProfile() {
+    const session = await currentSession();
+    if (!session?.access_token) return null;
+    return loadCurrentProfile(session.access_token);
+  },
+
+  async getAccountSnapshot() {
+    const session = await currentSession();
+    if (!session?.access_token) return null;
+    const profile = await loadCurrentProfile(session.access_token);
+    return { user: session.user, session, profile };
   },
 
   async requestPasswordReset(email) {
