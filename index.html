@@ -3175,7 +3175,16 @@ async function sendAdminSupportReply(id){var el=document.getElementById("wmReply
   }
   var lb = document.getElementById("langBtn");
   if (lb) lb.textContent = (LANG === "en") ? "EN" : "\u4E2D";
-  go("home");
+  var productId = p.get("product");
+  if (productId){
+    ROUTE = {n:"product", a:productId};
+    render();
+  } else if (p.get("support") === "1"){
+    ROUTE = {n:"inbox", a:null};
+    render();
+  } else {
+    go("home");
+  }
 })();
 
 window.wmInitializeSupabase = async function(){
