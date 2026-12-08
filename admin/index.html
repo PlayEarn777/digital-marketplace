@@ -508,7 +508,7 @@ $('importCatalogCsv').onclick=async()=>{const valid=importRows.filter(x=>!x.erro
      if(!name||!categoryId||!Number.isFinite(price)||price<0||Math.round(price*100)!==price*100||!Number.isSafeInteger(stock)||stock<0||!Number.isInteger(sort)){ $('catMsg').textContent='Check name, category, price, stock and sort order.';return}
      if(image&&!/^https:\/\//i.test(image)){ $('catMsg').textContent='Image URL must start with https://';return}
      const nextData={...d,cat:categoryId,sub:$('editProductSub').value.trim(),name:{...(typeof d.name==='object'?d.name:{}),en:name},desc:{...(typeof d.desc==='object'?d.desc:{}),en:$('editProductDescription').value.trim()},price,stock,delivery:$('editProductDelivery').value.trim()||'Under 30 minutes',img:image};
-     const demoUrl=$('editDesignDemo').value.trim();if(demoUrl&&!/^https:\\/\\//i.test(demoUrl)){$('catMsg').textContent='Demo URL must start with https://';return}
+     const demoUrl=$('editDesignDemo').value.trim();if(demoUrl&&!demoUrl.startsWith('https://')){$('catMsg').textContent='Demo URL must start with https://';return}
      $('catSave').disabled=true;$('catMsg').textContent='Uploading images and saving…';
      try{
       const newImageFiles=$('editDesignImages').files,currentGallery=d.backend_design?.gallery||[];if(currentGallery.length+newImageFiles.length>8)throw new Error('The gallery can contain at most 8 images in total. Remove old images or upload fewer new ones.');const addedGallery=await uploadBackendDesignImages(newImageFiles);
