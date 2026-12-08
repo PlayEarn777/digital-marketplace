@@ -709,10 +709,10 @@ $('moduleContent').addEventListener('click',async e=>{
   if(!host.classList.contains('hidden')){host.classList.add('hidden');detail.textContent='View full details';return}
   host.classList.remove('hidden');host.innerHTML='<div class="count">Loading customer, wallet and product details…</div>';detail.disabled=true;
   try{
-   const order=(null); 
-   const {data:profileData,error:profileError}=await walletAction('admin_customer_details',{user_id:(data||[]).find(x=>x.id===orderId)?.user_id});
+   const {data:source,error:orderLoadError}=await supabase.from('orders').select('id,order_code,user_id,items,subtotal,total,currency,status,created_at').eq('id',orderId).single();
+   if(orderLoadError||!source)throw new Error(orderLoadError?.message||'Order record not found');
+   const {data:profileData,error:profileError}=await walletAction('admin_customer_details',{user_id:source.user_id});
    if(profileError)throw profileError;
-   const source=(data||[]).find(x=>x.id===orderId);if(!source)throw new Error('Order record not found');
    const items=Array.isArray(source.items)?source.items:[];
    const productIds=[...new Set(items.map(x=>x.product_id).filter(Boolean))];
    let productMap={};
