@@ -204,7 +204,7 @@ $('claimOwnerBtn').addEventListener('click',async()=>{
 });
 $('logout').addEventListener('click',async()=>{await supabase.auth.signOut();$('dashboard').classList.add('hidden');$('login').classList.remove('hidden');message('You have signed out.')});
 const modules={
- orders:{title:'Orders & delivery',table:'orders',columns:['id','order_code','status','total','currency','created_at','user_id']},
+ orders:{title:'Orders & delivery',table:'orders',columns:['id','order_code','status','total','subtotal','currency','items','created_at','user_id']},
  customers:{title:'Customers',table:'profiles',columns:['username','display_name','telegram_id','referral_code','created_at','id']},
  deposits:{title:'Deposits',table:'deposits',columns:['amount','currency','payment_method','payment_reference','customer_message','status','created_at','user_id','username','display_name']},
  withdrawals:{title:'Withdrawals',table:'withdrawals',columns:['amount','currency','payment_method','destination','status','created_at','user_id']},
@@ -677,8 +677,19 @@ async function openModule(key){
  $('moduleStatus').textContent=error?'Could not load records.':('Showing up to 1000 records. '+(data?.length||0)+' returned.');
  if(error){$('moduleContent').innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
  if(key==='orders'){
-  $('moduleContent').innerHTML='<input id="orderSearch" class="field" style="margin-bottom:12px" placeholder="Search by Customer ID, Order ID or Order Code"><div id="orderSearchHint" class="count" style="margin:0 0 10px">Showing latest '+(data||[]).length+' orders</div><div id="orderRows"></div>';
-  const drawOrders=()=>{const q=($('orderSearch').value||'').trim().toLowerCase();const filtered=(data||[]).filter(o=>[o.id,o.order_code,o.user_id].some(v=>String(v||'').toLowerCase().includes(q)));$('orderSearchHint').textContent='Showing '+filtered.length+' of '+(data||[]).length+' loaded orders';$('orderRows').innerHTML=filtered.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Order</th><th>Amount</th><th>Customer ID</th><th>Created</th><th>Status / action</th></tr></thead><tbody>'+filtered.map(o=>'<tr><td>'+esc(o.order_code||o.id)+unreadEventBadge('order',o.id)+unreadEventBadge('order_message',o.id,true)+'</td><td>'+esc(o.total)+' '+esc(o.currency)+'</td><td>'+esc(o.user_id)+'</td><td>'+esc(o.created_at)+'</td><td><select class="field" style="min-width:145px;padding:8px;margin:0" data-order-status="'+esc(o.id)+'">'+['pending','paid','processing','completed','cancelled','refunded','disputed'].map(st=>'<option value="'+st+'" '+(o.status===st?'selected':'')+'>'+st+'</option>').join('')+'</select><button class="secondary" data-save-order="'+esc(o.id)+'" style="margin-top:6px">Save status</button><button class="secondary" data-open-order-chat="'+esc(o.id)+'" style="margin:6px 0 0 6px">Chat & files</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">No matching orders found.</div>'};
+  const orderRows=data||[];
+  $('moduleContent').innerHTML='<input id="orderSearch" class="field" style="margin-bottom:12px" placeholder="Search order code, product, username or customer ID"><div id="orderSearchHint" class="count" style="margin:0 0 12px"></div><div id="orderRows" style="display:grid;gap:14px"></div>';
+  const orderText=v=>{if(v&&typeof v==='object')return v.en||v.name?.en||v.zh||JSON.stringify(v);return v??'—'};
+  const itemCount=o=>(Array.isArray(o.items)?o.items:[]).reduce((n,x)=>n+Number(x.quantity||1),0);
+  const drawOrders=()=>{
+   const q=($('orderSearch').value||'').trim().toLowerCase();
+   const filtered=orderRows.filter(o=>[o.id,o.order_code,o.user_id,...(Array.isArray(o.items)?o.items.flatMap(x=>[x.product_id,orderText(x.name)]):[])].some(v=>String(v||'').toLowerCase().includes(q)));
+   $('orderSearchHint').textContent='Showing '+filtered.length+' of '+orderRows.length+' loaded orders';
+   $('orderRows').innerHTML=filtered.length?filtered.map(o=>{
+    const count=itemCount(o),status=String(o.status||'pending');
+    return '<article class="tile" style="padding:18px;border:1px solid var(--line);border-radius:16px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start"><div style="min-width:220px;flex:1"><div class="count">ORDER · '+esc(o.order_code||o.id)+'</div><h3 style="margin:6px 0 8px;font-size:19px">'+esc(o.currency||'USD')+' '+esc(Number(o.total||0).toFixed(2))+'</h3><div class="count">'+count+' item(s) · '+esc(new Date(o.created_at).toLocaleString())+'</div><div style="margin-top:9px"><span style="display:inline-block;padding:5px 10px;border-radius:30px;background:rgba(80,140,255,.14);color:var(--white);font-size:12px;font-weight:800">'+esc(status.toUpperCase())+'</span></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="secondary" data-order-details="'+esc(o.id)+'">View full details</button><button class="secondary" data-open-order-chat="'+esc(o.id)+'">Chat & files</button></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:14px"><div style="padding:10px 12px;background:rgba(127,140,160,.08);border-radius:10px"><div class="count">CUSTOMER ID</div><div style="font-size:12px;overflow-wrap:anywhere">'+esc(o.user_id)+'</div></div><div style="padding:10px 12px;background:rgba(127,140,160,.08);border-radius:10px"><div class="count">ORDER TOTAL</div><b>'+esc(o.currency||'USD')+' '+esc(Number(o.total||0).toFixed(2))+'</b></div></div><div id="order-detail-'+esc(o.id)+'" class="hidden" style="margin-top:16px"></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><label class="count" for="order-status-'+esc(o.id)+'">Update status</label><select id="order-status-'+esc(o.id)+'" class="field" style="max-width:190px;margin:0;padding:9px">'+['pending','paid','processing','completed','cancelled','refunded','disputed'].map(st=>'<option value="'+st+'" '+(status===st?'selected':'')+'>'+st+'</option>').join('')+'</select><button class="secondary" data-save-order="'+esc(o.id)+'">Save status</button></div></article>';
+   }).join(''):'<div class="empty">No matching orders found.</div>';
+  };
   $('orderSearch').addEventListener('input',drawOrders);drawOrders();
  }else if(key==='customers'){
   $('moduleContent').innerHTML='<input id="customerFilter" class="field" placeholder="Search username, name, Telegram ID or customer ID"><div id="customerRows"></div><div id="customerDetail" class="tile hidden" style="margin-top:18px"></div>';
@@ -691,6 +702,34 @@ $('moduleContent').addEventListener('click',async e=>{
  const notice=e.target.closest('[data-mark-admin-event]');if(notice){const type=notice.dataset.markAdminEvent,id=notice.dataset.markAdminId;notice.remove();await markAdminEventsRead([type],null,id);return}
  const proof=e.target.closest('[data-deposit-proof]');if(proof){const tab=window.open('about:blank','_blank');try{const result=await walletAction('get_deposit_proof_url',{deposit_id:proof.dataset.depositProof});if(!result?.data?.signed_url)throw new Error('Screenshot link unavailable');if(tab)tab.location.href=result.data.signed_url;else $('moduleStatus').textContent='Allow pop-ups to open the private screenshot.';}catch(err){if(tab)tab.close();$('moduleStatus').textContent='Could not open deposit screenshot: '+err.message;}return}
  const w=e.target.closest('[data-wallet-kind]');if(w){await reviewWallet(w.dataset.walletKind,w.dataset.walletId,w.dataset.decision);return}
+ const detail=e.target.closest('[data-order-details]');
+ if(detail){
+  const orderId=detail.dataset.orderDetails,host=$('order-detail-'+orderId);
+  if(!host)return;
+  if(!host.classList.contains('hidden')){host.classList.add('hidden');detail.textContent='View full details';return}
+  host.classList.remove('hidden');host.innerHTML='<div class="count">Loading customer, wallet and product details…</div>';detail.disabled=true;
+  try{
+   const order=(null); 
+   const {data:profileData,error:profileError}=await walletAction('admin_customer_details',{user_id:(data||[]).find(x=>x.id===orderId)?.user_id});
+   if(profileError)throw profileError;
+   const source=(data||[]).find(x=>x.id===orderId);if(!source)throw new Error('Order record not found');
+   const items=Array.isArray(source.items)?source.items:[];
+   const productIds=[...new Set(items.map(x=>x.product_id).filter(Boolean))];
+   let productMap={};
+   if(productIds.length){const pr=await supabase.from('catalog_products').select('id,category_id,data').in('id',productIds);if(!pr.error)(pr.data||[]).forEach(p=>productMap[p.id]=p)}
+   const p=profileData.data?.profile||{};
+   const money=v=>(Number(v||0)).toFixed(2);
+   const nameOf=v=>v&&typeof v==='object'?(v.en||v.zh||JSON.stringify(v)):String(v||'—');
+   const productHtml=items.length?items.map(it=>{
+    const product=productMap[it.product_id],pd=product?.data||{},title=nameOf(it.name||pd.name),desc=nameOf(pd.desc);
+    return '<div style="display:grid;grid-template-columns:1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)"><div><b>'+esc(title)+'</b><div class="count" style="margin-top:4px">Product ID: '+esc(it.product_id||'—')+' · Category: '+esc(product?.category_id||'Order snapshot')+'</div>'+(desc&&desc!=='—'?'<div style="font-size:12px;opacity:.8;margin-top:5px">'+esc(desc)+'</div>':'')+'<div class="count" style="margin-top:5px">Quantity: <b>'+esc(it.quantity??1)+'</b> × '+esc(source.currency||'USD')+' '+money(it.unit_price)+'</div></div><div style="text-align:right;white-space:nowrap"><b>'+esc(source.currency||'USD')+' '+money(it.line_total??(Number(it.quantity||1)*Number(it.unit_price||0)))+'</b><div class="count">Line total</div></div></div>';
+   }).join(''):'<div class="empty">No item details were saved on this order.</div>';
+   host.innerHTML='<div style="padding:16px;border-radius:14px;background:rgba(127,140,160,.07);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div class="count">CUSTOMER DETAILS</div><h3 style="margin:5px 0">'+esc(p.display_name||p.username||'Customer')+'</h3><div>'+esc(p.username?'@'+p.username:'Username unavailable')+'</div></div><div style="text-align:right"><div class="count">CURRENT WALLET BALANCE</div><div style="font-size:22px;font-weight:900">'+esc(source.currency||'USD')+' '+money(profileData.data?.balance)+'</div></div></div><div class="count" style="margin-top:10px;overflow-wrap:anywhere">Customer ID: '+esc(source.user_id)+' · Telegram ID: '+esc(p.telegram_id||'—')+'</div><div style="margin-top:18px"><div class="count">ORDERED PRODUCTS</div>'+productHtml+'</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:14px"><div><div class="count">SUBTOTAL</div><b>'+esc(source.currency||'USD')+' '+money(source.subtotal??source.total)+'</b></div><div><div class="count">ORDER TOTAL</div><b>'+esc(source.currency||'USD')+' '+money(source.total)+'</b></div><div><div class="count">ORDER STATUS</div><b>'+esc(source.status)+'</b></div></div></div>';
+   detail.textContent='Hide details';
+  }catch(err){host.innerHTML='<div class="empty">Could not load full order details: '+esc(err.message)+'</div>'}
+  finally{detail.disabled=false}
+  return;
+ }
  const chat=e.target.closest('[data-open-order-chat]');if(chat){await openOrderChat(chat.dataset.openOrderChat);return}
  const o=e.target.closest('[data-save-order]');if(o){const sel=$('moduleContent').querySelector('[data-order-status="'+o.dataset.saveOrder+'"]');if(sel)await changeOrderStatus(o.dataset.saveOrder,sel.value)}
 });
