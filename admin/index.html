@@ -376,7 +376,7 @@ async function uploadBackendDesignImages(files){
  }
  return urls;
 }
-function parseDesignFeatures(value){return String(value||'').split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean).slice(0,12)}
+function parseDesignFeatures(value){return String(value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,12)}
 async function openCatalogue(kind){
  const isCat=kind==='categories',cfg=modules[kind];
  $('moduleStatus').textContent='Loading catalogue…';
@@ -483,7 +483,7 @@ $('importCatalogCsv').onclick=async()=>{const valid=importRows.filter(x=>!x.erro
    $('addProductBtn').disabled=true;$('addProductStatus').textContent='Uploading showcase images and saving…';
    try{
     const gallery=await uploadBackendDesignImages(designFiles);
-    if(demoUrl&&!/^https:\\/\\//i.test(demoUrl))throw new Error('Demo URL must start with https://');
+    if(demoUrl&&!/^https:\/\//i.test(demoUrl))throw new Error('Demo URL must start with https://');
     if(categoryId==='backends'||demoUrl||designFeatures.length||gallery.length)productData.backend_design={demo_url:demoUrl,features:designFeatures,gallery};
     if(gallery.length&&!image)productData.img=gallery[0];
     const {error:saveError}=await supabase.from('catalog_products').insert({id,category_id:categoryId,data:productData,sort_order:nextSort,is_active:true});
