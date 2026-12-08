@@ -1824,7 +1824,7 @@ function vCat(){
     '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Search this category</div>' +
     '<input id="categorySearch" type="search" value="' + esc(CUR_CAT_QUERY || "") + '" placeholder="Product name, country name or dial code (e.g. Nepal, +977)" oninput="filterCategoryProducts(this.value)" autocomplete="off">' +
     '<div id="categorySearchCount" class="muted" style="margin-top:7px">' + list.length + ' of ' + categoryCount + ' products · ' + categoryStock.toLocaleString() + ' total stock</div></div></div>';
-  h += '<div class="prods" id="catProductGrid" style="margin-top:12px">';
+  h += '<div class="prods" id="catProductGrid" style="margin-top:12px;' + (c.id === "backends" ? "grid-template-columns:minmax(0,900px);justify-content:center" : "") + '">';
   if (!list.length) h += '<div class="empty">' + (query ? 'No products match your search.' : t("outofstock")) + '</div>';
   for (var k=0;k<list.length;k++) h += c.id === 'backends' ? backendDesignCard(list[k], k) : prodCard(list[k], k);
   h += '</div>';
