@@ -1767,7 +1767,7 @@ function backendDesignCard(p,idx){
  var d=p.backend_design||{},gallery=Array.isArray(d.gallery)?d.gallery.filter(Boolean):[],cover=gallery[0]||p.img||'';
  var type=String(p.sub||'').indexOf('bot')>=0?'BOT BACKEND':String(p.sub||'').indexOf('exchange')>=0?'EXCHANGE SYSTEM':String(p.sub||'').indexOf('shop')>=0?'SHOP / MINI APP':'WEBSITE & BOT';
  var features=(d.features||[]).slice(0,3),demo=String(d.demo_url||'');
- return '<article class="card anim" data-catalog-search="'+esc(catalogProductSearchText(p))+'" style="overflow:hidden;padding:0;margin:12px 14px;cursor:pointer;border:1px solid rgba(150,130,255,.28);box-shadow:0 12px 30px rgba(20,15,55,.12)" onclick="go(\'product\',\''+p.id+'\')">'+
+ return '<article class="card anim backend-design-card" data-catalog-search="'+esc(catalogProductSearchText(p))+'" style="overflow:hidden;padding:0;margin:12px 14px;cursor:pointer;border:1px solid rgba(150,130,255,.28);box-shadow:0 12px 30px rgba(20,15,55,.12)" onclick="go(\'product\',\''+p.id+'\')">'+
   (cover?'<img src="'+esc(cover)+'" alt="'+esc(L(p.name))+' preview" loading="lazy" style="display:block;width:100%;height:205px;object-fit:cover;background:#15172a">':'<div style="height:205px;display:grid;place-items:center;background:linear-gradient(135deg,#26205b,#116b81);font-size:54px">🖥️</div>')+
   '<div style="padding:15px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" style="background:linear-gradient(100deg,#7962ed,#27a7c5);color:white">'+type+'</span><span class="muted" style="font-size:11px">'+(gallery.length?gallery.length+' previews':'Design preview')+'</span></div>'+
   '<h3 style="font-size:17px;margin:11px 0 6px">'+esc(L(p.name))+'</h3><p class="muted" style="font-size:12px;line-height:1.55;margin:0 0 10px">'+esc(L(p.desc))+'</p>'+
@@ -1841,7 +1841,7 @@ function filterCategoryProducts(value){
   CUR_CAT_QUERY = String(value || "");
   var q = CUR_CAT_QUERY.toLowerCase().trim(), grid = document.getElementById("catProductGrid");
   if (!grid) return;
-  var cards = grid.querySelectorAll(".prod"), shown = 0;
+  var cards = grid.querySelectorAll(".prod, .backend-design-card"), shown = 0;
   cards.forEach(function(card){
     var hay = (card.getAttribute("data-catalog-search") || "").toLowerCase();
     var match = !q || hay.indexOf(q) >= 0;
