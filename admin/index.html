@@ -511,7 +511,7 @@ $('importCatalogCsv').onclick=async()=>{const valid=importRows.filter(x=>!x.erro
      const demoUrl=$('editDesignDemo').value.trim();if(demoUrl&&!/^https:\\/\\//i.test(demoUrl)){$('catMsg').textContent='Demo URL must start with https://';return}
      $('catSave').disabled=true;$('catMsg').textContent='Uploading images and saving…';
      try{
-      const addedGallery=await uploadBackendDesignImages($('editDesignImages').files);
+      const newImageFiles=$('editDesignImages').files,currentGallery=d.backend_design?.gallery||[];if(currentGallery.length+newImageFiles.length>8)throw new Error('The gallery can contain at most 8 images in total. Remove old images or upload fewer new ones.');const addedGallery=await uploadBackendDesignImages(newImageFiles);
       const oldDesign=d.backend_design||{},gallery=[...(oldDesign.gallery||[]),...addedGallery].slice(0,8);
       if(categoryId==='backends'||demoUrl||gallery.length||$('editDesignFeatures').value.trim())nextData.backend_design={...oldDesign,demo_url:demoUrl,features:parseDesignFeatures($('editDesignFeatures').value),gallery};
       if(!nextData.img&&gallery.length)nextData.img=gallery[0];
