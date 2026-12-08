@@ -1862,7 +1862,9 @@ var QTY = 1;
 function vProduct(){
   var p = API.findProd(ROUTE.a);
   if (!p) return '<div class="empty">-</div>';
+  var bd=p.backend_design||{},gallery=Array.isArray(bd.gallery)?bd.gallery.filter(Boolean):[];
   var h = media(p, "\uD83D\uDCE6", "big");
+  if(gallery.length)h+='<div class="pad" style="display:flex;gap:9px;overflow-x:auto;margin-top:8px">'+gallery.map(function(url){return '<a href="'+esc(url)+'" target="_blank" rel="noopener"><img src="'+esc(url)+'" alt="Design preview" loading="lazy" style="width:118px;height:82px;object-fit:cover;border-radius:10px;border:1px solid var(--line)"></a>';}).join('')+'</div>';
   h += '<div class="pad" style="margin-top:-16px;position:relative">' +
     '<div class="card" style="padding:15px">' +
     '<span class="badge ' + ((p.stock||0) > 0 ? "ok" : "bad") + '">' +
@@ -1870,7 +1872,10 @@ function vProduct(){
     '<h2 style="margin:9px 0 6px;font-size:18px">' + esc(L(p.name)) + '</h2>' +
     '<div style="font-size:25px;font-weight:900;background:linear-gradient(100deg,var(--a2),var(--a1));' +
       '-webkit-background-clip:text;background-clip:text;color:transparent">' + money(priceFor(p)) + '</div>' +
-    '<p class="muted" style="margin:11px 0 0">' + esc(L(p.desc)) + '</p></div>' +
+    '<p class="muted" style="margin:11px 0 0">' + esc(L(p.desc)) + '</p>' +
+    (bd.features&&bd.features.length?'<div style="margin-top:14px"><b>What is included</b><ul style="padding-left:20px;margin:8px 0;color:var(--muted)">'+bd.features.map(function(x){return '<li style="margin:5px 0">'+esc(x)+'</li>';}).join('')+'</ul></div>':'') +
+    (bd.demo_url&&/^https:\/\//i.test(bd.demo_url)?'<a class="btn ghost" href="'+esc(bd.demo_url)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:13px">🔎 Open live demo ↗</a>':'') +
+    (gallery.length?'<div class="muted" style="font-size:11px;margin-top:10px">Preview gallery · '+gallery.length+' images</div>':'')+'</div>' +
     '<div class="card" style="padding:12px;margin-top:11px"><div class="muted">' +
       '\u26A1 ' + t("instant") + '<br>\u2714 ' + t("why1") + '<br>\uD83E\uDDFE ' + t("why3") + '</div></div>' +
     '<div class="field" style="margin-top:13px"><label>' + t("qty") + '</label>' +
