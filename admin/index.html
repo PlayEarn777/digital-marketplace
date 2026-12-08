@@ -446,6 +446,7 @@ async function openCatalogue(kind){
 }
 if(!isCat){
   $('downloadCatalogTemplate').onclick=()=>downloadCatalogTemplate(categoryRows);
+$('newDesignImages').addEventListener('change',e=>{$('newDesignImagePreview').textContent=e.target.files.length?e.target.files.length+' preview image(s) selected.':'No preview images selected yet.'});
 let importRows=[];
 $('catalogImportCategory').addEventListener('change',()=>{const file=$('catalogCsvFile').files?.[0];if(file)$('catalogCsvFile').dispatchEvent(new Event('change'))});
 $('catalogCsvFile').addEventListener('change',async e=>{
@@ -482,8 +483,8 @@ $('importCatalogCsv').onclick=async()=>{const valid=importRows.filter(x=>!x.erro
    const nextSort=rows.reduce((m,r)=>Math.max(m,Number(r.sort_order)||0),-1)+1;
    $('addProductBtn').disabled=true;$('addProductStatus').textContent='Uploading showcase images and saving…';
    try{
-    const gallery=await uploadBackendDesignImages(designFiles);
     if(demoUrl&&!/^https:\/\//i.test(demoUrl))throw new Error('Demo URL must start with https://');
+    const gallery=await uploadBackendDesignImages(designFiles);
     if(categoryId==='backends'||demoUrl||designFeatures.length||gallery.length)productData.backend_design={demo_url:demoUrl,features:designFeatures,gallery};
     if(gallery.length&&!image)productData.img=gallery[0];
     const {error:saveError}=await supabase.from('catalog_products').insert({id,category_id:categoryId,data:productData,sort_order:nextSort,is_active:true});
@@ -503,6 +504,7 @@ $('importCatalogCsv').onclick=async()=>{const valid=importRows.filter(x=>!x.erro
     const en=v=>typeof v==='object'&&v?v.en||'':v||'';
     ed.innerHTML='<h3>Edit product · '+esc(row.id)+'</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:12px 0"><label>Product name<input id="editProductName" class="field" maxlength="120" value="'+esc(en(d.name)||en(d.title))+'"></label><label>Category<select id="editProductCategory" class="field">'+categoryRows.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===(row.category_id||d.cat)?'selected':'')+'>'+esc(x.data?.name?.en||x.data?.name||x.id)+'</option>').join('')+'</select></label><label>Price (USD)<input id="editProductPrice" class="field" type="number" min="0" step="0.01" value="'+esc(d.price??0)+'"></label><label>Stock quantity<input id="editProductStock" class="field" type="number" min="0" step="1" value="'+esc(d.stock??0)+'"></label><label>Subcategory ID<input id="editProductSub" class="field" maxlength="80" value="'+esc(d.sub||'')+'"></label><label>Delivery time<input id="editProductDelivery" class="field" maxlength="100" value="'+esc(d.delivery||'Under 30 minutes')+'"></label><label>Image URL<input id="editProductImage" class="field" type="url" value="'+esc(d.img||'')+'"></label><label>Active<select id="catActive" class="field"><option value="true" '+(row.is_active?'selected':'')+'>Yes</option><option value="false" '+(!row.is_active?'selected':'')+'>No</option></select></label><label>Sort order<input id="catSort" class="field" type="number" step="1" value="'+esc(row.sort_order??0)+'"></label></div><label>Description<textarea id="editProductDescription" class="field" rows="4" maxlength="2000">'+esc(en(d.desc))+'</textarea></label><div class="tile" style="margin-top:12px;background:rgba(120,100,220,.08)"><h3>Website / Bot showcase details</h3><label>Live demo URL<input id="editDesignDemo" class="field" type="url" value="'+esc(d.backend_design?.demo_url||'')+'" placeholder="https://your-live-demo.com"></label><label>Design highlights (one per line)<textarea id="editDesignFeatures" class="field" rows="4" maxlength="1600">'+esc((d.backend_design?.features||[]).join('\\n'))+'</textarea></label><label>Upload more preview images (up to 8; JPG, PNG or WEBP, max 5 MB each)<input id="editDesignImages" class="field" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div class="small">Current gallery: '+(d.backend_design?.gallery||[]).length+' image(s). New uploads will be added.</div><div id="editDesignImagePreview" class="small">No new images selected.</div></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" id="catSave">Save product changes</button><button type="button" class="secondary" id="cancelProductEdit">Cancel</button></div><span id="catMsg" class="count"></span>';
     $('cancelProductEdit').onclick=()=>ed.classList.add('hidden');
+    $('editDesignImages').addEventListener('change',e=>{$('editDesignImagePreview').textContent=e.target.files.length?e.target.files.length+' new preview image(s) selected.':'No new images selected.'});
     $('catSave').onclick=async()=>{
      const name=$('editProductName').value.trim(),categoryId=$('editProductCategory').value,price=Number($('editProductPrice').value),stock=Number($('editProductStock').value),sort=Number($('catSort').value),image=$('editProductImage').value.trim();
      if(!name||!categoryId||!Number.isFinite(price)||price<0||Math.round(price*100)!==price*100||!Number.isSafeInteger(stock)||stock<0||!Number.isInteger(sort)){ $('catMsg').textContent='Check name, category, price, stock and sort order.';return}
