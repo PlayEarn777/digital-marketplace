@@ -433,6 +433,51 @@ async function openCatalogue(kind){
  if(!isCat)renderProductBrowser();
  $('showProducts').onclick=()=>openCatalogue('products');$('showCategories').onclick=()=>openCatalogue('categories');
  if(isCat){
+  const subManager=document.createElement('div');
+  subManager.className='tile';
+  subManager.style.marginBottom='16px';
+  subManager.innerHTML='<h3>Manage subcategory folders</h3><p class="small">Choose a category, then add, rename or remove its folders. Products stay in place when a folder is renamed. A folder with products cannot be deleted until those products are moved.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"><label>Parent category<select id="subManagerCategory" class="field">'+rows.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.data?.name?.en||c.data?.name||c.id)+'</option>').join('')+'</select></label><label>New folder name<input id="newSubcategoryName" class="field" maxlength="80" placeholder="e.g. Gmail Accounts"></label><label>Folder ID (optional)<input id="newSubcategoryId" class="field" maxlength="64" placeholder="auto-generated"></label></div><button type="button" id="addSubcategoryBtn">Add subcategory folder</button><span id="subManagerStatus" class="count" style="margin-left:8px"></span><div id="subcategoryRows" style="margin-top:14px"></div>';
+  const addCategoryForm=$('moduleContent').querySelector('.tile');
+  if(addCategoryForm&&addCategoryForm.nextSibling)$('moduleContent').insertBefore(subManager,addCategoryForm.nextSibling);else $('moduleContent').prepend(subManager);
+  const drawSubcategoryRows=()=>{
+   const cid=$('subManagerCategory').value,cat=rows.find(x=>x.id===cid),subs=Array.isArray(cat?.data?.subs)?cat.data.subs:[];
+   $('subcategoryRows').innerHTML=subs.length?'<div class="table-wrap"><table class="data-table"><thead><tr><th>Folder ID</th><th>Folder name</th><th>Products</th><th>Actions</th></tr></thead><tbody>'+subs.map(sub=>{
+    const count=rows.length?0:0;
+    return '<tr><td>'+esc(sub.id)+'</td><td><input class="field" style="min-width:160px;margin:0" data-sub-name="'+esc(sub.id)+'" value="'+esc(sub.name?.en||sub.name||sub.id)+'"></td><td><span class="count" data-sub-count="'+esc(sub.id)+'">…</span></td><td><button type="button" class="secondary" data-sub-save="'+esc(sub.id)+'">Save name</button> <button type="button" class="secondary" data-sub-delete="'+esc(sub.id)+'">Delete folder</button></td></tr>';
+   }).join('')+'</tbody></table></div>':'<div class="empty">No subcategory folders yet. Add the first folder above.</div>';
+   subs.forEach(async sub=>{const {count,error}=await supabase.from('catalog_products').select('id',{count:'exact',head:true}).eq('category_id',cid).eq('data->>sub',sub.id);const el=$('subcategoryRows').querySelector('[data-sub-count="'+sub.id+'"]');if(el)el.textContent=error?'Count unavailable':String(count||0)});
+   $('subcategoryRows').querySelectorAll('[data-sub-save]').forEach(btn=>btn.onclick=async()=>{
+    const sid=btn.dataset.subSave,name=$('subcategoryRows').querySelector('[data-sub-name="'+sid+'"]').value.trim();if(!name){$('subManagerStatus').textContent='Folder name cannot be empty.';return}
+    const next={...(cat.data||{}),subs:subs.map(x=>x.id===sid?{...x,name:{...(typeof x.name==='object'?x.name:{}),en:name}}:x)};
+    btn.disabled=true;const {error}=await supabase.from('catalog_categories').update({data:next,updated_at:new Date().toISOString()}).eq('id',cid);
+    if(error){$('subManagerStatus').textContent='Could not rename folder: '+error.message;btn.disabled=false;return}
+    cat.data=next;$('subManagerStatus').textContent='Folder name saved.';drawSubcategoryRows();
+   });
+   $('subcategoryRows').querySelectorAll('[data-sub-delete]').forEach(btn=>btn.onclick=async()=>{
+    const sid=btn.dataset.subDelete;const {count,error}=await supabase.from('catalog_products').select('id',{count:'exact',head:true}).eq('category_id',cid).eq('data->>sub',sid);
+    if(error){$('subManagerStatus').textContent='Could not check folder usage: '+error.message;return}
+    if(count){$('subManagerStatus').textContent='Cannot delete: '+count+' products are assigned. Move them first.';return}
+    if(!confirm('Delete empty folder "'+sid+'"?'))return;
+    const next={...(cat.data||{}),subs:subs.filter(x=>x.id!==sid)};const {error:saveError}=await supabase.from('catalog_categories').update({data:next,updated_at:new Date().toISOString()}).eq('id',cid);
+    if(saveError){$('subManagerStatus').textContent='Could not delete folder: '+saveError.message;return}
+    cat.data=next;$('subManagerStatus').textContent='Empty folder deleted.';drawSubcategoryRows();
+   });
+  };
+  $('subManagerCategory').onchange=drawSubcategoryRows;
+  $('addSubcategoryBtn').onclick=async()=>{
+   const cid=$('subManagerCategory').value,cat=rows.find(x=>x.id===cid),name=$('newSubcategoryName').value.trim();
+   const id=($('newSubcategoryId').value.trim()||name.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).slice(0,64);
+   if(!cat||!name||!id){$('subManagerStatus').textContent='Enter a folder name.';return}
+   const subs=Array.isArray(cat.data?.subs)?cat.data.subs:[];
+   if(subs.some(x=>x.id===id)){$('subManagerStatus').textContent='That folder ID already exists.';return}
+   const next={...(cat.data||{}),subs:[...subs,{id,cont:'',name:{en:name,zh:name}}]};
+   const btn=$('addSubcategoryBtn');btn.disabled=true;$('subManagerStatus').textContent='Creating folder…';
+   const {error}=await supabase.from('catalog_categories').update({data:next,updated_at:new Date().toISOString()}).eq('id',cid);
+   if(error){$('subManagerStatus').textContent='Could not create folder: '+error.message;btn.disabled=false;return}
+   cat.data=next;$('newSubcategoryName').value='';$('newSubcategoryId').value='';$('subManagerStatus').textContent='Subcategory folder created.';btn.disabled=false;drawSubcategoryRows();
+  };
+  drawSubcategoryRows();
+ }
  $('addCategoryBtn').onclick=async()=>{
   const name=$('newCategoryName').value.trim(),sort=Number($('newCategorySort').value);
   const id=name.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
