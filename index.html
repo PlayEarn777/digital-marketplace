@@ -739,9 +739,12 @@ var CATLOGO = {
 var CATFALLBACK = {tgacc:"👤",telegram:"✈️",whatsapp:"🟢",giftcards:"🎁",software:"💻",backends:"🧩",data:"📊",tiktok:"♪",numbers:"📲",ai:"🤖","google-gmail":"✉️",facebook:"f",bank:"🏦",crypto:"₿",social:"📱",bots:"🤖",cloud:"☁️",premium:"⭐",other:"🛍️"};
 function logoFor(p){ return CATLOGO[p.cat] || ""; }
 function catLogo(id){ return CATLOGO[id] || ""; }
+var SUB_BRAND_LOGOS = {"num-gmail":"https://cdn.simpleicons.org/gmail/EA4335","num-wa":"https://cdn.simpleicons.org/whatsapp/25D366","num-ig":"https://cdn.simpleicons.org/instagram/E4405F","num-tinder":"https://cdn.simpleicons.org/tinder/FE3C72","num-paypal":"https://cdn.simpleicons.org/paypal/003087","num-tiktok":"https://cdn.simpleicons.org/tiktok/FFFFFF","num-telegram":"https://cdn.simpleicons.org/telegram/26A5E4","num-twitter":"https://cdn.simpleicons.org/x/FFFFFF","num-amazon":"https://cdn.simpleicons.org/amazon/FF9900","num-microsoft-azure":"https://cdn.simpleicons.org/microsoft/00A4EF","num-linkedin":"https://cdn.simpleicons.org/linkedin/0A66C2","num-airbnb":"https://cdn.simpleicons.org/airbnb/FF5A5F","num-vk":"https://cdn.simpleicons.org/vk/0077FF","num-discord":"https://cdn.simpleicons.org/discord/5865F2","num-alipay-alibaba":"https://cdn.simpleicons.org/alipay/1677FF","num-apple":"https://cdn.simpleicons.org/apple/FFFFFF","num-yahoo":"https://cdn.simpleicons.org/yahoo/6001D2","num-wechat":"https://cdn.simpleicons.org/wechat/07C160","num-viber":"https://cdn.simpleicons.org/viber/7360F2","num-mailru":"https://cdn.simpleicons.org/maildotru/005FF9","num-yandex":"https://cdn.simpleicons.org/yandex/FC3F1D","num-nike":"https://cdn.simpleicons.org/nike/FFFFFF","num-baidu":"https://cdn.simpleicons.org/baidu/2932E1","num-qq":"https://cdn.simpleicons.org/tencentqq/EB1923","num-reddit":"https://cdn.simpleicons.org/reddit/FF4500","num-uber":"https://cdn.simpleicons.org/uber/FFFFFF","num-openai":"https://cdn.simpleicons.org/openai/FFFFFF","num-naver":"https://cdn.simpleicons.org/naver/03C75A","num-ozon":"https://cdn.simpleicons.org/ozon/005BFF","num-shopee":"https://cdn.simpleicons.org/shopee/EE4D2D","num-grindr":"https://cdn.simpleicons.org/grindr/FFCD00","num-signal":"https://cdn.simpleicons.org/signal/3A76F0","num-ebay":"https://cdn.simpleicons.org/ebay/E53238","num-pof":"https://cdn.simpleicons.org/pof/0066CC","num-line":"https://cdn.simpleicons.org/line/00C300","num-ticketmaster":"https://cdn.simpleicons.org/ticketmaster/026CDF","num-snapchat":"https://cdn.simpleicons.org/snapchat/FFFC00","num-aol":"https://cdn.simpleicons.org/aol/3399FF","num-redbook":"https://cdn.simpleicons.org/xiaohongshu/FF2442","num-hinge":"https://cdn.simpleicons.org/hinge/FFFFFF","num-blizzard":"https://cdn.simpleicons.org/blizzard/00AEFF","num-grab":"https://cdn.simpleicons.org/grab/00B14F","num-yemeksepeti":"https://cdn.simpleicons.org/yemeksepeti/FA0050","num-fiverr":"https://cdn.simpleicons.org/fiverr/1DBF73","num-blablacar":"https://cdn.simpleicons.org/blablacar/00AFF5","num-paytm":"https://cdn.simpleicons.org/paytm/00BAF2","num-mercado":"https://cdn.simpleicons.org/mercadolibre/FFE600","num-okcupid":"https://cdn.simpleicons.org/okcupid/0500BE","num-claude":"https://cdn.simpleicons.org/claude/D97757","num-bumble":"https://cdn.simpleicons.org/bumble/FFC629","num-wise":"https://cdn.simpleicons.org/wise/9FE870","num-bigo":"https://cdn.simpleicons.org/bigo/FF6B6B","num-protonmail":"https://cdn.simpleicons.org/protonmail/6D4AFF","num-netflix":"https://cdn.simpleicons.org/netflix/E50914","num-yalla":"https://cdn.simpleicons.org/yalla/FF6A00","num-temu":"https://cdn.simpleicons.org/temu/FB7701","num-happn":"https://cdn.simpleicons.org/happn/008AFC","num-cursor-factoryai":"https://cdn.simpleicons.org/cursor/FFFFFF","num-swiggy":"https://cdn.simpleicons.org/swiggy/FC8019"};
 function subBrandLogo(id){
-  var m = {"num-gmail":"https://cdn.simpleicons.org/gmail/EA4335","num-wa":"https://cdn.simpleicons.org/whatsapp/25D366","num-ig":"https://cdn.simpleicons.org/instagram/E4405F","num-tinder":"https://cdn.simpleicons.org/tinder/FE3C72","num-paypal":"https://cdn.simpleicons.org/paypal/003087","num-tiktok":"https://cdn.simpleicons.org/tiktok/FFFFFF","num-telegram":"https://cdn.simpleicons.org/telegram/26A5E4"};
-  return m[id] || "";
+  if (SUB_BRAND_LOGOS[id]) return SUB_BRAND_LOGOS[id];
+  var rows = NUM_SUBS || [];
+  for (var i=0;i<rows.length;i++) if (rows[i][0] === id && rows[i][4]) return LOGO(rows[i][4]);
+  return "";
 }
 /* image area: real logo on top, emoji behind it as the fallback */
 function media(p, fb, sz){
@@ -889,7 +892,61 @@ var NUM_SUBS = [
 ["num-ig","Instagram","Instagram","ig","instagram.com"],
 ["num-tinder","Tinder","Tinder","tinder","tinder.com"],
 ["num-paypal","PayPal","PayPal 支付","paypal","paypal.com"],
-["num-tiktok","TikTok / Douyin","TikTok / 抖音","tiktok","tiktok.com"]
+["num-tiktok","TikTok / Douyin","TikTok / 抖音","tiktok","tiktok.com"],
+["num-telegram","Telegram","Telegram","telegram","telegram.org"],
+["num-twitter","Twitter / X","Twitter / X","twitter","x.com"],
+["num-amazon","Amazon","Amazon","amazon","amazon.com"],
+["num-microsoft-azure","Microsoft / Azure","Microsoft / Azure","microsoft-azure","microsoft.com"],
+["num-linkedin","LinkedIn","LinkedIn","linkedin","linkedin.com"],
+["num-airbnb","Airbnb","Airbnb","airbnb","airbnb.com"],
+["num-vk","VK","VK","vk","vk.com"],
+["num-discord","Discord","Discord","discord","discord.com"],
+["num-alipay-alibaba","Alipay / Alibaba","支付宝 / 阿里巴巴","alipay-alibaba","alipay.com"],
+["num-apple","Apple","Apple","apple","apple.com"],
+["num-yahoo","Yahoo","Yahoo","yahoo","yahoo.com"],
+["num-wechat","WeChat","微信","wechat","wechat.com"],
+["num-viber","Viber","Viber","viber","viber.com"],
+["num-mailru","Mail.Ru","Mail.Ru","mailru","mail.ru"],
+["num-yandex","Yandex","Yandex","yandex","yandex.com"],
+["num-nike","Nike","Nike","nike","nike.com"],
+["num-baidu","Baidu","百度","baidu","baidu.com"],
+["num-qq","Tencent QQ","腾讯 QQ","qq","im.qq.com"],
+["num-reddit","Reddit","Reddit","reddit","reddit.com"],
+["num-uber","Uber","Uber","uber","uber.com"],
+["num-openai","OpenAI / ChatGPT","OpenAI / ChatGPT","openai","openai.com"],
+["num-naver","Naver","Naver","naver","naver.com"],
+["num-ozon","OZON","OZON","ozon","ozon.ru"],
+["num-shopee","Shopee","Shopee","shopee","shopee.com"],
+["num-grindr","Grindr","Grindr","grindr","grindr.com"],
+["num-signal","Signal","Signal","signal","signal.org"],
+["num-ebay","eBay","eBay","ebay","ebay.com"],
+["num-pof","pof.com","pof.com","pof","pof.com"],
+["num-line","LINE Messenger","LINE Messenger","line","line.me"],
+["num-ticketmaster","Ticketmaster","Ticketmaster","ticketmaster","ticketmaster.com"],
+["num-snapchat","Snapchat","Snapchat","snapchat","snapchat.com"],
+["num-aol","AOL","AOL","aol","aol.com"],
+["num-redbook","RedBook / Xiaohongshu","小红书","redbook","xiaohongshu.com"],
+["num-hinge","Hinge","Hinge","hinge","hinge.co"],
+["num-blizzard","Blizzard","暴雪","blizzard","blizzard.com"],
+["num-grab","Grab","Grab","grab","grab.com"],
+["num-yemeksepeti","Yemeksepeti","Yemeksepeti","yemeksepeti","yemeksepeti.com"],
+["num-fiverr","Fiverr","Fiverr","fiverr","fiverr.com"],
+["num-blablacar","BlaBlaCar","BlaBlaCar","blablacar","blablacar.com"],
+["num-paytm","Paytm","Paytm","paytm","paytm.com"],
+["num-mercado","Mercado Libre","Mercado Libre","mercado","mercadolibre.com"],
+["num-okcupid","OkCupid","OkCupid","okcupid","okcupid.com"],
+["num-claude","Claude AI","Claude AI","claude","claude.ai"],
+["num-bumble","Bumble","Bumble","bumble","bumble.com"],
+["num-wise","Wise","Wise","wise","wise.com"],
+["num-bigo","BIGO LIVE","BIGO LIVE","bigo","bigo.tv"],
+["num-protonmail","Proton Mail","Proton Mail","protonmail","proton.me"],
+["num-netflix","Netflix","Netflix","netflix","netflix.com"],
+["num-yalla","Yalla","Yalla","yalla","yalla.com"],
+["num-temu","Temu","Temu","temu","temu.com"],
+["num-happn","Happn","Happn","happn","happn.com"],
+["num-cursor-factoryai","Cursor / Factory AI","Cursor / Factory AI","cursor-factoryai","cursor.com"],
+["num-swiggy","Swiggy","Swiggy","swiggy","swiggy.com"],
+["num-other","Other (No Guarantee)","其他（不保证）","other",""]
 ];
 
 /* PayPal Payouts eligibility directory (informational; not product inventory). */
@@ -3105,7 +3162,7 @@ function migrate(){
           }
           if (!found){
             cc2.subs.push({id: NUM_SUBS[ns][0],
-              name:{en: NUM_SUBS[ns][1], zh: NUM_SUBS[ns][2]}, cont:"", icon: NUM_SUBS[ns][0] === "num-tinder" ? "https://cdn.simpleicons.org/tinder/FE3C72" : (NUM_SUBS[ns][0] === "num-paypal" ? "https://cdn.simpleicons.org/paypal/003087" : (NUM_SUBS[ns][0] === "num-tiktok" ? "https://cdn.simpleicons.org/tiktok/FFFFFF" : ""))});
+              name:{en: NUM_SUBS[ns][1], zh: NUM_SUBS[ns][2]}, cont:"", icon: subBrandLogo(NUM_SUBS[ns][0]) || ""});
           }
         }
       }
@@ -3139,7 +3196,7 @@ function migrate(){
       }
       if (!haveSub){
         numbersCat.subs.push({id: NUM_SUBS[n2][0],
-          name:{en: NUM_SUBS[n2][1], zh: NUM_SUBS[n2][2]}, cont:"", icon: NUM_SUBS[n2][0] === "num-tinder" ? "https://cdn.simpleicons.org/tinder/FE3C72" : (NUM_SUBS[n2][0] === "num-paypal" ? "https://cdn.simpleicons.org/paypal/003087" : (NUM_SUBS[n2][0] === "num-tiktok" ? "https://cdn.simpleicons.org/tiktok/FFFFFF" : ""))});
+          name:{en: NUM_SUBS[n2][1], zh: NUM_SUBS[n2][2]}, cont:"", icon: subBrandLogo(NUM_SUBS[n2][0]) || ""});
         ochanged = true;
       }
     }
