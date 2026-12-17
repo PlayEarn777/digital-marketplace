@@ -377,6 +377,15 @@ async function uploadBackendDesignImages(files){
  return urls;
 }
 function parseDesignFeatures(value){return String(value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,12)}
+async function uploadCatalogueImage(file,folder){
+ if(!file)return '';
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size<=0||file.size>8*1024*1024)throw new Error('Choose a JPG, PNG or WEBP image up to 8 MB.');
+ const ext=file.type==='image/jpeg'?'jpg':file.type==='image/png'?'png':'webp';
+ const path='catalogue/'+folder+'/'+crypto.randomUUID()+'.'+ext;
+ const {error}=await supabase.storage.from('backend-designs').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+ if(error)throw error;
+ return supabase.storage.from('backend-designs').getPublicUrl(path).data.publicUrl;
+}
 async function openCatalogue(kind){
  const isCat=kind==='categories',cfg=modules[kind];
  $('moduleStatus').textContent='Loading catalogue…';
@@ -391,7 +400,7 @@ async function openCatalogue(kind){
   categoryRows=cats.data||[];
  }
  $('moduleStatus').textContent=rows.length+' '+(isCat?'categories':'products')+' · edits save directly under administrator access';
- const categoryForm=isCat?'<div class="tile" style="margin-bottom:16px"><h3>Add a new category</h3><p class="small">Create a category for organizing products. Category ID is generated automatically from its name.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:10px 0"><label>Category name<input id="newCategoryName" class="field" maxlength="80" placeholder="e.g. Gaming Services"></label><label>Sort order<input id="newCategorySort" class="field" type="number" step="1" value="'+rows.length+'"></label></div><button type="button" id="addCategoryBtn">Create category</button> <span id="addCategoryStatus" class="count"></span></div>':'';
+ const categoryForm=isCat?'<div class="tile" style="margin-bottom:16px"><h3>Add a new category</h3><p class="small">Create a category for organizing products. Category ID is generated automatically from its name.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:10px 0"><label>Category name<input id="newCategoryName" class="field" maxlength="80" placeholder="e.g. Gaming Services"></label><label>Upload category logo<input id="newCategoryLogo" class="field" type="file" accept="image/jpeg,image/png,image/webp"></label><label>Sort order<input id="newCategorySort" class="field" type="number" step="1" value="'+rows.length+'"></label></div><button type="button" id="addCategoryBtn">Create category</button> <span id="addCategoryStatus" class="count"></span></div>':'';
  const addForm=!isCat?'<div class="tile" style="margin-bottom:16px"><h3>Bulk import products (CSV)</h3><p class="small">Download the template, fill it with legitimate products, upload it and review validation before importing. Uses existing categories only; pre-registered Telegram-account resale listings are not supported.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end"><label>Import all CSV products into this category<select id="catalogImportCategory" class="field"><option value="">Select a category first…</option>'+categoryRows.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.data?.name?.en||c.data?.name||c.id)+'</option>').join('')+'</select></label><div><button type="button" class="secondary" id="downloadCatalogTemplate">Download CSV template</button><input id="catalogCsvFile" class="field" style="max-width:360px;margin:10px 0 0" type="file" accept=".csv,text/csv"></div></div><div id="catalogImportPreview" style="margin-top:12px"></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><button type="button" id="importCatalogCsv" disabled>Import valid rows</button><span id="catalogImportStatus" class="count">No file selected.</span></div></div><div class="tile" style="margin-bottom:16px"><h3>Add a new product</h3><p class="small">Create a live catalogue listing. New products are active immediately after saving.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:10px 0"><label>Product ID (optional)<input id="newProductId" class="field" placeholder="auto-generated from name"></label><label>Category<select id="newProductCategory" class="field">'+categoryRows.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.data?.name?.en||c.data?.name||c.id)+'</option>').join('')+'</select></label><label>Product name<input id="newProductName" class="field" maxlength="120" required placeholder="e.g. Premium account — 1 month"></label><label>Price (USD)<input id="newProductPrice" class="field" type="number" min="0" step="0.01" required placeholder="0.00"></label><label>Stock quantity<input id="newProductStock" class="field" type="number" min="0" step="1" value="1" required></label><label>Subcategory ID (optional)<input id="newProductSub" class="field" maxlength="80" placeholder="e.g. ai-chat"></label><label>Delivery time<input id="newProductDelivery" class="field" maxlength="100" value="Under 30 minutes"></label><label>Product image URL (optional)<input id="newProductImage" class="field" type="url" placeholder="https://…"></label></div><label>Description<textarea id="newProductDescription" class="field" rows="3" maxlength="2000" placeholder="Describe what the customer receives"></textarea><div class="tile" style="margin-top:12px;background:rgba(120,100,220,.08)"><h3>Website / Bot showcase details (for Platform Backend Designs)</h3><p class="small">Optional for other categories. Add a live demo link, selling points and multiple preview screenshots.</p><label>Live demo URL<input id="newDesignDemo" class="field" type="url" placeholder="https://your-live-demo.com"></label><label>Design highlights (one per line)<textarea id="newDesignFeatures" class="field" rows="4" maxlength="1600" placeholder="Responsive customer website&#10;Powerful admin dashboard&#10;Telegram bot integration"></textarea></label><label>Upload preview images (up to 8; JPG, PNG or WEBP, max 5 MB each)<input id="newDesignImages" class="field" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><div id="newDesignImagePreview" class="small">No preview images selected yet.</div></div><button id="addProductBtn">Add product to MAIN catalogue</button> <span id="addProductStatus" class="count"></span></div>':'';
   if(!isCat){
   let selectedCategoryId='',selectedSubcategory=null,productSearch='';
@@ -492,16 +501,67 @@ async function openCatalogue(kind){
    cat.data=next;$('newSubcategoryName').value='';$('newSubcategoryId').value='';$('subManagerStatus').textContent='Subcategory folder created.';btn.disabled=false;drawSubcategoryRows();
   };
   drawSubcategoryRows();
+  const builder=document.createElement('section');
+  builder.className='tile';
+  builder.style.marginBottom='16px';
+  builder.innerHTML='<h3>Visual Catalogue Builder</h3><p class="small">Build a complete folder tree. Subcategories can contain more subcategories, or products. Uploaded images are stored in the existing catalogue media bucket. Existing products are not changed.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"><label>Main category<select id="treeCategory" class="field">'+rows.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.data?.name?.en||c.data?.name||c.id)+'</option>').join('')+'</select></label><label>Parent folder<select id="treeParent" class="field"><option value="">Top level (inside main category)</option></select></label></div><div class="tile" style="margin-top:12px"><h3>Add subcategory / nested folder</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"><label>Folder name<input id="treeSubName" class="field" maxlength="80" placeholder="e.g. Premium Plans"></label><label>Folder ID (optional)<input id="treeSubId" class="field" maxlength="64" placeholder="Auto-generated"></label><label>Folder logo<input id="treeSubLogo" class="field" type="file" accept="image/jpeg,image/png,image/webp"></label></div><button type="button" id="treeAddSub">Create subcategory</button><span id="treeSubStatus" class="count" style="margin-left:8px"></span></div><div class="tile" style="margin-top:12px"><h3>Add product to selected folder</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px"><label>Product name<input id="treeProductName" class="field" maxlength="120" placeholder="Product name"></label><label>Price (USD)<input id="treeProductPrice" class="field" type="number" min="0" step="0.01" placeholder="0.00"></label><label>Inventory / stock<input id="treeProductStock" class="field" type="number" min="0" step="1" value="0"></label><label>Product logo / image<input id="treeProductImage" class="field" type="file" accept="image/jpeg,image/png,image/webp"></label></div><label>Detailed product description<textarea id="treeProductDescription" class="field" rows="5" maxlength="6000" placeholder="Explain the product, what is included, delivery details, requirements and important notes…"></textarea></label><button type="button" id="treeAddProduct">Create product</button><span id="treeProductStatus" class="count" style="margin-left:8px"></span></div><div id="treeStructure" style="margin-top:14px"></div>';
+  subManager.after(builder);
+  const treeCat=()=>rows.find(c=>c.id===$('treeCategory').value);
+  const allSubs=()=>Array.isArray(treeCat()?.data?.subs)?treeCat().data.subs:[];
+  const drawTree=()=>{
+   const subs=allSubs(),byParent=new Map();subs.forEach(x=>{const p=x.parent_id||'';if(!byParent.has(p))byParent.set(p,[]);byParent.get(p).push(x)});
+   const options=['<option value="">Top level (inside main category)</option>'];
+   const walkOptions=(parent,depth)=>{(byParent.get(parent)||[]).forEach(x=>{options.push('<option value="'+esc(x.id)+'">'+('— '.repeat(depth))+esc(x.name?.en||x.name||x.id)+'</option>');walkOptions(x.id,depth+1)})};
+   walkOptions('',0);$('treeParent').innerHTML=options.join('');
+   const treeHtml=(parent,depth)=> (byParent.get(parent)||[]).map(x=>'<div style="margin:8px 0 8px '+(depth*18)+'px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(8,8,24,.35)"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+(x.icon||x.logo?'<img src="'+esc(x.icon||x.logo)+'" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:8px">':'<span>📁</span>')+'<b>'+esc(x.name?.en||x.name||x.id)+'</b><span class="count">'+esc(x.id)+'</span><button type="button" class="secondary" data-tree-parent="'+esc(x.id)+'">Add inside</button></div>'+treeHtml(x.id,depth+1)+'</div>').join('');
+   $('treeStructure').innerHTML='<h3>Current folder structure</h3><div class="small">Main category: '+esc(treeCat()?.data?.name?.en||treeCat()?.id||'')+'</div>'+(treeHtml('',0)||'<div class="empty">No subcategories yet. Create the first folder above.</div>');
+   $('treeStructure').querySelectorAll('[data-tree-parent]').forEach(b=>b.onclick=()=>{$('treeParent').value=b.dataset.treeParent;$('treeSubName').focus()});
+  };
+  $('treeCategory').onchange=drawTree;drawTree();
+  $('treeAddSub').onclick=async()=>{
+   const cat=treeCat(),name=$('treeSubName').value.trim(),parent=$('treeParent').value;
+   const id=($('treeSubId').value.trim()||name.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')).slice(0,64);
+   if(!cat||!name||!id){$('treeSubStatus').textContent='Enter a folder name.';return}
+   const subs=allSubs();if(subs.some(x=>x.id===id)){$('treeSubStatus').textContent='That folder ID already exists in this category.';return}
+   const btn=$('treeAddSub');btn.disabled=true;$('treeSubStatus').textContent='Uploading logo and saving folder…';
+   try{
+    const logo=await uploadCatalogueImage($('treeSubLogo').files?.[0]||null,'subcategories');
+    const next={...(cat.data||{}),subs:[...subs,{id,parent_id:parent||null,name:{en:name,zh:name},...(logo?{icon:logo,logo}:{})}]};
+    const {error}=await supabase.from('catalog_categories').update({data:next,updated_at:new Date().toISOString()}).eq('id',cat.id);if(error)throw error;
+    cat.data=next;$('treeSubName').value='';$('treeSubId').value='';$('treeSubLogo').value='';$('treeSubStatus').textContent='Folder created.';drawTree();
+   }catch(e){$('treeSubStatus').textContent='Could not create folder: '+e.message}
+   finally{btn.disabled=false}
+  };
+  $('treeAddProduct').onclick=async()=>{
+   const cat=treeCat(),sub=$('treeParent').value,name=$('treeProductName').value.trim(),description=$('treeProductDescription').value.trim(),price=Number($('treeProductPrice').value),stock=Number($('treeProductStock').value);
+   if(!cat||!sub){$('treeProductStatus').textContent='Choose a subcategory folder first.';return}
+   if(!name||!description||!Number.isFinite(price)||price<0||Math.round(price*100)!==price*100||!Number.isSafeInteger(stock)||stock<0){$('treeProductStatus').textContent='Enter a name, detailed description, valid price and whole-number inventory.';return}
+   const id=name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,52)+'-'+crypto.randomUUID().slice(0,8);
+   const btn=$('treeAddProduct');btn.disabled=true;$('treeProductStatus').textContent='Uploading product image and saving…';
+   try{
+    const img=await uploadCatalogueImage($('treeProductImage').files?.[0]||null,'products');
+    const data={name:{en:name,zh:name},desc:{en:description,zh:description},price,stock,sub,delivery:'Under 30 minutes',...(img?{img}:{}),cat:cat.id};
+    const {error}=await supabase.from('catalog_products').insert({id,category_id:cat.id,sort_order:Date.now(),is_active:true,data});
+    if(error)throw error;
+    $('treeProductName').value='';$('treeProductDescription').value='';$('treeProductPrice').value='';$('treeProductStock').value='0';$('treeProductImage').value='';
+    $('treeProductStatus').textContent='Product created successfully. It is now in the selected folder.';
+   }catch(e){$('treeProductStatus').textContent='Could not create product: '+e.message}
+   finally{btn.disabled=false}
+  };
  }
  $('addCategoryBtn').onclick=async()=>{
   const name=$('newCategoryName').value.trim(),sort=Number($('newCategorySort').value);
   const id=name.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
   if(!name||!id||!Number.isInteger(sort)){$('addCategoryStatus').textContent='Enter a valid category name and whole-number sort order.';return}
   if(rows.some(x=>x.id.toLowerCase()===id)){$('addCategoryStatus').textContent='That category ID already exists. Choose a different name.';return}
-  const btn=$('addCategoryBtn');btn.disabled=true;$('addCategoryStatus').textContent='Creating category…';
-  const {error:insertError}=await supabase.from('catalog_categories').insert({id,sort_order:sort,is_active:true,data:{name:{en:name}}});
-  if(insertError){$('addCategoryStatus').textContent='Could not create category: '+insertError.message;btn.disabled=false;return}
-  $('moduleStatus').textContent='Category created successfully.';await openCatalogue('categories');
+  const btn=$('addCategoryBtn');btn.disabled=true;$('addCategoryStatus').textContent='Uploading logo and creating category…';
+  try{
+   const logo=await uploadCatalogueImage($('newCategoryLogo').files?.[0]||null,'categories');
+   const payload={id,sort_order:sort,is_active:true,data:{name:{en:name,zh:name},...(logo?{logo,icon:logo,img:logo}:{})}};
+   const {error:insertError}=await supabase.from('catalog_categories').insert(payload);
+   if(insertError)throw insertError;
+   $('moduleStatus').textContent='Category created successfully.';await openCatalogue('categories');
+  }catch(e){$('addCategoryStatus').textContent='Could not create category: '+(e.message||String(e));btn.disabled=false}
  };
 }
 if(!isCat){
