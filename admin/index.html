@@ -381,7 +381,7 @@ async function openCatalogue(kind){
  const isCat=kind==='categories',cfg=modules[kind];
  $('moduleStatus').textContent='Loading catalogue…';
  const selection=isCat?'id,sort_order,is_active,data':'id,category_id,sort_order,is_active,data';
- const {data,error}=await supabase.from(cfg.table).select(selection).order('sort_order',{ascending:true}).limit(500);
+ const {data,error}=await supabase.from(cfg.table).select(selection).order('sort_order',{ascending:true}).limit(isCat?500:1000);
  if(error){$('moduleStatus').textContent='Catalogue load failed: '+error.message;return}
  const rows=data||[];
  let categoryRows=[];
