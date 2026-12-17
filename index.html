@@ -1685,6 +1685,7 @@ function vHome(){
     '<p>' + esc(t("heroS")) + '</p>' +
     '<button class="btn" onclick="go(\'cats\')">\uD83D\uDECD ' + t("shopnow") + '</button></div>';
 
+  h += '<div class="pad" style="margin-top:14px"><div class="card" style="padding:14px;border-color:rgba(0,224,255,.32)"><div style="font-weight:850;font-size:13px;margin-bottom:8px">🔎 Find anything in the marketplace</div><input id="homeMarketplaceSearch" type="search" placeholder="Search country, product or service — e.g. USA, WhatsApp, Gmail…" oninput="filterHomeMarketplace(this.value)" autocomplete="off" style="font-size:14px"><div class="muted" style="margin-top:7px">Search across every category, including country listings and services.</div></div><div id="homeMarketplaceResults" style="margin-top:10px"></div></div>';
   if (st.announce){
     h += '<div class="pad" style="margin-top:12px"><div class="card" style="padding:12px;border-color:rgba(255,209,102,.4)">' +
       '<span class="badge warn">\uD83D\uDCE2</span><div class="muted" style="margin-top:6px">' + esc(st.announce) + '</div></div></div>';
@@ -1832,10 +1833,27 @@ function vCat(){
 }
 var CUR_CAT_QUERY = "";
 function catalogProductSearchText(p){
+  var cat=API.findCat(p.cat)||{},sub=(cat.subs||[]).find(function(x){return x.id===p.sub;})||{};
+  var subId=String(p.sub||"").toLowerCase(),aliases=[];
+  if(/num[-_]wa|whatsapp/.test(subId))aliases.push("whatsapp wa whatsapp number");
+  if(/num[-_]ig|instagram/.test(subId))aliases.push("instagram ig");
+  if(/num[-_]gmail|gmail/.test(subId))aliases.push("gmail google email");
+  if(/gmail-accounts/.test(subId))aliases.push("gmail google email account");
+  if(/data-whatsapp/.test(subId))aliases.push("whatsapp data list numbers");
+  if(/europe|asia|africa/.test(subId))aliases.push(subId.split("-")[0]);
   var values = [p.id, p.name && (p.name.en || p.name.zh), p.desc && (p.desc.en || p.desc.zh),
     p.country, p.country_name, p.countryName, p.code, p.country_code, p.countryCode,
-    p.phone_code, p.phoneCode, p.dial_code, p.dialCode, p.cont, p.sub];
+    p.phone_code, p.phoneCode, p.dial_code, p.dialCode, p.cont, p.sub,
+    cat.name&&(cat.name.en||cat.name.zh),sub.name&&(sub.name.en||sub.name.zh),aliases.join(" ")];
   return values.join(" ").toLowerCase().replace(/\s+/g," ").trim();
+}
+function filterHomeMarketplace(value){
+  var q=String(value||"").trim().toLowerCase(),host=document.getElementById("homeMarketplaceResults");
+  if(!host)return;
+  if(!q){host.innerHTML="";return;}
+  var all=API.prods(),matches=all.filter(function(p){return catalogProductSearchText(p).indexOf(q)>=0;});
+  matches.sort(function(a,b){return (Number(b.stock)>0?1:0)-(Number(a.stock)>0?1:0);});
+  host.innerHTML='<div class="card" style="padding:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px"><b style="font-size:13px">Search results</b><span class="badge">'+matches.length+' found</span></div>'+(matches.length?'<div class="prods" style="padding:0">'+matches.slice(0,80).map(function(p,i){return prodCard(p,i);}).join("")+'</div>'+(matches.length>80?'<div class="muted" style="margin-top:10px">Showing first 80 matches. Refine your search to narrow the results.</div>':''):'<div class="empty">No matching products. Try another country, brand or service name.</div>')+'</div>';
 }
 function filterCategoryProducts(value){
   CUR_CAT_QUERY = String(value || "");
