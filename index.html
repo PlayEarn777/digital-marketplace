@@ -769,9 +769,9 @@ function media(p, fb, sz){
   return h + '</div>';
 }
 function catImg(c){
-  var url = catLogo(c.id), fallback = CATFALLBACK[c.id] || c.icon || "📦";
-  if (url) return '<img class="crow" src="' + url + '" alt="" loading="lazy" onerror="this.remove()">';
-  return esc(fallback);
+  var url = c.logo || c.icon || c.img || catLogo(c.id), fallback = CATFALLBACK[c.id] || "📦";
+  if (url && (String(url).indexOf("https://") === 0 || String(url).indexOf("http://") === 0)) return '<img class="crow" src="' + esc(url) + '" alt="" loading="lazy" onerror="this.remove()">';
+  return esc(url || fallback);
 }
 CAT_P = CAT_P.concat([
 ["it101","telegram","tg-premium","Telegram Premium — 1 month membership ⭐","Full Telegram Premium activated on your own account for 1 month: 4 GB uploads, faster downloads, voice-to-text, exclusive stickers, no ads. Sent by our team within minutes.",7.8,171,"Instant — under 10 minutes","telegram.org"],
