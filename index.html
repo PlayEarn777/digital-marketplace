@@ -1828,9 +1828,22 @@ async function enquireBankMethod(id){
   catch(e){toast(e.message||"Could not send enquiry. Please try again.");}
 }
 
+function cryptoDirectoryView(c,allProducts){
+ var rows=allProducts.filter(function(p){return p.cat==="crypto"&&p.enquiry_only;});
+ var sub=CUR_SUB==="cr-wallet"?"cr-wallet":"cr-exchange";
+ var selected=rows.filter(function(p){return p.sub===sub;});
+ var h='<div class="sec pad"><h2>'+esc(L(c.name))+'</h2><span class="more" onclick="go(\'cats\')">Back</span></div>';
+ h+='<div class="pad"><a class="btn" href="https://t.me/digitalmarketplace978" target="_blank" rel="noopener">✈️ '+(LANG==="zh"?"Telegram 客服":"Telegram Customer Support")+'</a>';
+ h+='<div class="bank-dir-tabs"><button class="bank-dir-pill '+(sub==="cr-exchange"?"on":"")+'" onclick="setCryptoDirSub(\'cr-exchange\')">🪙 '+(LANG==="zh"?"交易所":"Exchange")+'</button><button class="bank-dir-pill '+(sub==="cr-wallet"?"on":"")+'" onclick="setCryptoDirSub(\'cr-wallet\')">👛 '+(LANG==="zh"?"钱包":"Wallet")+'</button></div>';
+ selected.forEach(function(p){h+='<div class="bank-dir-card"><div class="bank-dir-icon">'+(sub==="cr-exchange"?"🪙":"👛")+'</div><div class="bank-dir-info"><b>'+esc(L(p.name))+'</b><small>'+(sub==="cr-exchange"?"Cryptocurrency exchange":"Wallet & custody")+'</small></div><button class="btn" onclick="enquireBankMethod(\''+esc(p.id)+'\')">'+(LANG==="zh"?"咨询":"Enquiry")+'</button></div>';});
+ return h+'</div>';
+}
+function setCryptoDirSub(v){CUR_SUB=v;render();buzz();}
+
 function vCat(){
   var c = API.findCat(ROUTE.a) || {name:"-", icon:"\uD83D\uDCE6", subs:[]};
   if(c.id==="bank") return bankDirectoryView(c,API.prods());
+  if(c.id==="crypto") return cryptoDirectoryView(c,API.prods());
   var isPaypalInfo = c.id === "numbers" && CUR_SUB === "num-paypal";
   var isTikTokInfo = c.id === "numbers" && CUR_SUB === "num-tiktok";
   var prods = API.prods(), subs = (c.subs || []).slice(), list = [], categoryCount = 0, categoryStock = 0;
