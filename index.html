@@ -1804,7 +1804,7 @@ function bankDirectoryView(c,allProducts){
   if(!BANK_DIR_COUNTRY||countries.indexOf(BANK_DIR_COUNTRY)<0)BANK_DIR_COUNTRY=countries[0]||"";
   var selected=rows.filter(function(p){return p.continent===BANK_DIR_CONT&&p.country===BANK_DIR_COUNTRY&&p.kind===BANK_DIR_KIND;});
   var h='<div class="sec pad" style="margin-top:16px"><h2>'+esc(L(c.name))+'</h2><span class="more" onclick="go(\'cats\')">‹ '+t("back")+'</span></div>';
-  h+='<div class="pad"><div class="muted" style="margin:0 0 10px">Global banks, payment gateways and digital wallets. Select a continent, country and service to enquire about its fees, percentage and conversion rate.</div>';
+  h+='<div class="pad"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px"><a class="btn" href="https://t.me/digitalmarketplace978" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;width:auto;padding:9px 12px;font-size:11px">✈️ '+(LANG==="zh"?"Telegram 客服":"Telegram Customer Support")+'</a><span class="muted" style="font-size:11px">'+(LANG==="zh"?"也可以直接联系 Telegram 客服。":"You can also contact Telegram support directly.")+'</span></div><div class="muted" style="margin:0 0 10px">Global banks, payment gateways and digital wallets. Select a continent, country and service to enquire about its fees, percentage and conversion rate.</div>';
   h+='<div class="muted" style="font-size:11px;font-weight:800;margin:10px 0 5px">1 · CONTINENT</div><div class="bank-dir-tabs">';
   continents.forEach(function(x){h+='<button class="bank-dir-pill '+(BANK_DIR_CONT===x?'on':'')+'" onclick="setBankCont(\''+esc(x)+'\')">'+esc(x)+'</button>';});
   h+='</div><div class="muted" style="font-size:11px;font-weight:800;margin:8px 0 5px">2 · COUNTRY</div><div class="bank-dir-tabs">';
@@ -1823,7 +1823,7 @@ function setBankKind(v){BANK_DIR_KIND=v;render();buzz();}
 async function enquireBankMethod(id){
   var p=API.findProd(id);if(!p||!p.enquiry_only){toast("This enquiry item is unavailable.");return;}
   if(!ME){toast("Please sign in to send an enquiry.");go("me");return;}
-  var message="can i get detail about this payment method , percentage and conversion rate\n\nPayment method: "+L(p.name)+"\nType: "+p.kind_label+"\nCountry: "+p.country+"\nContinent: "+p.continent;
+  var message="can i get detail about this payment method , percentage and conversion rate\n\nPayment method: "+L(p.name)+"\nType: "+(p.kind_label||p.kind||"Payment method")+(p.country?"\nCountry: "+p.country:"")+(p.continent?"\nContinent: "+p.continent:"");
   try{var thread=await WMAuth.getSupportThread();await WMAuth.sendSupportMessage(thread.id,message,null);toast("Your enquiry was sent to admin. You can see the message in Support.");go("inbox");}
   catch(e){toast(e.message||"Could not send enquiry. Please try again.");}
 }
