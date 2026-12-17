@@ -108,6 +108,7 @@ header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
 .badge.bad{background:rgba(255,84,112,.16);color:#ffb2bf;border-color:rgba(255,84,112,.3)}
 .badge.warn{background:rgba(255,209,102,.16);color:#ffe3a3;border-color:rgba(255,209,102,.3)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px;margin:0 -14px}
+.subnav{display:flex;align-items:center;gap:6px;margin:10px 0 12px;min-width:0}.subnav-track{display:flex;gap:8px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;flex:1;min-width:0;padding:3px 2px}.subnav-track::-webkit-scrollbar{display:none}.subnav-arrow{flex:0 0 30px;width:30px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:var(--text);font-size:19px;font-weight:900;display:grid;place-items:center}.subnav-track .chip{flex:0 0 auto}
 .chip{padding:8px 13px;border-radius:999px;background:var(--glass);border:1px solid var(--line);
  font-size:12px;font-weight:700;white-space:nowrap;transition:.18s}
 .chip.on{background:linear-gradient(120deg,var(--a1),var(--a2));color:#06050d;border-color:transparent;
@@ -500,6 +501,20 @@ zh:{
 var LANG = localStorage.getItem("wm_lang") || "en";
 if (LANG !== "en" && LANG !== "zh") LANG = "en";
 function t(k){ var d = I18N[LANG] || I18N.en; return (d[k] !== undefined ? d[k] : (I18N.en[k] !== undefined ? I18N.en[k] : k)); }
+var SUB_ZH = {
+"Google/Gmail":"谷歌 / Gmail","Google / Gmail":"谷歌 / Gmail","WhatsApp":"WhatsApp","Telegram":"Telegram","Instagram":"Instagram","Facebook":"脸书","Twitter/X":"推特 / X","Tinder":"Tinder","PayPal":"PayPal","TikTok/Douyin":"TikTok / 抖音","TikTok / Douyin":"TikTok / 抖音","Amazon":"亚马逊","Microsoft/Azure":"微软 / Azure","LinkedIn":"领英","Airbnb":"爱彼迎","Vk":"VK","Discord":"Discord","Alipay/Alibaba":"支付宝 / 阿里巴巴","Apple":"苹果","Yahoo":"雅虎","WeChat":"微信","Viber":"Viber","Mail.Ru":"Mail.Ru","Yandex":"Yandex","Nike":"耐克","Baidu":"百度","Tencent QQ":"腾讯 QQ","Reddit":"Reddit","Uber":"优步","OpenAI/ChatGPT":"OpenAI / ChatGPT","Naver":"Naver","OZON":"OZON","Shopee":"Shopee","Grindr":"Grindr","Signal":"Signal","eBay":"eBay","pof.com":"POF","Line Messenger":"LINE","Ticketmaster":"Ticketmaster","Snapchat":"Snapchat","AOL":"AOL","RedBook":"小红书","Hinge":"Hinge","Blizzard":"暴雪","Grab":"Grab","Yemeksepeti":"Yemeksepeti","Fiverr":"Fiverr","BlaBlaCar":"BlaBlaCar","PayTM":"Paytm","Mercado":"Mercado","OkCupid":"OkCupid","Claude AI":"Claude AI","Bumble":"Bumble","Wise":"Wise","BIGO LIVE":"BIGO 直播","PROTONMAIL":"Proton 邮箱","NETFLIX":"网飞","Yalla":"Yalla","Temu":"Temu","HAPPN":"Happn","Other (No Guarantee)":"其他（不保证）","Cursor/Factoryai":"Cursor / Factory AI","Swiggy":"Swiggy",
+"SMS Verification":"短信验证","Number Rental":"号码租赁","Verification numbers for any platform, per country.":"适用于各平台的验证号码，按国家分类。","Search products":"搜索商品","Search":"搜索","In stock":"有库存","Out of stock":"缺货","View all":"查看全部","Best sellers":"热销商品","Latest arrivals":"最新上架","Categories":"分类","Back":"返回","Buy now":"立即购买","View details":"查看详情","Loading secure catalogue…":"正在加载安全商品目录…","No products found.":"没有找到商品。","Quantity":"数量","Price":"价格","Stock":"库存","Country":"国家","Support":"客服","Orders":"订单","Wallet":"钱包","Profile":"个人中心","Home":"首页","Shop":"商城","Admin":"管理后台","Notifications":"通知","Processing":"处理中","Delivered":"已发货","Cancel":"取消","Save":"保存","Edit":"编辑","Delete":"删除","Add":"添加","Send":"发送","Close":"关闭","Sign in":"登录","Sign up":"注册","Log out":"退出登录","Email":"邮箱","Username":"用户名","Password":"密码","Forgot password?":"忘记密码？","Order history":"订单历史","Order details":"订单详情","Payment method":"付款方式","Total":"总计","Description":"商品说明","Please contact customer support if you need help.":"如需帮助，请联系客服。"
+};
+function subDisplayName(sub){var value=L(sub&&sub.name);return LANG==="zh"&&SUB_ZH[value]?SUB_ZH[value]:value;}
+function scrollSubcats(direction){var el=document.getElementById("numberSubcatTrack");if(el)el.scrollBy({left:direction*Math.max(220,el.clientWidth*.72),behavior:"smooth"});}
+function translateVisibleText(){
+ if(LANG!=="zh")return;var root=document.getElementById("view");if(!root)return;
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),node;
+ while((node=walker.nextNode())){var raw=node.nodeValue,key=raw.trim();if(SUB_ZH[key])node.nodeValue=raw.replace(key,SUB_ZH[key]);}
+ var fields=root.querySelectorAll("input[placeholder],textarea[placeholder],button[aria-label],img[alt]");
+ for(var i=0;i<fields.length;i++){var attr=fields[i].hasAttribute("placeholder")?"placeholder":(fields[i].hasAttribute("aria-label")?"aria-label":"alt");var val=fields[i].getAttribute(attr);if(SUB_ZH[val])fields[i].setAttribute(attr,SUB_ZH[val]);}
+}
+
 function toggleLang(){
   LANG = (LANG === "en") ? "zh" : "en";
   localStorage.setItem("wm_lang", LANG);
@@ -1488,7 +1503,7 @@ function render(){
   };
   var fn = map[ROUTE.n] || vHome;
   $("#view").innerHTML = '<div class="anim">' + fn() + '</div>';
-  paintNav(); refresh(); showBack();
+  paintNav(); translateVisibleText(); refresh(); showBack();
   if (ROUTE.n === "home") startSpot();
   if (ROUTE.n === "inbox") loadCustomerSupport(false);
   if (ME) refreshNotificationCount();
@@ -1820,16 +1835,16 @@ function vCat(){
     h += '</div>';
   }
   if (subs.length){
-    h += '<div class="chips"><button class="chip ' + (CUR_SUB ? "" : "on") + '" onclick="setSub(\'\')">' + t("all") + '</button>';
+    h += '<div class="subnav"><button class="subnav-arrow" type="button" aria-label="向左滑动" onclick="scrollSubcats(-1)">‹</button><div class="subnav-track" id="numberSubcatTrack"><button class="chip ' + (CUR_SUB ? "" : "on") + '" onclick="setSub(\\'\\')">' + t("all") + '</button>';
     for (var s=0;s<subs.length;s++){
       var subIcon = subBrandLogo(subs[s].id) || String(subs[s].icon || "");
       var subIconHtml = (subIcon.indexOf("https://") === 0 || subIcon.indexOf("http://") === 0)
         ? '<img src="' + esc(subIcon) + '" alt="" loading="lazy" onerror="this.remove()" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:5px">'
         : (subIcon ? esc(subIcon) + ' ' : '');
-      h += '<button class="chip ' + (CUR_SUB === subs[s].id ? "on" : "") + '" onclick="setSub(\'' + subs[s].id + '\')">' +
-        subIconHtml + esc(L(subs[s].name)) + '</button>';
+      h += '<button class="chip ' + (CUR_SUB === subs[s].id ? "on" : "") + '" onclick="setSub(\\'' + subs[s].id + '\\')">' +
+        subIconHtml + esc(subDisplayName(subs[s])) + '</button>';
     }
-    h += '</div>';
+    h += '</div><button class="subnav-arrow" type="button" aria-label="向右滑动" onclick="scrollSubcats(1)">›</button></div>';
   }
   if (isPaypalInfo){
     h += '<div class="pad" style="margin-top:12px"><div class="card" style="padding:16px;border:1px solid rgba(0,48,135,.28)">' +
