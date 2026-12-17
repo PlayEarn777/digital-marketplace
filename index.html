@@ -889,8 +889,15 @@ var NUM_SUBS = [
 ["num-gmail","Google / Gmail","谷歌 / Gmail","gmail","gmail.com"],
 ["num-wa","WhatsApp","WhatsApp","wa","whatsapp.com"],
 ["num-ig","Instagram","Instagram","ig","instagram.com"],
-["num-tinder","Tinder","Tinder","tinder","tinder.com"]
+["num-tinder","Tinder","Tinder","tinder","tinder.com"],
+["num-paypal","PayPal","PayPal 支付","paypal","paypal.com"]
 ];
+
+/* PayPal Payouts eligibility directory (informational; not product inventory). */
+var PAYPAL_INFO_COUNTRIES = [
+["Andorra","AD","Send, receive & withdraw"],["Argentina","AR","Send, receive & withdraw"],["Australia","AU","Fully localized"],["Austria","AT","Fully localized"],["Bahamas","BS","Send, receive & withdraw"],["Bahrain","BH","Send, receive & withdraw"],["Belgium","BE","Fully localized"],["Bermuda","BM","Send, receive & withdraw"],["Botswana","BW","Send, receive & withdraw"],["Brazil","BR","Fully localized · currency limits"],["Bulgaria","BG","Send, receive & withdraw"],["Canada","CA","Fully localized"],["Cayman Islands","KY","Send, receive & withdraw"],["Chile","CL","Send, receive & withdraw"],["China","C2","Fully localized · China Platform"],["Colombia","CO","Cross-border send & receive only"],["Costa Rica","CR","Send, receive & withdraw"],["Croatia","HR","Send, receive & withdraw"],["Cyprus","CY","Local-currency send, receive & withdraw"],["Czech Republic","CZ","Local-currency send, receive & withdraw"],["Denmark","DK","Fully localized"],["Dominican Republic","DO","Send, receive & withdraw"],["Ecuador","EC","Send, receive & withdraw"],["El Salvador","SV","Send, receive & withdraw"],["Estonia","EE","Send, receive & withdraw"],["Faroe Islands","FO","Send, receive & withdraw"],["Finland","FI","Local-currency send, receive & withdraw"],["France","FR","Fully localized"],["Georgia","GE","Send, receive & withdraw"],["Germany","DE","Fully localized"],["Gibraltar","GI","Send, receive & withdraw"],["Greece","GR","Local-currency send, receive & withdraw"],["Greenland","GL","Send, receive & withdraw"],["Guatemala","GT","Send, receive & withdraw"],["Honduras","HN","Send, receive & withdraw"],["Hong Kong SAR China","HK","Fully localized"],["Hungary","HU","Local-currency send, receive & withdraw"],["Iceland","IS","Send, receive & withdraw"],["India","IN","Receive & withdraw"],["Indonesia","ID","Send, receive & withdraw"],["Ireland","IE","Send, receive & withdraw"],["Israel","IL","Fully localized"],["Italy","IT","Fully localized"],["Jamaica","JM","Send, receive & withdraw"],["Japan","JP","Fully localized"],["Jordan","JO","Send, receive & withdraw"],["Kazakhstan","KZ","Send, receive & withdraw"],["Kenya","KE","Send, receive & withdraw"],["Kuwait","KW","Send, receive & withdraw"],["Latvia","LV","Send, receive & withdraw"],["Lesotho","LS","Send, receive & withdraw"],["Liechtenstein","LI","Local-currency send, receive & withdraw"],["Lithuania","LT","Send, receive & withdraw"],["Luxembourg","LU","Local-currency send, receive & withdraw"],["Malaysia","MY","Local-currency send, receive & withdraw · limits"],["Malta","MT","Local-currency send, receive & withdraw"],["Mauritius","MU","Send, receive & withdraw"],["Mexico","MX","Receive & withdraw"],["Moldova","MD","Send, receive & withdraw"],["Monaco","MC","Cross-border send & receive only"],["Morocco","MA","Send, receive & withdraw"],["Mozambique","MZ","Send, receive & withdraw"],["Netherlands","NL","Fully localized"],["New Zealand","NZ","Local-currency send, receive & withdraw"],["Nicaragua","NI","Send, receive & withdraw"],["Norway","NO","Fully localized"],["Oman","OM","Send, receive & withdraw"],["Panama","PA","Send, receive & withdraw"],["Peru","PE","Send, receive & withdraw"],["Philippines","PH","Local-currency send, receive & withdraw"],["Poland","PL","Fully localized"],["Portugal","PT","Fully localized"],["Qatar","QA","Send, receive & withdraw"],["Réunion","RE","Send, receive & withdraw"],["Romania","RO","Send, receive & withdraw"],["San Marino","SM","Local-currency send, receive & withdraw"],["Saudi Arabia","SA","Send, receive & withdraw"],["Senegal","SN","Send, receive & withdraw"],["Serbia","RS","Send, receive & withdraw"],["Singapore","SG","Fully localized"],["Slovakia","SK","Send, receive & withdraw"],["Slovenia","SI","Local-currency send, receive & withdraw"],["South Africa","ZA","Send, receive & withdraw"],["Spain","ES","Fully localized"],["Sweden","SE","Fully localized"],["Switzerland","CH","Fully localized"],["Turkey","TR","Fully localized"],["United Arab Emirates","AE","Send, receive & withdraw"],["United Kingdom","GB","Fully localized"],["United States","US","Fully localized"],["Uruguay","UY","Send, receive & withdraw"],["Venezuela","VE","Send, receive & withdraw"],["Vietnam","VN","Send, receive & withdraw"]
+];
+function filterPaypalDirectory(q){var query=String(q||"").toLowerCase().trim(),rows=document.querySelectorAll("#paypalCountryRows tr");for(var i=0;i<rows.length;i++)rows[i].style.display=(!query||rows[i].getAttribute("data-search").indexOf(query)>=0)?"":"none";}
 
 var NUM = {
 tinder:"Philippines||342756|0.14|ph;Myanmar||576955|0.42|mm;Indonesia||406517|0.14|id;Malaysia||414800|0.56|my;Kenya||721683|0.22|ke;Vietnam||50593|0.20|vn;Kyrgyzstan||303195|0.20|kg;Israel||7456|0.68|il;Hong Kong||15793|0.28|hk;Poland||227275|1.38|pl;United Kingdom||8993|0.14|gb;Madagascar||150393|1.66|mg;Congo||58|1.66|cg;Nigeria||586315|0.56|ng;Macau||6993|1.48|mo;Egypt||936|0.66|eg;India||23272|0.56|in;Ireland||366575|3.30|ie;Cambodia||194967|0.56|kh;Laos||288515|0.56|la;Haiti||112954|1.66|ht;Ivory Coast||187|0.56|ci;Gambia||360206|2.20|gm;Serbia||13135|1.38|rs;Yemen||17492|0.56|ye;South Africa||18382|0.12|za;Romania||77988|0.56|ro;Colombia||364310|0.14|co;Estonia||8800|0.56|ee;Azerbaijan||85377|0.28|az;Canada||1160859|0.08|ca;Morocco||852922|0.46|ma;Ghana||136933|0.56|gh;Argentina||8496|0.42|ar;Uzbekistan||801505|0.28|uz;Cameroon||508680|0.14|cm;Chad||230323|1.66|td;Germany||792632|1.66|de;Lithuania||96934|1.10|lt;Croatia||8257|1.66|hr;Sweden||216875|2.76|se;Iraq||50497|0.56|iq;Netherlands||677894|0.82|nl;Latvia||9958|0.56|lv;Austria||440268|0.56|at;Belarus||83721|3.08|by;Thailand||122347|0.44|th;Saudi Arabia||7755|2.76|sa;Mexico||13220|0.56|mx;Taiwan||16067|4.08|tw;Spain||779061|4.12|es;Iran||643805|1.38|ir;Algeria||1180248|1.10|dz;Slovenia||451375|0.82|si;Bangladesh||430419|0.22|bd;Senegal||321385|1.66|sn;Turkey||11856|1.08|tr;Czechia||246309|6.06|cz;Sri Lanka||7055|0.56|lk;Peru||5962|0.56|pe;Pakistan||1490876|0.28|pk;New Zealand||6957|2.48|nz;Guinea||289802|1.66|gn;Mali||652670|1.66|ml;Venezuela||220889|1.10|ve;Ethiopia||317583|1.10|et;Mongolia||254660|1.66|mn;Brazil||4656970|0.28|br;Afghanistan||272963|1.10|af;Uganda||92644|1.66|ug;Angola||381124|0.56|ao;Cyprus||100799|1.38|cy;France||520240|4.12|fr;Papua New Guinea||354818|1.66|pg;Mozambique||230000|0.22|mz;Nepal||1456787|1.32|np;Belgium||877908|5.50|be;Bulgaria||127378|1.38|bg;Hungary||8726|2.76|hu;Moldova||334302|0.82|md;Italy||592966|2.76|it;Paraguay||1722|0.56|py;Honduras||769228|1.38|hn;Tunisia||319836|1.32|tn;Nicaragua||686518|1.66|ni;Bolivia||423763|1.70|bo;Costa Rica||7383|2.32|cr;Guatemala||936|0.22|gt;Puerto Rico||2635|1.38|pr;Sudan||2909|0.78|sd;Kuwait||16252|3.46|kw;El Salvador||10530|1.32|sv;Libya||667|1.66|ly;Jamaica||803047|3.02|jm;Ecuador||299808|1.10|ec;Bosnia and Herzegovina||237645|4.00|ba;Dominican Republic||60|1.10|do;Syria||269690|3.46|sy;Qatar||211938|3.08|qa;Panama||185709|2.08|pa;Mauritania||318326|1.66|mr",
@@ -1771,6 +1778,7 @@ function backendDesignCard(p,idx){
 }
 function vCat(){
   var c = API.findCat(ROUTE.a) || {name:"-", icon:"\uD83D\uDCE6", subs:[]};
+  var isPaypalInfo = c.id === "numbers" && CUR_SUB === "num-paypal";
   var prods = API.prods(), subs = c.subs || [], list = [], categoryCount = 0, categoryStock = 0;
   var conts = c.conts || [], query = String(CUR_CAT_QUERY || "").trim().toLowerCase();
   for (var i=0;i<prods.length;i++){
@@ -1819,6 +1827,20 @@ function vCat(){
     }
     h += '</div>';
   }
+  if (isPaypalInfo){
+    h += '<div class="pad" style="margin-top:12px"><div class="card" style="padding:16px;border:1px solid rgba(0,48,135,.28)">' +
+    '<div style="display:flex;align-items:center;gap:12px"><img src="https://cdn.simpleicons.org/paypal/003087" alt="PayPal" style="width:42px;height:42px"><div><b style="font-size:17px">PayPal country information</b><div class="muted" style="font-size:11px">Official payout eligibility guide</div></div></div>' +
+    '<p class="muted" style="font-size:12px;line-height:1.6;margin:12px 0">This directory shows PayPal Payouts eligibility only. Other PayPal services, account types, receiving methods and withdrawal options may differ by country.</p>' +
+    '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0"><div style="padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--line)"><div class="muted" style="font-size:10px">PRICE</div><b style="font-size:13px">No service price</b></div><div style="padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--line)"><div class="muted" style="font-size:10px">PAYPAL FEES</div><b style="font-size:13px">Varies by country & transaction</b></div></div>' +
+    '<div class="muted" style="font-size:11px;margin:10px 0">Search country name or code</div><input type="search" placeholder="Search country (e.g. Nepal, US, IN)" oninput="filterPaypalDirectory(this.value)" autocomplete="off">' +
+    '<div style="overflow:auto;margin-top:12px"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:340px"><thead><tr style="text-align:left;border-bottom:1px solid var(--line)"><th style="padding:9px 6px">Country</th><th style="padding:9px 6px">PayPal payout features</th><th style="padding:9px 6px">Fee</th></tr></thead><tbody id="paypalCountryRows">' +
+    PAYPAL_INFO_COUNTRIES.map(function(x){return '<tr data-search="'+esc((x[0]+" "+x[1]+" "+x[2]).toLowerCase())+'" style="border-bottom:1px solid var(--line)"><td style="padding:9px 6px;white-space:nowrap"><img src="https://flagcdn.com/w40/'+(x[1]==="C2"?"cn":x[1].toLowerCase())+'.png" alt="" loading="lazy" style="width:22px;height:15px;object-fit:cover;vertical-align:-3px;margin-right:6px"> '+esc(x[0])+'</td><td style="padding:9px 6px">'+esc(x[2])+'</td><td style="padding:9px 6px;white-space:nowrap">Varies</td></tr>';}).join('') +
+    '</tbody></table></div><div class="muted" style="font-size:10px;margin-top:9px">Source: PayPal Developer documentation. Eligibility may change; verify directly with PayPal before transacting.</div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px"><a class="btn sm" href="https://www.paypal.com/webapps/mpp/country-worldwide" target="_blank" rel="noopener" style="text-decoration:none">PayPal country guide ↗</a><a class="btn ghost sm" href="https://www.paypal.com/us/webapps/mpp/merchant-fees" target="_blank" rel="noopener" style="text-decoration:none">Official fee information ↗</a></div>' +
+    '<div style="margin-top:13px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line)"><b style="font-size:13px">Need help?</b><p class="muted" style="font-size:12px;line-height:1.5;margin:5px 0 10px">If you do not understand the country information, payment options or fees, please contact our customer support team. We will help explain it.</p><a class="btn" href="https://t.me/digitalmarketplace978" target="_blank" rel="noopener" style="text-decoration:none">Contact Customer Support ↗</a></div>' +
+    '</div></div>';
+  }
+  if (!isPaypalInfo){
   h += '<div class="pad" style="margin-top:12px"><div class="card" style="padding:12px">' +
     '<div style="font-size:12px;font-weight:800;margin-bottom:8px">Search this category</div>' +
     '<input id="categorySearch" type="search" value="' + esc(CUR_CAT_QUERY || "") + '" placeholder="Product name, country name or dial code (e.g. Nepal, +977)" oninput="filterCategoryProducts(this.value)" autocomplete="off">' +
@@ -1827,6 +1849,7 @@ function vCat(){
   if (!list.length) h += '<div class="empty">' + (query ? 'No products match your search.' : t("outofstock")) + '</div>';
   for (var k=0;k<list.length;k++) h += c.id === 'backends' ? backendDesignCard(list[k], k) : prodCard(list[k], k);
   h += '</div>';
+  }
   return h;
 }
 var CUR_CAT_QUERY = "";
@@ -3064,7 +3087,7 @@ function migrate(){
           }
           if (!found){
             cc2.subs.push({id: NUM_SUBS[ns][0],
-              name:{en: NUM_SUBS[ns][1], zh: NUM_SUBS[ns][2]}, cont:"", icon: NUM_SUBS[ns][0] === "num-tinder" ? "https://cdn.simpleicons.org/tinder/FE3C72" : ""});
+              name:{en: NUM_SUBS[ns][1], zh: NUM_SUBS[ns][2]}, cont:"", icon: NUM_SUBS[ns][0] === "num-tinder" ? "https://cdn.simpleicons.org/tinder/FE3C72" : (NUM_SUBS[ns][0] === "num-paypal" ? "https://cdn.simpleicons.org/paypal/003087" : "")});
           }
         }
       }
@@ -3098,7 +3121,7 @@ function migrate(){
       }
       if (!haveSub){
         numbersCat.subs.push({id: NUM_SUBS[n2][0],
-          name:{en: NUM_SUBS[n2][1], zh: NUM_SUBS[n2][2]}, cont:"", icon: NUM_SUBS[n2][0] === "num-tinder" ? "https://cdn.simpleicons.org/tinder/FE3C72" : ""});
+          name:{en: NUM_SUBS[n2][1], zh: NUM_SUBS[n2][2]}, cont:"", icon: NUM_SUBS[n2][0] === "num-tinder" ? "https://cdn.simpleicons.org/tinder/FE3C72" : (NUM_SUBS[n2][0] === "num-paypal" ? "https://cdn.simpleicons.org/paypal/003087" : "")});
         ochanged = true;
       }
     }
