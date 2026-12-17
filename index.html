@@ -1816,8 +1816,12 @@ function vCat(){
   if (subs.length){
     h += '<div class="chips"><button class="chip ' + (CUR_SUB ? "" : "on") + '" onclick="setSub(\'\')">' + t("all") + '</button>';
     for (var s=0;s<subs.length;s++){
+      var subIcon = String(subs[s].icon || "");
+      var subIconHtml = /^https?:\/\//i.test(subIcon)
+        ? '<img src="' + esc(subIcon) + '" alt="" loading="lazy" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:5px">'
+        : (subIcon ? esc(subIcon) + ' ' : '');
       h += '<button class="chip ' + (CUR_SUB === subs[s].id ? "on" : "") + '" onclick="setSub(\'' + subs[s].id + '\')">' +
-        esc(L(subs[s].name)) + '</button>';
+        subIconHtml + esc(L(subs[s].name)) + '</button>';
     }
     h += '</div>';
   }
