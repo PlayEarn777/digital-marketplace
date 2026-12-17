@@ -1170,7 +1170,7 @@ function expandNumbers(){
         name:{en:country+(code?" "+code:"")+" · OTP number",zh:cn+(code?" "+code:"")+" · 接码号码"},
         desc:{en:"Receive a verification code on a "+country+" number"+(code?" ("+code+")":"")+" for "+NUM_SUBS[i][1]+". Check stock before ordering.",
               zh:"使用"+cn+"号码"+(code?"（"+code+"）":"")+"接收 "+NUM_SUBS[i][2]+" 验证码。下单前请查看库存。"},
-        price:price,stock:stock,delivery:"Instant — code in seconds",
+        price:price,stock:stock,provider_price:sid==="num-tinder"?price/2:undefined,profit_percent:sid==="num-tinder"?100:undefined,delivery:"Instant — code in seconds",
         icon:"",img:flag?"https://flagcdn.com/w160/"+flag+".png":"https://www.google.com/s2/favicons?domain="+logo+"&sz=256",
         cont:"",flag:flag,code:code,country:country,age:"",sold:0,hot:false,"new":false,otp:true
       });
