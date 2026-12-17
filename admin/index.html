@@ -409,7 +409,22 @@ async function openCatalogue(kind){
    categoryProducts.forEach(r=>{const sub=String(r.data?.sub||'').trim();const key=sub||'__uncategorized__';folderMap.set(key,(folderMap.get(key)||0)+1)});
    const folders=[...folderMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
    if(selectedSubcategory===null)selectedSubcategory='__all__';
-   const folderName=k=>k==='__uncategorized__'?'Uncategorized':k.split(/[-_]+/).filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+   const folderName=k=>{
+    if(k==='__uncategorized__')return 'Uncategorized';
+    const meta=(chosen.data?.subs||[]).find(x=>x.id===k);
+    if(meta)return meta.name?.en||meta.name||k;
+    const known={'num-ig':'Instagram Numbers','num-gmail':'Gmail Accounts','num-wa':'WhatsApp Numbers','ai-chat':'AI Chat & Assistants','ai-image':'AI Image Tools','ai-voice':'AI Voice Tools','ai-api':'AI APIs','data-whatsapp':'WhatsApp Data Lists','data-scrape':'Web & Data Scraping','gmail-accounts':'Gmail Accounts','be-shop':'Website & Shop Designs','sw-licence':'Software Licences','sw-tools':'Automation Tools','sw-design':'Design Assets','sw-vpn':'VPN Accounts','pr-pro':'Productivity Subscriptions','pr-stream':'Streaming Subscriptions','so-email':'Email Accounts','so-discord':'Discord Services','so-other':'Other Social Accounts'};
+    if(known[k])return known[k];
+    const sample=categoryProducts.find(r=>String(r.data?.sub||'')===k),d=sample?.data||{};
+    const country=String(d.country||'').trim();
+    if(country)return country;
+    const productName=String(d.name?.en||d.name||'');
+    if(productName){
+     const clean=productName.replace(/^\\[[^\\]]+\\]\\s*/,'').replace(/^\\+?\\d+\\s*/,'').replace(/\\s*\\([^)]*\\)\\s*$/,'').trim();
+     if(clean.length>1&&clean.length<70)return clean;
+    }
+    return k.split(/[-_]+/).filter(Boolean).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+   };
    let html='<div class="tile" style="margin-bottom:14px"><h3>1. Category</h3><select id="productBrowseCategory" class="field"><option value="">Choose category…</option>'+categoryRows.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===selectedCategoryId?'selected':'')+'>'+esc(x.data?.name?.en||x.data?.name||x.id)+'</option>').join('')+'</select><h3 style="margin-top:18px">2. Subcategory folders</h3><p class="small">'+categoryProducts.length+' products in this category. Open a folder to view and edit its products.</p><div style="display:flex;gap:9px;flex-wrap:wrap"><button type="button" class="secondary" data-product-folder="__all__">All products ('+categoryProducts.length+')</button>'+folders.map(([key,count])=>'<button type="button" class="secondary" data-product-folder="'+esc(key)+'">'+esc(folderName(key))+' ('+count+')</button>').join('')+'</div></div>';
    if(selectedSubcategory!==null){
     const inFolder=categoryProducts.filter(r=>selectedSubcategory==='__all__'||(String(r.data?.sub||'').trim()||'__uncategorized__')===selectedSubcategory);
