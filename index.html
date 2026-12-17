@@ -723,26 +723,25 @@ var CAT_C = [
 var CAT_P = [];
 function LOGO(d){ return "https://www.google.com/s2/favicons?domain=" + d + "&sz=128"; }
 
-/* brand artwork source per category (Google favicon service, public images) */
+/* Brand artwork: Simple Icons CDN SVGs with official brand colours. */
 var CATLOGO = {
-  tgacc:"telegram.org", telegram:"telegram.org", whatsapp:"whatsapp.com",
-  giftcards:"amazon.com", software:"microsoft.com", backends:"github.com",
-  data:"google.com", tiktok:"tiktok.com", numbers:"telegram.org",
-  ai:"openai.com", "google-gmail":"mail.google.com", facebook:"facebook.com", bank:"paypal.com",
-  crypto:"coinbase.com", social:"instagram.com", bots:"telegram.org",
-  cloud:"telegram.org", premium:"netflix.com", other:"google.com"
+  tgacc:"https://cdn.simpleicons.org/telegram/26A5E4", telegram:"https://cdn.simpleicons.org/telegram/26A5E4",
+  whatsapp:"https://cdn.simpleicons.org/whatsapp/25D366", giftcards:"https://cdn.simpleicons.org/amazon/FF9900",
+  software:"https://cdn.simpleicons.org/microsoft/00A4EF", backends:"https://cdn.simpleicons.org/github/FFFFFF",
+  data:"https://cdn.simpleicons.org/googlesheets/34A853", tiktok:"https://cdn.simpleicons.org/tiktok/FFFFFF",
+  numbers:"https://cdn.simpleicons.org/googlemessages/4285F4", ai:"https://cdn.simpleicons.org/openai/FFFFFF",
+  "google-gmail":"https://cdn.simpleicons.org/gmail/EA4335", facebook:"https://cdn.simpleicons.org/facebook/0866FF",
+  bank:"https://cdn.simpleicons.org/wise/9FE870", crypto:"https://cdn.simpleicons.org/coinbase/0052FF",
+  social:"https://cdn.simpleicons.org/instagram/E4405F", bots:"https://cdn.simpleicons.org/discord/5865F2",
+  cloud:"https://cdn.simpleicons.org/cloudflare/F38020", premium:"https://cdn.simpleicons.org/netflix/E50914",
+  other:"https://cdn.simpleicons.org/shopify/7AB55C"
 };
-function logoFor(p){
-  var d = CATLOGO[p.cat] || "";
-  return d ? LOGO(d) : "";
-}
-function catLogo(id){
-  var d = CATLOGO[id] || "";
-  return d ? LOGO(d) : "";
-}
-function isDomain(s){
-  s = String(s || "");
-  return s.indexOf(".") > 0 && s.indexOf("/") < 0 && s.indexOf(" ") < 0 && s.length < 30;
+var CATFALLBACK = {tgacc:"👤",telegram:"✈️",whatsapp:"🟢",giftcards:"🎁",software:"💻",backends:"🧩",data:"📊",tiktok:"♪",numbers:"📲",ai:"🤖","google-gmail":"✉️",facebook:"f",bank:"🏦",crypto:"₿",social:"📱",bots:"🤖",cloud:"☁️",premium:"⭐",other:"🛍️"};
+function logoFor(p){ return CATLOGO[p.cat] || ""; }
+function catLogo(id){ return CATLOGO[id] || ""; }
+function subBrandLogo(id){
+  var m = {"num-gmail":"https://cdn.simpleicons.org/gmail/EA4335","num-wa":"https://cdn.simpleicons.org/whatsapp/25D366","num-ig":"https://cdn.simpleicons.org/instagram/E4405F","num-tinder":"https://cdn.simpleicons.org/tinder/FE3C72","num-paypal":"https://cdn.simpleicons.org/paypal/003087","num-tiktok":"https://cdn.simpleicons.org/tiktok/FFFFFF","num-telegram":"https://cdn.simpleicons.org/telegram/26A5E4"};
+  return m[id] || "";
 }
 /* image area: real logo on top, emoji behind it as the fallback */
 function media(p, fb, sz){
@@ -754,11 +753,10 @@ function media(p, fb, sz){
   return h + '</div>';
 }
 function catImg(c){
-  var url = catLogo(c.id);
+  var url = catLogo(c.id), fallback = CATFALLBACK[c.id] || c.icon || "📦";
   if (url) return '<img class="crow" src="' + url + '" alt="" loading="lazy" onerror="this.remove()">';
-  return esc(c.icon || "\uD83D\uDCE6");
+  return esc(fallback);
 }
-
 CAT_P = CAT_P.concat([
 ["it101","telegram","tg-premium","Telegram Premium — 1 month membership ⭐","Full Telegram Premium activated on your own account for 1 month: 4 GB uploads, faster downloads, voice-to-text, exclusive stickers, no ads. Sent by our team within minutes.",7.8,171,"Instant — under 10 minutes","telegram.org"],
 ["it102","telegram","tg-members","Telegram Members — 1000 real","1000 genuine members added to your channel or group, drip-fed over 3 days. No bots. 30-day refill warranty.",8.5,120,"Start within 1 hour","telegram.org"],
@@ -1784,7 +1782,8 @@ function vCat(){
   var c = API.findCat(ROUTE.a) || {name:"-", icon:"\uD83D\uDCE6", subs:[]};
   var isPaypalInfo = c.id === "numbers" && CUR_SUB === "num-paypal";
   var isTikTokInfo = c.id === "numbers" && CUR_SUB === "num-tiktok";
-  var prods = API.prods(), subs = c.subs || [], list = [], categoryCount = 0, categoryStock = 0;
+  var prods = API.prods(), subs = (c.subs || []).slice(), list = [], categoryCount = 0, categoryStock = 0;
+  if (c.id === "numbers" && !subs.some(function(x){return x.id === "num-tiktok";})) subs.push({id:"num-tiktok",name:{en:"TikTok / Douyin",zh:"TikTok / 抖音"},icon:"https://cdn.simpleicons.org/tiktok/FFFFFF"});
   var conts = c.conts || [], query = String(CUR_CAT_QUERY || "").trim().toLowerCase();
   for (var i=0;i<prods.length;i++){
     if (prods[i].cat !== c.id) continue;
@@ -1823,9 +1822,9 @@ function vCat(){
   if (subs.length){
     h += '<div class="chips"><button class="chip ' + (CUR_SUB ? "" : "on") + '" onclick="setSub(\'\')">' + t("all") + '</button>';
     for (var s=0;s<subs.length;s++){
-      var subIcon = String(subs[s].icon || "");
-      var subIconHtml = /^https?:\/\//i.test(subIcon)
-        ? '<img src="' + esc(subIcon) + '" alt="" loading="lazy" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:5px">'
+      var subIcon = subBrandLogo(subs[s].id) || String(subs[s].icon || "");
+      var subIconHtml = /^https?:\\/\\//i.test(subIcon)
+        ? '<img src="' + esc(subIcon) + '" alt="" loading="lazy" onerror="this.remove()" style="width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:5px">'
         : (subIcon ? esc(subIcon) + ' ' : '');
       h += '<button class="chip ' + (CUR_SUB === subs[s].id ? "on" : "") + '" onclick="setSub(\'' + subs[s].id + '\')">' +
         subIconHtml + esc(L(subs[s].name)) + '</button>';
