@@ -1835,7 +1835,7 @@ function cryptoDirectoryView(c,allProducts){
  var h='<div class="sec pad"><h2>'+esc(L(c.name))+'</h2><span class="more" onclick="go(\'cats\')">Back</span></div>';
  h+='<div class="pad"><a class="btn" href="https://t.me/digitalmarketplace978" target="_blank" rel="noopener">✈️ '+(LANG==="zh"?"Telegram 客服":"Telegram Customer Support")+'</a>';
  h+='<div class="bank-dir-tabs"><button class="bank-dir-pill '+(sub==="cr-exchange"?"on":"")+'" onclick="setCryptoDirSub(\'cr-exchange\')">🪙 '+(LANG==="zh"?"交易所":"Exchange")+'</button><button class="bank-dir-pill '+(sub==="cr-wallet"?"on":"")+'" onclick="setCryptoDirSub(\'cr-wallet\')">👛 '+(LANG==="zh"?"钱包":"Wallet")+'</button></div>';
- selected.forEach(function(p){h+='<div class="bank-dir-card"><div class="bank-dir-icon">'+(sub==="cr-exchange"?"🪙":"👛")+'</div><div class="bank-dir-info"><b>'+esc(L(p.name))+'</b><small>'+(sub==="cr-exchange"?"Cryptocurrency exchange":"Wallet & custody")+'</small></div><button class="btn" onclick="enquireBankMethod(\''+esc(p.id)+'\')">'+(LANG==="zh"?"咨询":"Enquiry")+'</button></div>';});
+ selected.forEach(function(p){h+='<div class="bank-dir-card"><div class="bank-dir-icon">'+(sub==="cr-exchange"?"🪙":"👛")+'</div><div class="bank-dir-info"><b>'+esc(L(p.name))+'</b><small>'+(sub==="cr-exchange"?(LANG==="zh"?"加密货币交易所":"Cryptocurrency exchange"):(LANG==="zh"?"钱包与托管服务":"Wallet & custody"))+'</small></div><button class="btn" onclick="enquireBankMethod(\''+esc(p.id)+'\')">'+(LANG==="zh"?"咨询":"Enquiry")+'</button></div>';});
  return h+'</div>';
 }
 function setCryptoDirSub(v){CUR_SUB=v;render();buzz();}
